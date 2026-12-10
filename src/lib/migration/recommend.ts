@@ -46,7 +46,7 @@ export function recommend(a: Answers): Recommendation {
   }
 
   const risks: string[] = [];
-  if (u.has("legacy")) risks.push("Retired Authorize.net integrations (SIM, AIM, DPM, SOAP) can stop working without notice: move these first.");
+  if (u.has("legacy")) risks.push("Deprecated Authorize.net integrations (SIM, AIM, DPM, SOAP) are being phased out with no announced end-of-life date: move these first.");
   if (a.storedCards || u.has("cim")) risks.push("Stored card data must move through a secure provider-to-provider export.");
   if (u.has("arb")) risks.push("Recurring billing cutover can double-charge or miss charges without a freeze window.");
   if (a.role === "partner") risks.push("Merchant re-boarding needs underwriting lead time; migrate in waves.");

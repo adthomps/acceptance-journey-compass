@@ -16,14 +16,15 @@ export const mappings: Mapping[] = [
   { id: "meta-keys", area: "portfolio", authnet: "Per-merchant API Login ID & Transaction Key", vas: "Portfolio (meta) keys or per-merchant REST keys", notes: "Meta keys let a partner transact on behalf of child merchants.", effort: "Medium" },
   // Hosted
   { id: "accept-hosted", area: "hosted", authnet: "Accept Hosted (hosted payment page)", vas: "Unified Checkout", notes: "Capture context replaces getHostedPaymentPageRequest; adds wallets.", effort: "Medium" },
-  { id: "sim", area: "hosted", authnet: "SIM / Hosted Payment Form (legacy)", vas: "Unified Checkout or Secure Acceptance Hosted Checkout", notes: "Retired by Authorize.net (sunset, MD5 hash removed): move first, before it stops working.", effort: "Medium" },
-  { id: "dpm", area: "hosted", authnet: "DPM / Direct Post Method (legacy)", vas: "Unified Checkout or Microform", notes: "Retired alongside SIM: card fields must move to a hosted or tokenized field.", effort: "Medium" },
+  { id: "sim", area: "hosted", authnet: "SIM / Hosted Payment Form (legacy)", vas: "Unified Checkout or Secure Acceptance Hosted Checkout", notes: "Deprecated by Authorize.net and being phased out (MD5 hash removed): move first.", effort: "Medium" },
+  { id: "dpm", area: "hosted", authnet: "DPM / Direct Post Method (legacy)", vas: "Unified Checkout or Microform", notes: "Deprecated alongside SIM: card fields must move to a hosted or tokenized field.", effort: "Medium" },
   { id: "invoicing", area: "hosted", authnet: "Invoicing (Merchant Interface)", vas: "Invoicing (Business Center + Invoicing API)", notes: "Recreate templates, branding and reminder schedule.", effort: "Low" },
   { id: "paylink", area: "hosted", authnet: "Payment links via invoice/hosted form", vas: "Pay by Link", notes: "Fixed and variable amount links; no code needed.", effort: "Low" },
   { id: "arb", area: "hosted", authnet: "Automated Recurring Billing (ARB)", vas: "Recurring Billing / Subscriptions (Plans + Subscriptions API)", notes: "Move schedules with token move; avoid double-charging at cutover.", effort: "High" },
   // API
-  { id: "aim", area: "api", authnet: "AIM / XML / JSON API (createTransactionRequest)", vas: "REST Payments API (POST /pts/v2/payments)", notes: "Legacy AIM name-value posts (x_ fields) are retired; JSON/XML createTransactionRequest still runs. Both need new request shapes, status codes and decline reasons.", effort: "High" },
-  { id: "soap", area: "api", authnet: "SOAP API (ARB / CIM SOAP endpoints, retired)", vas: "REST Payments, Recurring Billing and Token Management APIs", notes: "Authorize.net retired SOAP: rewrite to REST rather than porting SOAP calls.", effort: "High" },
+  { id: "aim", area: "api", authnet: "Advance Integration Method (AIM) — server-side name-value posts (x_ fields)", vas: "REST Payments API (POST /pts/v2/payments)", notes: "Deprecated by Authorize.net and being phased out (no end-of-life date announced). The x_ name-value posts have no Visa Acceptance equivalent: rewrite as a REST payment call.", effort: "High" },
+  { id: "xml-json", area: "api", authnet: "Authorize.net API (XML/JSON createTransactionRequest) — the supported replacement for AIM", vas: "REST Payments API (POST /pts/v2/payments)", notes: "Still supported today, but the move needs new request shapes, status codes and decline reasons.", effort: "High" },
+  { id: "soap", area: "api", authnet: "SOAP API (ARB / CIM SOAP endpoints, deprecated)", vas: "REST Payments, Recurring Billing and Token Management APIs", notes: "Deprecated by Authorize.net: rewrite to REST rather than porting SOAP calls.", effort: "High" },
   { id: "auth", area: "api", authnet: "API Login ID + Transaction Key", vas: "HTTP Signature (shared secret) or JWT (P12 certificate)", notes: "Use official SDKs to sign requests; never sign in the browser.", effort: "Medium" },
   { id: "acceptjs", area: "api", authnet: "Accept.js / Accept UI (opaque data)", vas: "Microform Integration or Unified Checkout (transient token)", notes: "Keeps PCI SAQ-A scope; token is single-use.", effort: "Medium" },
   { id: "cim", area: "api", authnet: "Customer Information Manager (CIM) profiles", vas: "Token Management Service (TMS): customers, payment instruments", notes: "Card data move via secure PAN export/import with both providers.", effort: "High" },
@@ -118,6 +119,7 @@ export const guides: Record<string, AreaGuide> = {
     summary: "Move integrations from the Authorize.net API, Accept.js and Silent Post to the Visa Acceptance REST API and webhooks.",
     audience: "Developers and integration partners",
     checklist: [
+      { id: "a0", label: "List every Authorize.net method still in code, including Advance Integration Method (AIM) and SOAP" },
       { id: "a1", label: "Create sandbox REST keys (HTTP Signature or JWT)" },
       { id: "a2", label: "Adopt an official SDK for request signing" },
       { id: "a3", label: "Replace Accept.js with Microform or Unified Checkout" },
@@ -127,6 +129,7 @@ export const guides: Record<string, AreaGuide> = {
       { id: "a7", label: "Run parallel processing, then cut over with a rollback plan" },
     ],
     gotchas: [
+      "AIM, SIM, DPM and SOAP are deprecated and being phased out with no announced end-of-life date: they still run but get no new features, so move them first.",
       "Response codes and decline reasons differ: update retry and messaging logic.",
       "Idempotency: send a unique client reference to avoid duplicate charges.",
       "Never expose keys or sign requests in browser code.",

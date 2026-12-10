@@ -30,10 +30,10 @@ describe("recommend", () => {
   });
 });
 
-describe("retired Authorize.net integrations", () => {
+describe("deprecated Authorize.net integrations", () => {
   it("flags SIM/AIM/DPM/SOAP as an urgent risk and plans an API move", () => {
     const r = recommend({ role: "merchant", usage: ["legacy"], team: "full", storedCards: false });
-    expect(r.risks[0]).toMatch(/Retired Authorize.net/);
+    expect(r.risks[0]).toMatch(/Deprecated Authorize.net/);
     expect(r.areas.map((a) => a.id)).toContain("api");
   });
 });
