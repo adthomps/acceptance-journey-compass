@@ -17,3 +17,12 @@ describe("AI move plan setup", () => {
     expect(setupSchema.safeParse({ ...base, notes: "x".repeat(2001) }).success).toBe(false);
   });
 });
+
+import { mockPlan } from "@/lib/ai-plan/plan.server";
+describe("mock move plan", () => {
+  it("puts stored card work first and flags it high risk when ARB is used", () => {
+    const p = mockPlan({ ...base, arb: "api" });
+    expect(p.steps[0]?.area).toBe("stored-data");
+    expect(p.risks.some((r) => r.level === "High")).toBe(true);
+  });
+});

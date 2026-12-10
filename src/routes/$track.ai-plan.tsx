@@ -51,7 +51,7 @@ function AiPlanPage() {
     <main className="mx-auto max-w-4xl space-y-8 px-4 py-10">
       <div>
         <h1 className="text-3xl font-semibold">AI move plan</h1>
-        <p className="mt-2 max-w-2xl text-muted-foreground">Tell us how you use Authorize.net today. An AI model turns it into a prioritized Visa Acceptance move plan with risks and next steps.</p>
+        <p className="mt-2 max-w-2xl text-muted-foreground">Tell us how you use Authorize.net today. This preview turns it into a prioritized Visa Acceptance move plan with risks and next steps.</p>
       </div>
 
       <form onSubmit={onSubmit} className="space-y-6">
@@ -83,8 +83,8 @@ function AiPlanPage() {
         </div>
         <label className="block space-y-1 text-sm"><span className="font-medium">Anything else (optional)</span>
           <Textarea value={s.notes} maxLength={2000} onChange={(e) => setS({ ...s, notes: e.target.value })} placeholder="Platforms, custom code, team size, constraints…" /></label>
-        <p className="text-xs text-muted-foreground">Don't enter card numbers, keys or customer data. AI output can be wrong: check it against official Visa Acceptance documentation.</p>
-        <Button type="submit" disabled={m.isPending}>{m.isPending ? "Building your plan… this can take a minute" : "Create my move plan"}</Button>
+        <p className="text-xs text-muted-foreground">Don't enter card numbers, keys or customer data. Preview: plans come from simple built-in rules, not an AI model yet.</p>
+        <Button type="submit" disabled={m.isPending}>{m.isPending ? "Building your plan…" : "Create my move plan"}</Button>
       </form>
 
       {m.isError && <p role="alert" className="text-destructive">We couldn't reach the plan service. Your answers are kept, so you can try again.</p>}

@@ -41,4 +41,4 @@ use the editor.
 - Content per track goes through selectors in content.ts (mappingsFor, resourcesFor) using each row's audience tag; plans go through recommendForTrack.
 - Old single-track URLs stay as 301 redirect route files so shared links keep working.
 - Step-by-step walkthroughs live as typed data in src/lib/migration/howto.ts and are read only through guidesFor/guideById, so each track sees only its own guides.
-- AI move plans: the setup schema and prompt are pure in src/lib/ai-plan/schema.ts; the model call (AI Gateway SDK, default chat model, streamed then parsed against a strict JSON schema) lives only in plan.server.ts behind the createAiMovePlan server function, so prompts and keys never reach the browser.
+- AI move plans: setup schema in src/lib/ai-plan/schema.ts; plan.server.ts is a rule-based mock behind the createAiMovePlan server function (no AI model, per the user) so a model-backed generator can swap in without UI changes.
