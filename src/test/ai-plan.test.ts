@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { describeSetup, setupSchema, type Setup } from "@/lib/ai-plan/schema";
 
-const base: Setup = { track: "merchant", arb: "none", arbCount: "", cim: "none", cimCount: "", portal: [], hosted: [], api: [], merchants: "", deadline: "", notes: "" };
+const base: Setup = { track: "merchant", arb: "none", arbCount: "", cim: "none", cimCount: "", portal: [], hosted: [], api: [], partner: [], merchants: "", deadline: "", notes: "" };
 
 describe("AI move plan setup", () => {
   it("describes ARB and CIM usage with counts", () => {
@@ -34,5 +34,21 @@ describe("hosted vs direct integrations", () => {
     expect(hosted).toMatch(/SIM/);
     expect(hosted).toMatch(/Pay by Link/);
     expect(p.steps.some((x) => x.area === "api" && /AIM/.test(x.title))).toBe(true);
+  });
+});
+
+describe("partner plans", () => {
+  it("acquirer plans include boarding API work, pilot and waves", () => {
+    const t = mockPlan({ ...base, track: "acquirer", partner: ["acq-boarding-api"], merchants: "250" }).steps.map((x) => x.title);
+    expect(t).toContain("Rebuild automated boarding on the Merchant Boarding API");
+    expect(t).toContain("Roll out about 250 merchants in waves");
+  });
+  it("integrator plans flag per-merchant keys as high risk", () => {
+    const p = mockPlan({ ...base, track: "integrator", partner: ["int-per-merchant-keys"] });
+    expect(p.risks.some((r) => r.level === "High" && /wrong merchant/.test(r.risk))).toBe(true);
+  });
+  it("merchant plans ignore partner work", () => {
+    const t = mockPlan({ ...base, partner: ["acq-boarding-api"] }).steps.map((x) => x.title);
+    expect(t).not.toContain("Rebuild automated boarding on the Merchant Boarding API");
   });
 });

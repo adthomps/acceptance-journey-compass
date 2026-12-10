@@ -10,6 +10,11 @@ export const setupSchema = z.object({
   portal: z.array(z.enum(["vt", "search", "reports", "users", "fraud", "invoicing"])).max(6),
   hosted: z.array(z.enum(["accept-hosted", "sim", "dpm", "payment-button", "payment-links"])).max(5),
   api: z.array(z.enum(["aim", "xml-json", "soap", "acceptjs", "webhooks", "reporting"])).max(6),
+  /** Partner work: acquirer options start with "acq-", integrator options with "int-". */
+  partner: z.array(z.enum([
+    "acq-boarding-manual", "acq-boarding-api", "acq-reseller-portal", "acq-pricing", "acq-support", "acq-reporting",
+    "int-per-merchant-keys", "int-solution-id", "int-plugin", "int-onboarding", "int-webhooks", "int-merchant-comms",
+  ])).max(12),
   merchants: z.string().max(40),
   deadline: z.string().max(80),
   notes: z.string().max(2000),
@@ -35,6 +40,7 @@ export function describeSetup(s: Setup): string {
     `Hosted integrations used: ${s.hosted.length ? s.hosted.join(", ") : "none listed"}`,
     `API / direct integrations used: ${s.api.length ? s.api.join(", ") : "none listed"}`,
   ];
+  if (s.track !== "merchant" && s.partner.length) lines.push(`Partner work: ${s.partner.join(", ")}`);
   if (s.track !== "merchant" && s.merchants) lines.push(`Merchants in portfolio: ${s.merchants}`);
   if (s.deadline) lines.push(`Target date: ${s.deadline}`);
   if (s.notes.trim()) lines.push(`Planner notes: ${s.notes.trim()}`);

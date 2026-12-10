@@ -38,12 +38,25 @@ const apiOptions: { v: Setup["api"][number]; label: string }[] = [
   { v: "acceptjs", label: "Accept.js / Accept UI" }, { v: "webhooks", label: "Webhooks / Silent Post" }, { v: "reporting", label: "Transaction Reporting API" },
 ];
 
+const partnerOptions: Record<"acquirer" | "integrator", { v: Setup["partner"][number]; label: string }[]> = {
+  acquirer: [
+    { v: "acq-boarding-manual", label: "Board merchants manually (forms, underwriting)" }, { v: "acq-boarding-api", label: "Board merchants by API" },
+    { v: "acq-reseller-portal", label: "Reseller Interface staff logins" }, { v: "acq-pricing", label: "Pricing, fees and residuals" },
+    { v: "acq-support", label: "First-line merchant support" }, { v: "acq-reporting", label: "Portfolio reporting" },
+  ],
+  integrator: [
+    { v: "int-per-merchant-keys", label: "Per-merchant API Login IDs and keys" }, { v: "int-solution-id", label: "Authorize.net solution ID" },
+    { v: "int-plugin", label: "Plugin or shopping cart extension" }, { v: "int-onboarding", label: "In-app merchant sign-up" },
+    { v: "int-webhooks", label: "Webhooks for many merchants" }, { v: "int-merchant-comms", label: "Merchant communications" },
+  ],
+};
+
 function toggle<T>(list: T[], v: T): T[] { return list.includes(v) ? list.filter((x) => x !== v) : [...list, v]; }
 
 function AiPlanPage() {
   const { track: raw } = Route.useParams();
   const track = isTrack(raw) ? raw : "merchant";
-  const [s, setS] = useState<Omit<Setup, "track">>({ arb: "none", arbCount: "", cim: "none", cimCount: "", portal: [], hosted: [], api: [], merchants: "", deadline: "", notes: "" });
+  const [s, setS] = useState<Omit<Setup, "track">>({ arb: "none", arbCount: "", cim: "none", cimCount: "", portal: [], hosted: [], api: [], partner: [], merchants: "", deadline: "", notes: "" });
   const run = useServerFn(createAiMovePlan);
   const m = useMutation({ mutationFn: (data: Setup) => run({ data }) });
 
@@ -58,31 +71,39 @@ function AiPlanPage() {
       </div>
 
       <form onSubmit={onSubmit} className="space-y-6">
+        {track !== "merchant" && (
+          <fieldset className="space-y-2">
+            <legend className="font-medium">{track === "acquirer" ? "Portfolio work you do today" : "Platform work you do today"}</legend>
+            <div className="grid gap-2 sm:grid-cols-2">{partnerOptions[track].map((o) => (
+              <label key={o.v} className="flex items-center gap-2 text-sm"><input type="checkbox" className="accent-primary" checked={s.partner.includes(o.v)} onChange={() => setS({ ...s, partner: toggle(s.partner, o.v) })} />{o.label}</label>
+            ))}</div>
+          </fieldset>
+        )}
         <fieldset className="space-y-2">
-          <legend className="font-medium">Recurring billing (ARB subscriptions)</legend>
+          <legend className="font-medium">Recurring billing (ARB subscriptions){track !== "merchant" && " across your merchants"}</legend>
           <UsageRadios name="arb" value={s.arb} onChange={(v) => setS({ ...s, arb: v })} />
           {s.arb !== "none" && <Input aria-label="Number of active subscriptions" placeholder="About how many active subscriptions?" value={s.arbCount} maxLength={40} onChange={(e) => setS({ ...s, arbCount: e.target.value })} />}
         </fieldset>
         <fieldset className="space-y-2">
-          <legend className="font-medium">Saved customers and cards (CIM)</legend>
+          <legend className="font-medium">Saved customers and cards (CIM){track !== "merchant" && " across your merchants"}</legend>
           <UsageRadios name="cim" value={s.cim} onChange={(v) => setS({ ...s, cim: v })} />
           {s.cim !== "none" && <Input aria-label="Number of saved customer profiles" placeholder="About how many saved customer profiles?" value={s.cimCount} maxLength={40} onChange={(e) => setS({ ...s, cimCount: e.target.value })} />}
         </fieldset>
         <fieldset className="space-y-2">
-          <legend className="font-medium">Merchant Interface features you use</legend>
+          <legend className="font-medium">{track === "merchant" ? "Merchant Interface features you use" : "Merchant Interface features your merchants use"}</legend>
           <div className="grid gap-2 sm:grid-cols-2">{portalOptions.map((o) => (
             <label key={o.v} className="flex items-center gap-2 text-sm"><input type="checkbox" className="accent-primary" checked={s.portal.includes(o.v)} onChange={() => setS({ ...s, portal: toggle(s.portal, o.v) })} />{o.label}</label>
           ))}</div>
         </fieldset>
         <fieldset className="space-y-2">
-          <legend className="font-medium">Hosted integrations you use</legend>
+          <legend className="font-medium">{track === "integrator" ? "Hosted integrations your software uses" : track === "acquirer" ? "Hosted integrations your merchants use" : "Hosted integrations you use"}</legend>
           <p className="text-xs text-muted-foreground">Payment pages, forms, buttons and links that Authorize.net hosts for you.</p>
           <div className="grid gap-2 sm:grid-cols-2">{hostedOptions.map((o) => (
             <label key={o.v} className="flex items-center gap-2 text-sm"><input type="checkbox" className="accent-primary" checked={s.hosted.includes(o.v)} onChange={() => setS({ ...s, hosted: toggle(s.hosted, o.v) })} />{o.label}</label>
           ))}</div>
         </fieldset>
         <fieldset className="space-y-2">
-          <legend className="font-medium">API / direct integrations you use</legend>
+          <legend className="font-medium">{track === "integrator" ? "API / direct integrations your software uses" : track === "acquirer" ? "API / direct integrations your merchants use" : "API / direct integrations you use"}</legend>
           <p className="text-xs text-muted-foreground">Code on your own servers or pages that calls Authorize.net directly.</p>
           <div className="grid gap-2 sm:grid-cols-2">{apiOptions.map((o) => (
             <label key={o.v} className="flex items-center gap-2 text-sm"><input type="checkbox" className="accent-primary" checked={s.api.includes(o.v)} onChange={() => setS({ ...s, api: toggle(s.api, o.v) })} />{o.label}</label>
