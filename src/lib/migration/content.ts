@@ -1,4 +1,4 @@
-import type { AreaGuide, Mapping } from "./types";
+import type { AreaGuide, Mapping, Resource } from "./types";
 
 export const mappings: Mapping[] = [
   // Portal
@@ -167,10 +167,9 @@ recurringBilling.subscriptions.create`,
   },
 };
 
-export const resources = [
-  { title: "Visa Acceptance developer center", url: "https://developer.visaacceptance.com/", desc: "Docs, API reference and guides." },
-  { title: "Sandbox sign-up", url: "https://developer.cybersource.com/hello-world/sandbox.html", desc: "Create a test account and keys." },
-  { title: "REST API reference", url: "https://developer.cybersource.com/api-reference-assets/index.html", desc: "Interactive API explorer." },
-  { title: "Official SDKs", url: "https://github.com/CyberSource", desc: "Node, Java, .NET, Python, PHP, Ruby SDKs." },
-  { title: "Cybersource developer MCP", url: "https://github.com/CyberSource/cybersource-developer-mcp", desc: "Use AI assistants with Visa Acceptance docs." },
+export const resources: Resource[] = [
+  { title: "Developer center / technical docs", url: "https://docs.visaacceptance.com/smb/experience/", desc: "Visa Acceptance documentation hub: guides, APIs and tooling." },
+  { title: "Sandbox sign-up", desc: "To be determined — test account and key process not yet confirmed." },
+  { title: "API reference", url: "https://docs.visaacceptance.com/smb/experience/", desc: "Reference material lives in the documentation hub." },
+  { title: "GitHub & SDKs", desc: "To be determined — official SDK and repository locations not yet confirmed." },
 ];

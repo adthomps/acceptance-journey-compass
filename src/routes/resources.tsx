@@ -21,8 +21,15 @@ function Resources() {
       <h1 className="text-3xl font-semibold">Resources</h1>
       <ul className="mt-6 divide-y divide-border rounded-lg border border-border">
         {resources.map((r) => (
-          <li key={r.url} className="p-4">
-            <a href={r.url} target="_blank" rel="noreferrer" className="font-medium text-primary hover:underline">{r.title}</a>
+          <li key={r.title} className="p-4">
+            {r.url ? (
+              <a href={r.url} target="_blank" rel="noreferrer" className="font-medium text-primary hover:underline">{r.title}</a>
+            ) : (
+              <span className="font-medium">
+                {r.title}
+                <span className="ml-2 rounded-full border border-border px-2 py-0.5 text-xs font-normal text-muted-foreground">TBD</span>
+              </span>
+            )}
             <p className="text-sm text-muted-foreground">{r.desc}</p>
           </li>
         ))}

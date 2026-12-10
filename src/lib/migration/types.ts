@@ -21,6 +21,12 @@ export interface CodeCompare {
   vas: string;
 }
 
+export interface Resource {
+  title: string;
+  url?: string;
+  desc: string;
+}
+
 export interface AreaGuide {
   id: AreaId;
   title: string;
