@@ -22,7 +22,7 @@ describe("recommend", () => {
   });
   it("flags recurring billing risk", () => {
     const r = recommend({ role: "merchant", usage: ["arb"], team: "none", storedCards: false });
-    expect(r.risks.join(" ")).toMatch(/Recurring/);
+    expect(r.risks.join(" ")).toMatch(/ARB subscriptions/);
   });
   it("defaults to the portal when nothing is selected", () => {
     const r = recommend({ role: "merchant", usage: [], team: "none", storedCards: false });
@@ -35,5 +35,23 @@ describe("deprecated Authorize.net integrations", () => {
     const r = recommend({ role: "merchant", usage: ["legacy"], team: "full", storedCards: false });
     expect(r.risks[0]).toMatch(/Deprecated Authorize.net/);
     expect(r.areas.map((a) => a.id)).toContain("api");
+  });
+});
+
+describe("saved cards and subscriptions", () => {
+  it("adds a stored data phase and high-risk warning when ARB or CIM is used", () => {
+    for (const usage of [["arb"], ["cim"]] as const) {
+      const r = recommend({ role: "merchant", usage: [...usage], team: "full", storedCards: false });
+      expect(r.phases.some((p) => p.startsWith("Stored data move"))).toBe(true);
+      expect(r.risks.some((x) => x.startsWith("High risk: saved cards"))).toBe(true);
+    }
+  });
+  it("rates the portal high effort when subscriptions are managed there", () => {
+    const r = recommend({ role: "merchant", usage: ["portal", "arb"], team: "none", storedCards: false });
+    expect(r.areas.find((a) => a.id === "portal")?.effort).toBe("High");
+  });
+  it("leaves plans without stored data free of the stored data phase", () => {
+    const r = recommend({ role: "merchant", usage: ["portal"], team: "none", storedCards: false });
+    expect(r.phases.some((p) => p.startsWith("Stored data move"))).toBe(false);
   });
 });

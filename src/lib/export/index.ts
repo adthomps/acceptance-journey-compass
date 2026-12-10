@@ -34,7 +34,7 @@ export function buildPrompt(input: ExportInput, audience: Audience): string {
       "## Risks", ...rec.risks.map((r) => `- ${r}`), "");
   }
   if (input.howto) {
-    out.push(`# Task: ${input.howto.title}`, input.howto.summary, "", "## Steps",
+    out.push(`# Task: ${input.howto.title}`, input.howto.summary, ...(input.howto.risk ? ["", `Risk: ${input.howto.risk}`] : []), "", "## Steps",
       ...input.howto.steps.map((s, i) => `${i + 1}. ${s.title}: ${s.body}${s.snippet ? `\n\n\`\`\`\n${s.snippet}\n\`\`\`` : ""}`), "",
       "## Done when", ...input.howto.verify.map((v) => `- ${v}`), "");
   }

@@ -60,6 +60,8 @@ export interface HowToGuide {
   title: string;
   summary: string;
   minutes: number;
+  /** Shown as a high-risk callout when set. */
+  risk?: string;
   prerequisites: string[];
   steps: HowToStep[];
   verify: string[];

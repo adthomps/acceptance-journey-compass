@@ -27,9 +27,9 @@ const usageOptions: { id: Usage; label: string }[] = [
   { id: "boarding", label: "Reseller tools / boarding merchants" },
   { id: "hosted", label: "Accept Hosted or hosted payment forms" },
   { id: "invoicing", label: "Invoicing or payment links" },
-  { id: "arb", label: "Automated Recurring Billing (ARB)" },
+  { id: "arb", label: "Automated Recurring Billing (ARB) subscriptions, in the portal or by API" },
   { id: "api", label: "Payment API / Accept.js" },
-  { id: "cim", label: "Stored customer profiles (CIM)" },
+  { id: "cim", label: "Saved customers and cards (CIM), in the portal or by API" },
   { id: "webhooks", label: "Webhooks or Silent Post" },
   { id: "legacy", label: "Deprecated Authorize.net options: SIM, AIM, DPM or SOAP API" },
 ];

@@ -31,7 +31,7 @@ export function recommend(a: Answers): Recommendation {
     const big = (a.merchants ?? 0) >= 100;
     areas.push({ id: "portfolio", effort: big ? "High" : "Medium" });
   }
-  if (u.has("portal") || areas.length === 0) areas.push({ id: "portal", effort: "Low" });
+  if (u.has("portal") || areas.length === 0) areas.push({ id: "portal", effort: u.has("portal") && (u.has("arb") || u.has("cim")) ? "High" : "Low" });
 
   const apiUse = u.has("legacy") || u.has("api") || u.has("cim") || u.has("webhooks");
   const hostedUse = u.has("hosted") || u.has("invoicing") || u.has("arb");
@@ -49,8 +49,9 @@ export function recommend(a: Answers): Recommendation {
 
   const risks: string[] = [];
   if (u.has("legacy")) risks.push("Deprecated Authorize.net integrations (SIM, AIM, DPM, SOAP) are being phased out with no announced end-of-life date: move these first.");
-  if (a.storedCards || u.has("cim")) risks.push("Stored card data must move through a secure provider-to-provider export.");
-  if (u.has("arb")) risks.push("Recurring billing cutover can double-charge or miss charges without a freeze window.");
+  const storedData = a.storedCards || u.has("cim") || u.has("arb");
+  if (storedData) risks.push("High risk: saved cards (CIM) and subscriptions (ARB) cannot be copied. Cards move only through a secure provider-to-provider export and import with weeks of lead time; subscriptions are then rebuilt on the new tokens.");
+  if (u.has("arb")) risks.push("High risk: ARB subscriptions have no plans, so each must be grouped into a Visa Acceptance plan; without a freeze window customers can be charged twice or not at all.");
   if (a.role === "partner") risks.push("Merchant re-boarding needs underwriting lead time; migrate in waves.");
   if (apiUse) risks.push("Response codes and webhook payloads differ; retest error handling.");
   risks.push("Reconcile reports for at least one full settlement cycle after cutover.");
@@ -63,6 +64,7 @@ export function recommend(a: Answers): Recommendation {
     "Discover: inventory features, users, reports and stored data",
     "Set up: sandbox accounts, keys, users and roles",
     ...(ids.includes("portfolio") ? ["Pilot: board and migrate a small merchant group"] : []),
+    ...(storedData ? ["Stored data move: request the card export early, import it, map old profile IDs to new tokens, then rebuild subscriptions"] : []),
     "Build & test: configure products and run sandbox tests",
     "Parallel run: process live traffic on both for a limited window",
     "Cut over: switch traffic, migrate tokens and schedules, monitor",
