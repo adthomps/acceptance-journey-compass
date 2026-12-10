@@ -1,0 +1,94 @@
+import { useState } from "react";
+import { Checkbox } from "@/components/ui/checkbox";
+import { Progress } from "@/components/ui/progress";
+import { mappings } from "@/lib/migration/content";
+import type { AreaGuide } from "@/lib/migration/types";
+import { EffortBadge } from "./EffortBadge";
+
+export function AreaGuidePage({ guide }: { guide: AreaGuide }) {
+  const [done, setDone] = useState<Record<string, boolean>>({});
+  const rows = mappings.filter((m) => m.area === guide.id);
+  const count = guide.checklist.filter((c) => done[c.id]).length;
+
+  return (
+    <main className="mx-auto max-w-6xl space-y-12 px-4 py-10">
+      <section>
+        <p className="text-sm text-accent-foreground">{guide.audience}</p>
+        <h1 className="mt-1 text-3xl font-semibold">{guide.title}</h1>
+        <p className="mt-2 max-w-2xl text-muted-foreground">{guide.summary}</p>
+      </section>
+
+      <section>
+        <h2 className="mb-4 text-xl font-semibold">What maps to what</h2>
+        <div className="divide-y divide-border rounded-lg border border-border">
+          {rows.map((m) => (
+            <div key={m.id} className="grid gap-2 p-4 md:grid-cols-[1fr_1fr_auto] md:items-start md:gap-6">
+              <div>
+                <p className="text-xs uppercase tracking-wide text-muted-foreground">Authorize.net</p>
+                <p>{m.authnet}</p>
+              </div>
+              <div>
+                <p className="text-xs uppercase tracking-wide text-muted-foreground">Visa Acceptance</p>
+                <p className="font-medium">{m.vas}</p>
+                <p className="mt-1 text-sm text-muted-foreground">{m.notes}</p>
+              </div>
+              <EffortBadge effort={m.effort} />
+            </div>
+          ))}
+        </div>
+      </section>
+
+      <section className="grid gap-10 md:grid-cols-2">
+        <div>
+          <h2 className="text-xl font-semibold">Migration checklist</h2>
+          <p className="mt-1 text-sm text-muted-foreground">
+            {count} of {guide.checklist.length} done
+          </p>
+          <Progress value={(count / guide.checklist.length) * 100} className="mt-2" />
+          <ul className="mt-4 space-y-3">
+            {guide.checklist.map((c) => (
+              <li key={c.id} className="flex items-start gap-3">
+                <Checkbox
+                  id={c.id}
+                  checked={!!done[c.id]}
+                  onCheckedChange={(v) => setDone((d) => ({ ...d, [c.id]: v === true }))}
+                  className="mt-0.5"
+                />
+                <label htmlFor={c.id} className="text-sm">{c.label}</label>
+              </li>
+            ))}
+          </ul>
+        </div>
+        <div>
+          <h2 className="text-xl font-semibold">Watch out for</h2>
+          <ul className="mt-4 list-disc space-y-2 pl-5 text-sm text-muted-foreground">
+            {guide.gotchas.map((g) => <li key={g}>{g}</li>)}
+          </ul>
+        </div>
+      </section>
+
+      {guide.code && (
+        <section className="space-y-8">
+          <h2 className="text-xl font-semibold">Side-by-side examples</h2>
+          {guide.code.map((c) => (
+            <div key={c.title}>
+              <h3 className="mb-2 font-medium">{c.title}</h3>
+              <div className="grid gap-4 md:grid-cols-2">
+                {([["Authorize.net", c.authnet], ["Visa Acceptance", c.vas]] as const).map(([t, code]) => (
+                  <div key={t}>
+                    <p className="mb-1 text-xs uppercase tracking-wide text-muted-foreground">{t}</p>
+                    <pre className="overflow-x-auto rounded-lg border border-border bg-card p-4 text-xs"><code>{code}</code></pre>
+                  </div>
+                ))}
+              </div>
+            </div>
+          ))}
+        </section>
+      )}
+
+      <p className="text-xs text-muted-foreground">
+        Based on public documentation. Verify product details against official Visa Acceptance documentation before acting.
+      </p>
+    </main>
+  );
+}

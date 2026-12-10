@@ -1,0 +1,174 @@
+import type { AreaGuide, Mapping } from "./types";
+
+export const mappings: Mapping[] = [
+  // Portal
+  { id: "vt", area: "portal", authnet: "Merchant Interface > Virtual Terminal", vas: "Business Center > Virtual Terminal", notes: "Configure default fields, AVS/CVV rules and receipt settings before go-live.", effort: "Low" },
+  { id: "search", area: "portal", authnet: "Transaction Search / Unsettled Transactions", vas: "Business Center > Transaction Management > Search", notes: "Search by request ID instead of Trans ID; old history stays in Authorize.net.", effort: "Low" },
+  { id: "reports", area: "portal", authnet: "Reports (Settlement, Statistics, Batch)", vas: "Business Center > Reports (Payment Batch Detail, Transaction Request, Conversion)", notes: "Rebuild scheduled reports; map batch IDs for reconciliation.", effort: "Medium" },
+  { id: "users", area: "portal", authnet: "User Administration (Account Owner, Admin, Roles)", vas: "Business Center > Account Management > Users & Roles", notes: "Recreate roles with least-privilege permissions; enable MFA.", effort: "Low" },
+  { id: "fraud", area: "portal", authnet: "Advanced Fraud Detection Suite (AFDS)", vas: "Decision Manager / Fraud Management Essentials", notes: "Translate filters into rules; run in passive mode first.", effort: "Medium" },
+  // Portfolio
+  { id: "reseller", area: "portfolio", authnet: "Reseller Interface", vas: "Partner Business Center (portfolio & merchant hierarchy)", notes: "Model partner org > merchant org > MIDs before boarding.", effort: "Medium" },
+  { id: "boarding", area: "portfolio", authnet: "Merchant application / manual boarding", vas: "Merchant Boarding API + boarding templates", notes: "Automate KYC payloads, processor setup and product enablement.", effort: "High" },
+  { id: "hierarchy", area: "portfolio", authnet: "Reseller > Merchant (2 levels)", vas: "Multi-level organization hierarchy (portfolio, account, merchant)", notes: "Decide which level owns users, keys and reporting.", effort: "Medium" },
+  { id: "portfolio-reports", area: "portfolio", authnet: "Reseller residual / activity reports", vas: "Portfolio-level reporting across child merchants", notes: "Validate aggregate totals against processor statements.", effort: "Medium" },
+  { id: "delegated", area: "portfolio", authnet: "Reseller user logins", vas: "Partner roles with delegated merchant access", notes: "Separate partner support roles from merchant admin roles.", effort: "Low" },
+  { id: "meta-keys", area: "portfolio", authnet: "Per-merchant API Login ID & Transaction Key", vas: "Portfolio (meta) keys or per-merchant REST keys", notes: "Meta keys let a partner transact on behalf of child merchants.", effort: "Medium" },
+  // Hosted
+  { id: "accept-hosted", area: "hosted", authnet: "Accept Hosted (hosted payment page)", vas: "Unified Checkout", notes: "Capture context replaces getHostedPaymentPageRequest; adds wallets.", effort: "Medium" },
+  { id: "sim", area: "hosted", authnet: "SIM / Hosted Payment Form (legacy)", vas: "Unified Checkout or Secure Acceptance Hosted Checkout", notes: "SIM is deprecated: prioritize this move.", effort: "Medium" },
+  { id: "invoicing", area: "hosted", authnet: "Invoicing (Merchant Interface)", vas: "Invoicing (Business Center + Invoicing API)", notes: "Recreate templates, branding and reminder schedule.", effort: "Low" },
+  { id: "paylink", area: "hosted", authnet: "Payment links via invoice/hosted form", vas: "Pay by Link", notes: "Fixed and variable amount links; no code needed.", effort: "Low" },
+  { id: "arb", area: "hosted", authnet: "Automated Recurring Billing (ARB)", vas: "Recurring Billing / Subscriptions (Plans + Subscriptions API)", notes: "Migrate schedules with token migration; avoid double-charging at cutover.", effort: "High" },
+  // API
+  { id: "aim", area: "api", authnet: "AIM / XML / JSON API (createTransactionRequest)", vas: "REST Payments API (POST /pts/v2/payments)", notes: "New request shapes, status codes and decline reasons.", effort: "High" },
+  { id: "auth", area: "api", authnet: "API Login ID + Transaction Key", vas: "HTTP Signature (shared secret) or JWT (P12 certificate)", notes: "Use official SDKs to sign requests; never sign in the browser.", effort: "Medium" },
+  { id: "acceptjs", area: "api", authnet: "Accept.js / Accept UI (opaque data)", vas: "Microform Integration or Unified Checkout (transient token)", notes: "Keeps PCI SAQ-A scope; token is single-use.", effort: "Medium" },
+  { id: "cim", area: "api", authnet: "Customer Information Manager (CIM) profiles", vas: "Token Management Service (TMS): customers, payment instruments", notes: "Card data migration via secure PAN export/import with both providers.", effort: "High" },
+  { id: "webhooks", area: "api", authnet: "Webhooks / Silent Post", vas: "Webhooks (Notification subscriptions)", notes: "Re-subscribe events and verify the new signature scheme.", effort: "Medium" },
+  { id: "reporting-api", area: "api", authnet: "Transaction Reporting API (getTransactionList)", vas: "Reporting & Transaction Search APIs", notes: "Switch reconciliation jobs to the new query model.", effort: "Medium" },
+];
+
+export const guides: Record<string, AreaGuide> = {
+  portal: {
+    id: "portal",
+    title: "Business Center portal",
+    summary: "Move day-to-day operations from the Authorize.net Merchant Interface to Visa Acceptance Business Center.",
+    audience: "Operations, finance and support teams",
+    checklist: [
+      { id: "p1", label: "Get Business Center sandbox and production accounts" },
+      { id: "p2", label: "Recreate users and roles with least privilege; enable MFA" },
+      { id: "p3", label: "Configure Virtual Terminal fields, AVS/CVV and receipts" },
+      { id: "p4", label: "Rebuild scheduled reports and reconciliation exports" },
+      { id: "p5", label: "Translate fraud filters into Decision Manager rules" },
+      { id: "p6", label: "Train staff on search, refunds and voids in Business Center" },
+      { id: "p7", label: "Keep Authorize.net access read-only for historical lookups" },
+    ],
+    gotchas: [
+      "Transaction IDs differ: keep a mapping for refunds of pre-cutover sales.",
+      "Batch close times may differ, which shifts settlement reports.",
+      "Refunds of old transactions must still run in Authorize.net.",
+    ],
+  },
+  portfolio: {
+    id: "portfolio",
+    title: "Partner & portfolio management",
+    summary: "Guidance for ISOs, resellers and platforms that board and manage many merchants.",
+    audience: "Partners, ISOs, ISVs and portfolio managers",
+    checklist: [
+      { id: "f1", label: "Agree the partner hierarchy: portfolio, accounts, merchants and MIDs" },
+      { id: "f2", label: "Get partner sandbox access and Merchant Boarding API credentials" },
+      { id: "f3", label: "Build boarding templates for each merchant type you sell" },
+      { id: "f4", label: "Automate onboarding with the Merchant Boarding API and status checks" },
+      { id: "f5", label: "Decide key model: portfolio (meta) keys vs per-merchant keys" },
+      { id: "f6", label: "Define partner support roles and delegated merchant access" },
+      { id: "f7", label: "Pilot with a small group of merchants before batch re-boarding" },
+      { id: "f8", label: "Reconcile portfolio reports against processor and residual statements" },
+    ],
+    gotchas: [
+      "Each merchant needs fresh underwriting or a supported migration path: plan lead time.",
+      "Stored cards and subscriptions move per merchant; schedule cutover waves.",
+      "Meta keys are powerful: limit them to server-side systems and rotate them.",
+      "Merchants keep their Authorize.net login for history until you close accounts.",
+    ],
+    code: [
+      {
+        title: "Boarding a merchant",
+        authnet: `// Authorize.net: no public boarding API for most resellers.
+// Merchants are boarded via the Reseller Interface
+// or a paper/online merchant application.`,
+        vas: `POST /boarding/v1/registrations
+{
+  "organizationInformation": {
+    "parentOrganizationId": "partner_portfolio",
+    "type": "MERCHANT",
+    "businessInformation": { "name": "Corner Cafe", "doingBusinessAs": "Corner Cafe" }
+  },
+  "productInformation": {
+    "selectedProducts": { "payments": { "cardProcessing": {} } }
+  }
+}`,
+      },
+    ],
+  },
+  hosted: {
+    id: "hosted",
+    title: "Hosted solutions",
+    summary: "Replace Accept Hosted, legacy forms and invoicing with Unified Checkout, Pay by Link and Invoicing.",
+    audience: "Merchants with little or no development team",
+    checklist: [
+      { id: "h1", label: "Pick the hosted product per checkout: Unified Checkout, Pay by Link or Invoicing" },
+      { id: "h2", label: "Enable payment methods and wallets (Apple Pay, Google Pay, Click to Pay)" },
+      { id: "h3", label: "Brand the checkout, invoices and receipts" },
+      { id: "h4", label: "Migrate recurring schedules after token migration" },
+      { id: "h5", label: "Test end-to-end in sandbox, including declines and 3-D Secure" },
+      { id: "h6", label: "Switch links and buttons on your site; retire old hosted forms" },
+    ],
+    gotchas: [
+      "Recurring billing cutover: pause ARB before activating new subscriptions.",
+      "Unified Checkout still needs a small server call to create a capture context.",
+      "Old invoice links stop working once Authorize.net is closed.",
+    ],
+  },
+  api: {
+    id: "api",
+    title: "APIs & webhooks",
+    summary: "Move integrations from the Authorize.net API, Accept.js and Silent Post to the Visa Acceptance REST API and webhooks.",
+    audience: "Developers and integration partners",
+    checklist: [
+      { id: "a1", label: "Create sandbox REST keys (HTTP Signature or JWT)" },
+      { id: "a2", label: "Adopt an official SDK for request signing" },
+      { id: "a3", label: "Replace Accept.js with Microform or Unified Checkout" },
+      { id: "a4", label: "Map createTransactionRequest types to Payments API calls" },
+      { id: "a5", label: "Migrate CIM profiles to Token Management Service" },
+      { id: "a6", label: "Subscribe to webhooks and verify signatures server-side" },
+      { id: "a7", label: "Run parallel processing, then cut over with a rollback plan" },
+    ],
+    gotchas: [
+      "Response codes and decline reasons differ: update retry and messaging logic.",
+      "Idempotency: send a unique client reference to avoid duplicate charges.",
+      "Never expose keys or sign requests in browser code.",
+    ],
+    code: [
+      {
+        title: "Charge a card",
+        authnet: `POST https://api.authorize.net/xml/v1/request.api
+{
+  "createTransactionRequest": {
+    "merchantAuthentication": { "name": "API_LOGIN_ID", "transactionKey": "..." },
+    "transactionRequest": {
+      "transactionType": "authCaptureTransaction",
+      "amount": "25.00",
+      "payment": { "opaqueData": { "dataDescriptor": "COMMON.ACCEPT.INAPP.PAYMENT", "dataValue": "..." } }
+    }
+  }
+}`,
+        vas: `POST https://api.cybersource.com/pts/v2/payments
+// Signed with HTTP Signature or JWT headers
+{
+  "clientReferenceInformation": { "code": "order-1001" },
+  "processingInformation": { "capture": true },
+  "tokenInformation": { "transientTokenJwt": "..." },
+  "orderInformation": { "amountDetails": { "totalAmount": "25.00", "currency": "USD" } }
+}`,
+      },
+      {
+        title: "Webhook events",
+        authnet: `net.authorize.payment.authcapture.created
+net.authorize.payment.refund.created
+net.authorize.customer.subscription.created`,
+        vas: `payments.payments.accept
+payments.refunds.accept
+recurringBilling.subscriptions.create`,
+      },
+    ],
+  },
+};
+
+export const resources = [
+  { title: "Visa Acceptance developer center", url: "https://developer.visaacceptance.com/", desc: "Docs, API reference and guides." },
+  { title: "Sandbox sign-up", url: "https://developer.cybersource.com/hello-world/sandbox.html", desc: "Create a test account and keys." },
+  { title: "REST API reference", url: "https://developer.cybersource.com/api-reference-assets/index.html", desc: "Interactive API explorer." },
+  { title: "Official SDKs", url: "https://github.com/CyberSource", desc: "Node, Java, .NET, Python, PHP, Ruby SDKs." },
+  { title: "Cybersource developer MCP", url: "https://github.com/CyberSource/cybersource-developer-mcp", desc: "Use AI assistants with Visa Acceptance docs." },
+];

@@ -1,0 +1,70 @@
+import type { AreaId, Effort } from "./types";
+
+export type Role = "merchant" | "partner";
+export type Team = "none" | "light" | "full";
+export type Usage = "portal" | "boarding" | "hosted" | "invoicing" | "arb" | "api" | "cim" | "webhooks";
+
+export interface Answers {
+  role: Role;
+  usage: Usage[];
+  team: Team;
+  merchants?: number;
+  storedCards: boolean;
+}
+
+export interface Recommendation {
+  path: string;
+  areas: { id: AreaId; effort: Effort }[];
+  risks: string[];
+  phases: string[];
+}
+
+const bump = (e: Effort): Effort => (e === "Low" ? "Medium" : "High");
+
+export function recommend(a: Answers): Recommendation {
+  const areas: { id: AreaId; effort: Effort }[] = [];
+  const u = new Set(a.usage);
+
+  if (a.role === "partner" || u.has("boarding")) {
+    const big = (a.merchants ?? 0) >= 100;
+    areas.push({ id: "portfolio", effort: big ? "High" : "Medium" });
+  }
+  if (u.has("portal") || areas.length === 0) areas.push({ id: "portal", effort: "Low" });
+
+  const apiUse = u.has("api") || u.has("cim") || u.has("webhooks");
+  const hostedUse = u.has("hosted") || u.has("invoicing") || u.has("arb");
+  // A team without developers should land on hosted products, even if it uses the API today.
+  if (apiUse && a.team === "none") {
+    areas.push({ id: "hosted", effort: "Medium" });
+  } else {
+    if (hostedUse) areas.push({ id: "hosted", effort: u.has("arb") ? "High" : "Low" });
+    if (apiUse) {
+      let effort: Effort = "Medium";
+      if (u.has("cim") || a.storedCards) effort = bump(effort);
+      areas.push({ id: "api", effort: a.team === "light" ? bump(effort) : effort });
+    }
+  }
+
+  const risks: string[] = [];
+  if (a.storedCards || u.has("cim")) risks.push("Stored card data must move through a secure provider-to-provider export.");
+  if (u.has("arb")) risks.push("Recurring billing cutover can double-charge or miss charges without a freeze window.");
+  if (a.role === "partner") risks.push("Merchant re-boarding needs underwriting lead time; migrate in waves.");
+  if (apiUse) risks.push("Response codes and webhook payloads differ; retest error handling.");
+  risks.push("Reconcile reports for at least one full settlement cycle after cutover.");
+
+  const ids = areas.map((x) => x.id);
+  const label: Record<AreaId, string> = { portal: "Portal", portfolio: "Partner/Portfolio", hosted: "Hosted", api: "API" };
+  const path = ids.map((i) => label[i]).join(" + ");
+
+  const phases = [
+    "Discover: inventory features, users, reports and stored data",
+    "Set up: sandbox accounts, keys, users and roles",
+    ...(ids.includes("portfolio") ? ["Pilot: board and migrate a small merchant group"] : []),
+    "Build & test: configure products and run sandbox tests",
+    "Parallel run: process live traffic on both for a limited window",
+    "Cut over: switch traffic, migrate tokens and schedules, monitor",
+    "Close out: reconcile, retire Authorize.net access",
+  ];
+
+  return { path, areas, risks, phases };
+}

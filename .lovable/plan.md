@@ -6,6 +6,7 @@ A dark-first, calm, structured guidance app (APT principles: user-first, structu
 - Merchants/ops teams using the Authorize.net Merchant Interface (virtual terminal, search, reports, users).
 - Teams using hosted products (Accept Hosted, payment forms, invoicing).
 - Developers on the Authorize.net API, Accept.js, Webhooks/Silent Post.
+- Partners, ISOs, resellers and platforms that board and manage merchant portfolios.
 
 ## Pages
 ```text
@@ -13,6 +14,7 @@ A dark-first, calm, structured guidance app (APT principles: user-first, structu
 /assess           Guided questionnaire -> personalized migration path
 /plan             Generated plan: phases, checklist, risks (saved locally per session, printable/export)
 /portal           Business Center mapping: Virtual Terminal, Transaction Search, Reporting, User Management
+/portfolio        Partner & portfolio: hierarchy, Merchant Boarding API, portfolio reporting, delegated roles
 /hosted           Hosted mapping: Accept Hosted -> Unified Checkout, Pay by Link, Invoicing
 /api              API mapping: AIM/XML/JSON API -> REST API, Accept.js -> Microform/Unified Checkout, Webhooks
 /compare          Searchable feature-by-feature comparison table (Authorize.net term -> VAS equivalent, notes, effort)
@@ -20,6 +22,7 @@ A dark-first, calm, structured guidance app (APT principles: user-first, structu
 ```
 
 ## Assessment flow
+0. Role: single merchant or partner portfolio (with merchant count)
 1. What do you use today? (multi-select: Merchant Interface areas, hosted forms, invoicing, API, CIM/stored cards, ARB recurring, webhooks)
 2. Volume/team profile (no-code merchant, light integration, full developer team)
 3. Constraints (PCI scope goal, timeline, stored customer data to migrate)

@@ -28,3 +28,9 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Project rules
+- Migration content (mappings, guides, resources) lives as typed data in src/lib/migration/content.ts; pages render it, so content edits never touch components.
+- Recommendation logic is a pure function in src/lib/migration/recommend.ts, covered by src/test/recommend.test.ts.
+- No backend: assessment answers travel in the /plan URL search params; checklist progress is per-visit state.
+- Dark-first theme: the html element carries the `dark` class; blue primary, muted teal accent tokens in src/styles.css.
