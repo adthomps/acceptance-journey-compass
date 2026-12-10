@@ -5,7 +5,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { localProvider, type AssistantAnswer } from "@/lib/assistant/provider";
 
 export const Route = createFileRoute("/assistant")({
-  head: () => ({ meta: [{ title: "Ask the migration assistant | Authorize.net to Visa Acceptance" }, { name: "description", content: "Ask free-form questions about migrating to Visa Acceptance Solutions." }] }),
+  head: () => ({ meta: [{ title: "Ask the move assistant | Authorize.net to Visa Acceptance" }, { name: "description", content: "Ask free-form questions about moving to Visa Acceptance Solutions." }] }),
   component: Assistant,
 });
 

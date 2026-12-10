@@ -2,7 +2,7 @@ import type { AreaId, Effort } from "./types";
 
 export type Role = "merchant" | "partner";
 export type Team = "none" | "light" | "full";
-export type Usage = "portal" | "boarding" | "hosted" | "invoicing" | "arb" | "api" | "cim" | "webhooks";
+export type Usage = "portal" | "boarding" | "hosted" | "invoicing" | "arb" | "api" | "cim" | "webhooks" | "legacy";
 
 export interface Answers {
   role: Role;
@@ -31,7 +31,7 @@ export function recommend(a: Answers): Recommendation {
   }
   if (u.has("portal") || areas.length === 0) areas.push({ id: "portal", effort: "Low" });
 
-  const apiUse = u.has("api") || u.has("cim") || u.has("webhooks");
+  const apiUse = u.has("legacy") || u.has("api") || u.has("cim") || u.has("webhooks");
   const hostedUse = u.has("hosted") || u.has("invoicing") || u.has("arb");
   // A team without developers should land on hosted products, even if it uses the API today.
   if (apiUse && a.team === "none") {
@@ -46,6 +46,7 @@ export function recommend(a: Answers): Recommendation {
   }
 
   const risks: string[] = [];
+  if (u.has("legacy")) risks.push("Retired Authorize.net integrations (SIM, AIM, DPM, SOAP) can stop working without notice: move these first.");
   if (a.storedCards || u.has("cim")) risks.push("Stored card data must move through a secure provider-to-provider export.");
   if (u.has("arb")) risks.push("Recurring billing cutover can double-charge or miss charges without a freeze window.");
   if (a.role === "partner") risks.push("Merchant re-boarding needs underwriting lead time; migrate in waves.");

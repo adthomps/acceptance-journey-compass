@@ -4,9 +4,9 @@ import { Button } from "@/components/ui/button";
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "Authorize.net to Visa Acceptance migration guide" },
+      { title: "Authorize.net to Visa Acceptance move guide" },
       { name: "description", content: "Plan your move from Authorize.net to Visa Acceptance Solutions: portal, partner portfolios, hosted checkout and APIs." },
-      { property: "og:title", content: "Authorize.net to Visa Acceptance migration guide" },
+      { property: "og:title", content: "Authorize.net to Visa Acceptance move guide" },
       { property: "og:description", content: "Plan your move from Authorize.net to Visa Acceptance Solutions." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
@@ -29,10 +29,10 @@ function Index() {
         Move from Authorize.net to Visa Acceptance Solutions, one clear step at a time.
       </h1>
       <p className="mt-4 max-w-2xl text-muted-foreground">
-        Answer a few questions to get a migration path for your business or portfolio, then follow side-by-side mappings and checklists.
+        Answer a few questions to get a move path for your business or portfolio, then follow side-by-side mappings and checklists.
       </p>
       <div className="mt-8 flex flex-wrap gap-3">
-        <Button asChild size="lg"><Link to="/assess">Start migration assessment</Link></Button>
+        <Button asChild size="lg"><Link to="/assess">Start move assessment</Link></Button>
         <Button asChild size="lg" variant="outline"><Link to="/compare">Browse the comparison</Link></Button>
       </div>
       <div className="mt-16 grid gap-px overflow-hidden rounded-lg border border-border bg-border md:grid-cols-2">

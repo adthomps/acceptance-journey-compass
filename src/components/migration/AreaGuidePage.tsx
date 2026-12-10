@@ -42,7 +42,7 @@ export function AreaGuidePage({ guide }: { guide: AreaGuide }) {
 
       <section className="grid gap-10 md:grid-cols-2">
         <div>
-          <h2 className="text-xl font-semibold">Migration checklist</h2>
+          <h2 className="text-xl font-semibold">Move checklist</h2>
           <p className="mt-1 text-sm text-muted-foreground">
             {count} of {guide.checklist.length} done
           </p>

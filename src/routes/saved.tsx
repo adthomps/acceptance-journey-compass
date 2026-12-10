@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/button";
 import { memoryPlanStore, type SavedPlan } from "@/lib/plans/store";
 
 export const Route = createFileRoute("/saved")({
-  head: () => ({ meta: [{ title: "Saved plans | Authorize.net to Visa Acceptance" }, { name: "description", content: "Your saved migration plans." }] }),
+  head: () => ({ meta: [{ title: "Saved plans | Authorize.net to Visa Acceptance" }, { name: "description", content: "Your saved move plans." }] }),
   component: Saved,
 });
 

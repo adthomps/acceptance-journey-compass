@@ -12,10 +12,10 @@ export const Route = createFileRoute("/plan")({
   validateSearch: answersSearchSchema,
   head: () => ({
     meta: [
-      { title: "Your migration plan | Authorize.net to Visa Acceptance" },
-      { name: "description", content: "A tailored, phased plan to migrate to Visa Acceptance Solutions." },
-      { property: "og:title", content: "Your migration plan" },
-      { property: "og:description", content: "A phased plan to migrate to Visa Acceptance Solutions." },
+      { title: "Your move plan | Authorize.net to Visa Acceptance" },
+      { name: "description", content: "A tailored, phased plan to move to Visa Acceptance Solutions." },
+      { property: "og:title", content: "Your move plan" },
+      { property: "og:description", content: "A phased plan to move to Visa Acceptance Solutions." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
     ],
@@ -32,7 +32,7 @@ function Plan() {
     return (
       <main className="mx-auto max-w-3xl px-4 py-16 text-center">
         <h1 className="text-2xl font-semibold">No plan yet</h1>
-        <p className="mt-2 text-muted-foreground">Answer a few questions to generate your migration plan.</p>
+        <p className="mt-2 text-muted-foreground">Answer a few questions to generate your move plan.</p>
         <Button asChild className="mt-6"><Link to="/assess">Start assessment</Link></Button>
       </main>
     );
@@ -55,13 +55,13 @@ function Plan() {
         </div>
         <div className="flex gap-2 print:hidden">
           <Button onClick={async () => { await memoryPlanStore.save(r.path, s); setSaved(true); }} disabled={saved}>{saved ? "Saved" : "Save plan"}</Button>
-          <ExportMenu input={{ answers, rec: r, areas: r.areas.map((a) => a.id) }} title="Migration plan: Authorize.net to Visa Acceptance" fileBase="migration-plan" />
+          <ExportMenu input={{ answers, rec: r, areas: r.areas.map((a) => a.id) }} title="Move plan: Authorize.net to Visa Acceptance" fileBase="move-plan" />
           <Button asChild variant="ghost"><Link to="/assess">Start over</Link></Button>
         </div>
       </div>
 
       <section>
-        <h2 className="mb-3 text-xl font-semibold">Areas to migrate</h2>
+        <h2 className="mb-3 text-xl font-semibold">Areas to move</h2>
         <div className="divide-y divide-border rounded-lg border border-border">
           {r.areas.map((a) => (
             <div key={a.id} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-4 p-4">

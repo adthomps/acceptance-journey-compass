@@ -17,7 +17,7 @@ export function SiteHeader() {
     <header className="sticky top-0 z-10 border-b border-border bg-background/90 backdrop-blur">
       <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-6 gap-y-2 px-4 py-3">
         <Link to="/" className="font-semibold text-foreground">
-          Auth.net <span className="text-primary">→</span> Visa Acceptance
+          Authorize.net <span className="text-primary">→</span> Visa Acceptance
         </Link>
         <nav className="flex flex-wrap gap-1 text-sm">
           {links.map((l) => (

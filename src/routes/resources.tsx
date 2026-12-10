@@ -6,7 +6,7 @@ export const Route = createFileRoute("/resources")({
     meta: [
       { title: "Resources | Authorize.net to Visa Acceptance" },
       { name: "description", content: "Official Visa Acceptance developer docs, sandbox and SDKs." },
-      { property: "og:title", content: "Migration resources" },
+      { property: "og:title", content: "Move resources" },
       { property: "og:description", content: "Official Visa Acceptance developer docs, sandbox and SDKs." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },

@@ -10,10 +10,10 @@ import type { Role, Team, Usage } from "@/lib/migration/recommend";
 export const Route = createFileRoute("/assess")({
   head: () => ({
     meta: [
-      { title: "Migration assessment | Authorize.net to Visa Acceptance" },
-      { name: "description", content: "Answer a few questions to get a tailored migration path." },
-      { property: "og:title", content: "Migration assessment" },
-      { property: "og:description", content: "Get a tailored Authorize.net to Visa Acceptance migration path." },
+      { title: "Move assessment | Authorize.net to Visa Acceptance" },
+      { name: "description", content: "Answer a few questions to get a tailored move path." },
+      { property: "og:title", content: "Move assessment" },
+      { property: "og:description", content: "Get a tailored Authorize.net to Visa Acceptance move path." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
     ],
@@ -30,6 +30,7 @@ const usageOptions: { id: Usage; label: string }[] = [
   { id: "api", label: "Payment API / Accept.js" },
   { id: "cim", label: "Stored customer profiles (CIM)" },
   { id: "webhooks", label: "Webhooks or Silent Post" },
+  { id: "legacy", label: "Retired Authorize.net options: SIM, AIM, DPM or SOAP API" },
 ];
 
 function Assess() {
@@ -59,12 +60,12 @@ function Assess() {
   return (
     <main className="mx-auto max-w-3xl space-y-10 px-4 py-10">
       <div>
-        <h1 className="text-3xl font-semibold">Migration assessment</h1>
+        <h1 className="text-3xl font-semibold">Move assessment</h1>
         <p className="mt-2 text-muted-foreground">Takes about a minute. Nothing is stored.</p>
       </div>
 
       <section className="space-y-3">
-        <h2 className="font-semibold">1. Who are you migrating for?</h2>
+        <h2 className="font-semibold">1. Who are you moving for?</h2>
         <RadioGroup value={role} onValueChange={(v) => setRole(v as Role)}>
           <div className="flex items-center gap-2"><RadioGroupItem value="merchant" id="r-m" /><Label htmlFor="r-m">My own business (single merchant)</Label></div>
           <div className="flex items-center gap-2"><RadioGroupItem value="partner" id="r-p" /><Label htmlFor="r-p">A portfolio of merchants (partner, ISO, reseller, platform)</Label></div>
@@ -104,7 +105,7 @@ function Assess() {
         </div>
       </section>
 
-      <Button size="lg" onClick={submit}>See my migration plan</Button>
+      <Button size="lg" onClick={submit}>See my move plan</Button>
     </main>
   );
 }

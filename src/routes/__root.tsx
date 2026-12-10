@@ -82,10 +82,10 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "Authorize.net to Visa Acceptance Migration Guide" },
+      { title: "Authorize.net to Visa Acceptance Move Guide" },
       { name: "description", content: "Guidance for merchants, partners and developers moving from Authorize.net to Visa Acceptance Solutions." },
       { name: "author", content: "Lovable" },
-      { property: "og:title", content: "Authorize.net to Visa Acceptance Migration Guide" },
+      { property: "og:title", content: "Authorize.net to Visa Acceptance Move Guide" },
       { property: "og:description", content: "Guidance for merchants, partners and developers moving from Authorize.net to Visa Acceptance Solutions." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },

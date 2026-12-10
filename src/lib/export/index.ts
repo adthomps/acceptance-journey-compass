@@ -16,7 +16,7 @@ export function buildPrompt(input: ExportInput, audience: Audience): string {
   const { answers, rec, areas } = input;
   const out: string[] = [
     "# Role",
-    "You are a payments integration expert helping migrate from Authorize.net to Visa Acceptance Solutions (Cybersource).",
+    "You are a payments integration expert helping move from Authorize.net to Visa Acceptance Solutions (Cybersource).",
     "", "# Goal", focus[audience], "",
   ];
   if (answers) {
@@ -45,7 +45,7 @@ export function buildBlueprint(input: ExportInput) {
   return {
     schemaVersion: 1,
     generatedAt: new Date().toISOString(),
-    source: "Authorize.net → Visa Acceptance migration guide",
+    source: "Authorize.net → Visa Acceptance move guide",
     answers: input.answers ?? null,
     recommendation: input.rec ?? null,
     areas: input.areas.map((id) => {
