@@ -137,8 +137,7 @@ export const guides: Record<string, AreaGuide> = {
       { id: "a7", label: "Run parallel processing, then cut over with a rollback plan" },
     ],
     gotchas: [
-      "AIM, SIM, DPM and SOAP have no direct Visa Acceptance equivalent: plan a rewrite, not a port.",
-      "Response codes and decline reasons differ: update retry and messaging logic.",
+      "Response codes and decline reasons differ: update retry, decline messaging and error handling.",
       "Idempotency: send a unique client reference to avoid duplicate charges.",
       "Never expose keys or sign requests in browser code.",
     ],
