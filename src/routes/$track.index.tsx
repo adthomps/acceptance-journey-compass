@@ -35,7 +35,7 @@ const cards = {
   ],
 } as const;
 
-const titles: Record<string, string> = { portal: "Business Center portal", hosted: "Hosted solutions", api: "APIs & webhooks", compare: "Feature comparison", portfolio: "Partner & portfolio management", merchants: "Your merchants", resources: "Resources" };
+const titles: Record<string, string> = { portal: "Visa Acceptance for SMB Portal", hosted: "Hosted solutions", api: "APIs & webhooks", compare: "Feature comparison", portfolio: "Partner & portfolio management", merchants: "Your merchants", resources: "Resources" };
 
 function Home() {
   const { track: raw } = Route.useParams();

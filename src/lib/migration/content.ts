@@ -2,13 +2,13 @@ import type { AreaGuide, Mapping, Resource, ResourceAudience } from "./types";
 
 export const mappings: Mapping[] = [
   // Portal
-  { id: "vt", area: "portal", audience: "merchant", authnet: "Merchant Interface > Virtual Terminal", vas: "Business Center > Virtual Terminal", notes: "Configure default fields, AVS/CVV rules and receipt settings before go-live.", effort: "Low" },
-  { id: "search", area: "portal", audience: "merchant", authnet: "Transaction Search / Unsettled Transactions", vas: "Business Center > Transaction Management > Search", notes: "Search by request ID instead of Trans ID; old history stays in Authorize.net.", effort: "Low" },
-  { id: "reports", area: "portal", audience: "merchant", authnet: "Reports (Settlement, Statistics, Batch)", vas: "Business Center > Reports (Payment Batch Detail, Transaction Request, Conversion)", notes: "Rebuild scheduled reports; map batch IDs for reconciliation.", effort: "Medium" },
-  { id: "users", area: "portal", audience: "merchant", authnet: "User Administration (Account Owner, Admin, Roles)", vas: "Business Center > Account Management > Users & Roles", notes: "Recreate roles with least-privilege permissions; enable MFA.", effort: "Low" },
+  { id: "vt", area: "portal", audience: "merchant", authnet: "Merchant Interface > Virtual Terminal", vas: "Visa Acceptance for SMB Portal > Virtual Terminal", notes: "Configure default fields, AVS/CVV rules and receipt settings before go-live.", effort: "Low" },
+  { id: "search", area: "portal", audience: "merchant", authnet: "Transaction Search / Unsettled Transactions", vas: "Visa Acceptance for SMB Portal > Transaction Management > Search", notes: "Search by request ID instead of Trans ID; old history stays in Authorize.net.", effort: "Low" },
+  { id: "reports", area: "portal", audience: "merchant", authnet: "Reports (Settlement, Statistics, Batch)", vas: "Visa Acceptance for SMB Portal > Reports (Payment Batch Detail, Transaction Request, Conversion)", notes: "Rebuild scheduled reports; map batch IDs for reconciliation.", effort: "Medium" },
+  { id: "users", area: "portal", audience: "merchant", authnet: "User Administration (Account Owner, Admin, Roles)", vas: "Visa Acceptance for SMB Portal > Account Management > Users & Roles", notes: "Recreate roles with least-privilege permissions; enable MFA.", effort: "Low" },
   { id: "fraud", area: "portal", audience: "merchant", authnet: "Advanced Fraud Detection Suite (AFDS)", vas: "Decision Manager / Fraud Management Essentials", notes: "Translate filters into rules; run in passive mode first.", effort: "Medium" },
   // Portfolio
-  { id: "reseller", area: "portfolio", audience: "partner", authnet: "Reseller Interface", vas: "Partner Business Center (portfolio & merchant hierarchy)", notes: "Model partner org > merchant org > MIDs before boarding.", effort: "Medium" },
+  { id: "reseller", area: "portfolio", audience: "partner", authnet: "Reseller Interface", vas: "Visa Acceptance for SMB Portal (partner access) (portfolio & merchant hierarchy)", notes: "Model partner org > merchant org > MIDs before boarding.", effort: "Medium" },
   { id: "boarding", area: "portfolio", audience: "partner", authnet: "Merchant application / manual boarding", vas: "Merchant Boarding API + boarding templates", notes: "Automate KYC payloads, processor setup and product enablement.", effort: "High" },
   { id: "hierarchy", area: "portfolio", audience: "partner", authnet: "Reseller > Merchant (2 levels)", vas: "Multi-level organization hierarchy (portfolio, account, merchant)", notes: "Decide which level owns users, keys and reporting.", effort: "Medium" },
   { id: "portfolio-reports", area: "portfolio", audience: "partner", authnet: "Reseller residual / activity reports", vas: "Portfolio-level reporting across child merchants", notes: "Validate aggregate totals against processor statements.", effort: "Medium" },
@@ -18,8 +18,8 @@ export const mappings: Mapping[] = [
   { id: "accept-hosted", area: "hosted", audience: "merchant", authnet: "Accept Hosted (hosted payment page)", vas: "Unified Checkout", notes: "Capture context replaces getHostedPaymentPageRequest; adds wallets.", effort: "Medium" },
   { id: "sim", area: "hosted", audience: "merchant", authnet: "SIM / Hosted Payment Form (legacy)", vas: "Unified Checkout or Secure Acceptance Hosted Checkout", notes: "Deprecated by Authorize.net and being phased out (MD5 hash removed): move first.", effort: "Medium" },
   { id: "dpm", area: "hosted", audience: "merchant", authnet: "DPM / Direct Post Method (legacy)", vas: "Unified Checkout or Microform", notes: "Deprecated alongside SIM: card fields must move to a hosted or tokenized field.", effort: "Medium" },
-  { id: "invoicing", area: "hosted", audience: "merchant", authnet: "Invoicing (Merchant Interface)", vas: "Invoicing (Business Center + Invoicing API)", notes: "Recreate templates, branding and reminder schedule.", effort: "Low" },
-  { id: "paylink", area: "hosted", audience: "merchant", authnet: "Payment links via invoice/hosted form", vas: "Pay by Link", notes: "No code needed: create fixed or variable amount links in Business Center, then share them as a URL (site, email, text or chat), a QR code (counter, flyer, invoice) or a button on your site.", effort: "Low" },
+  { id: "invoicing", area: "hosted", audience: "merchant", authnet: "Invoicing (Merchant Interface)", vas: "Invoicing (Visa Acceptance for SMB Portal + Invoicing API)", notes: "Recreate templates, branding and reminder schedule.", effort: "Low" },
+  { id: "paylink", area: "hosted", audience: "merchant", authnet: "Payment links via invoice/hosted form", vas: "Pay by Link", notes: "No code needed: create fixed or variable amount links in the Visa Acceptance for SMB Portal, then share them as a URL (site, email, text or chat), a QR code (counter, flyer, invoice) or a button on your site.", effort: "Low" },
   { id: "simple-checkout", area: "hosted", audience: "merchant", authnet: "Authorize.net Payment Button / Simple Checkout", vas: "Pay by Link button, or Unified Checkout for a full checkout", notes: "Pick by effort: paste HTML button code onto your site, use a link or QR code with no code at all, or move to Unified Checkout when you need a cart and wallets (needs a small server call).", effort: "Low" },
   { id: "arb", area: "hosted", audience: "merchant", authnet: "Automated Recurring Billing (ARB)", vas: "Recurring Billing / Subscriptions (Plans + Subscriptions API)", notes: "Move schedules with token move; avoid double-charging at cutover.", effort: "High" },
   // API
@@ -36,16 +36,16 @@ export const mappings: Mapping[] = [
 export const guides: Record<string, AreaGuide> = {
   portal: {
     id: "portal",
-    title: "Business Center portal",
-    summary: "Move day-to-day operations from the Authorize.net Merchant Interface to Visa Acceptance Business Center.",
+    title: "Visa Acceptance for SMB Portal",
+    summary: "Move day-to-day operations from the Authorize.net Merchant Interface to the Visa Acceptance for SMB Portal.",
     audience: "Operations, finance and support teams",
     checklist: [
-      { id: "p1", label: "Get Business Center sandbox and production accounts" },
+      { id: "p1", label: "Get Visa Acceptance for SMB Portal sandbox and production accounts" },
       { id: "p2", label: "Recreate users and roles with least privilege; enable MFA" },
       { id: "p3", label: "Configure Virtual Terminal fields, AVS/CVV and receipts" },
       { id: "p4", label: "Rebuild scheduled reports and reconciliation exports" },
       { id: "p5", label: "Translate fraud filters into Decision Manager rules" },
-      { id: "p6", label: "Train staff on search, refunds and voids in Business Center" },
+      { id: "p6", label: "Train staff on search, refunds and voids in the Visa Acceptance for SMB Portal" },
       { id: "p7", label: "Keep Authorize.net access read-only for historical lookups" },
     ],
     gotchas: [
@@ -184,10 +184,10 @@ export const resources: Resource[] = [
   { title: "Sandbox sign-up", desc: "To be determined — test account and key process not yet confirmed.", audience: "both" },
   { title: "GitHub & SDKs", desc: "To be determined — official SDK and repository locations not yet confirmed.", audience: "both" },
   // Merchant
-  { title: "Business Center guide (virtual terminal, search, reports, users)", url: DOCS_HUB, desc: "Day-to-day operation guides for the merchant portal.", audience: "merchant" },
+  { title: "Visa Acceptance for SMB Portal guide (virtual terminal, search, reports, users)", url: DOCS_HUB, desc: "Day-to-day operation guides for the merchant portal.", audience: "merchant" },
   { title: "Hosted payment setup (Unified Checkout, Pay by Link, Invoicing)", url: DOCS_HUB, desc: "Start in the documentation hub: payment guides sit under payments.", audience: "merchant" },
   // Partner / Portfolio
-  { title: "Partner Business Center access", desc: "To be determined — partner portal enrolment and role setup not yet confirmed.", audience: "partner" },
+  { title: "Visa Acceptance for SMB Portal (partner access) access", desc: "To be determined — partner portal enrolment and role setup not yet confirmed.", audience: "partner" },
   { title: "Merchant Boarding API", url: DOCS_HUB, desc: "Boarding and acquirer onboarding material sits in the documentation hub; a dedicated boarding reference is still to be confirmed.", audience: "partner" },
   { title: "Portfolio reporting & aggregation", desc: "To be determined — portfolio-level report locations not yet confirmed.", audience: "partner" },
   { title: "Partner integration support", desc: "To be determined — partner contact and escalation path not yet confirmed.", audience: "partner" },

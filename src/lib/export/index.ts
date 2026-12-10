@@ -8,7 +8,7 @@ export interface ExportInput { track: "merchant" | "partner"; answers?: Answers;
 
 const focus: Record<Audience, string> = {
   developer: "Focus on REST API calls, request signing with official SDKs, Microform/Unified Checkout tokens, TMS and webhook signature verification. Produce code in my stack.",
-  operations: "Focus on Business Center setup: users and roles, Virtual Terminal, search, reports, fraud rules and staff training.",
+  operations: "Focus on Visa Acceptance for SMB Portal setup: users and roles, Virtual Terminal, search, reports, fraud rules and staff training.",
   partner: "Focus on the partner hierarchy, Merchant Boarding API automation, delegated roles, portfolio keys and cutover waves.",
 };
 

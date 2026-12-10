@@ -15,7 +15,7 @@ export const Route = createFileRoute("/")({
 });
 
 const choices = [
-  { track: "merchant", title: "My business", kicker: "Merchant", text: "Move your own payments: Business Center portal, hosted checkout, Pay by Link, invoicing and APIs." },
+  { track: "merchant", title: "My business", kicker: "Merchant", text: "Move your own payments: Visa Acceptance for SMB Portal, hosted checkout, Pay by Link, invoicing and APIs." },
   { track: "partner", title: "A portfolio of merchants", kicker: "Partner / Portfolio", text: "For partners, ISOs, ISVs and platforms: partner hierarchy, merchant boarding, portfolio keys and move waves." },
 ] as const;
 
