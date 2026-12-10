@@ -1,4 +1,4 @@
-import type { AreaGuide, Mapping, Resource } from "./types";
+import type { AreaGuide, Mapping, Resource, ResourceAudience } from "./types";
 
 export const mappings: Mapping[] = [
   // Portal
@@ -167,9 +167,24 @@ recurringBilling.subscriptions.create`,
   },
 };
 
+const DOCS_HUB = "https://docs.visaacceptance.com/smb/experience/";
+
 export const resources: Resource[] = [
-  { title: "Developer center / technical docs", url: "https://docs.visaacceptance.com/smb/experience/", desc: "Visa Acceptance documentation hub: guides, APIs and tooling." },
-  { title: "Sandbox sign-up", desc: "To be determined — test account and key process not yet confirmed." },
-  { title: "API reference", url: "https://docs.visaacceptance.com/smb/experience/", desc: "Reference material lives in the documentation hub." },
-  { title: "GitHub & SDKs", desc: "To be determined — official SDK and repository locations not yet confirmed." },
+  // Shared by both audiences
+  { title: "Developer center / technical docs", url: DOCS_HUB, desc: "Visa Acceptance documentation hub: guides, APIs and tooling.", audience: "both" },
+  { title: "API reference", url: DOCS_HUB, desc: "Reference material lives in the documentation hub.", audience: "both" },
+  { title: "Sandbox sign-up", desc: "To be determined — test account and key process not yet confirmed.", audience: "both" },
+  { title: "GitHub & SDKs", desc: "To be determined — official SDK and repository locations not yet confirmed.", audience: "both" },
+  // Merchant
+  { title: "Business Center guide (virtual terminal, search, reports, users)", url: DOCS_HUB, desc: "Day-to-day operation guides for the merchant portal.", audience: "merchant" },
+  { title: "Hosted payment setup (Unified Checkout, Pay by Link, Invoicing)", url: DOCS_HUB, desc: "Start in the documentation hub: payment guides sit under payments.", audience: "merchant" },
+  // Partner / Portfolio
+  { title: "Partner Business Center access", desc: "To be determined — partner portal enrolment and role setup not yet confirmed.", audience: "partner" },
+  { title: "Merchant Boarding API", url: DOCS_HUB, desc: "Boarding and acquirer onboarding material sits in the documentation hub; a dedicated boarding reference is still to be confirmed.", audience: "partner" },
+  { title: "Portfolio reporting & aggregation", desc: "To be determined — portfolio-level report locations not yet confirmed.", audience: "partner" },
+  { title: "Partner integration support", desc: "To be determined — partner contact and escalation path not yet confirmed.", audience: "partner" },
 ];
+
+export function resourcesFor(audience: Exclude<ResourceAudience, "both">): Resource[] {
+  return resources.filter((r) => r.audience === audience || r.audience === "both");
+}

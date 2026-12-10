@@ -21,10 +21,13 @@ export interface CodeCompare {
   vas: string;
 }
 
+export type ResourceAudience = "merchant" | "partner" | "both";
+
 export interface Resource {
   title: string;
   url?: string;
   desc: string;
+  audience: ResourceAudience;
 }
 
 export interface AreaGuide {
