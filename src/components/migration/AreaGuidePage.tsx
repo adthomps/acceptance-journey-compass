@@ -4,6 +4,7 @@ import { Progress } from "@/components/ui/progress";
 import { mappings } from "@/lib/migration/content";
 import type { AreaGuide } from "@/lib/migration/types";
 import { EffortBadge } from "./EffortBadge";
+import { ExportMenu } from "./ExportMenu";
 
 export function AreaGuidePage({ guide }: { guide: AreaGuide }) {
   const [done, setDone] = useState<Record<string, boolean>>({});
@@ -16,6 +17,7 @@ export function AreaGuidePage({ guide }: { guide: AreaGuide }) {
         <p className="text-sm text-accent-foreground">{guide.audience}</p>
         <h1 className="mt-1 text-3xl font-semibold">{guide.title}</h1>
         <p className="mt-2 max-w-2xl text-muted-foreground">{guide.summary}</p>
+        <div className="mt-4"><ExportMenu input={{ areas: [guide.id] }} title={guide.title} fileBase={`${guide.id}-guide`} /></div>
       </section>
 
       <section>

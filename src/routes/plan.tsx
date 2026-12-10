@@ -2,6 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { memoryPlanStore } from "@/lib/plans/store";
+import { ExportMenu } from "@/components/migration/ExportMenu";
 import { EffortBadge } from "@/components/migration/EffortBadge";
 import { answersSearchSchema } from "@/lib/migration/answers";
 import { guides } from "@/lib/migration/content";
@@ -36,13 +37,14 @@ function Plan() {
       </main>
     );
   }
-  const r = recommend({
+  const answers = {
     role: (s.role === "partner" ? "partner" : "merchant") as Role,
     team: (["none", "light", "full"].includes(s.team ?? "") ? s.team : "none") as Team,
     usage: (s.usage ? s.usage.split(",") : []) as Usage[],
     storedCards: s.cards ?? false,
     ...(s.merchants ? { merchants: s.merchants } : {}),
-  });
+  };
+  const r = recommend(answers);
 
   return (
     <main className="mx-auto max-w-4xl space-y-10 px-4 py-10">
@@ -53,7 +55,7 @@ function Plan() {
         </div>
         <div className="flex gap-2 print:hidden">
           <Button onClick={async () => { await memoryPlanStore.save(r.path, s); setSaved(true); }} disabled={saved}>{saved ? "Saved" : "Save plan"}</Button>
-          <Button variant="outline" onClick={() => window.print()}>Print / save PDF</Button>
+          <ExportMenu input={{ answers, rec: r, areas: r.areas.map((a) => a.id) }} title="Migration plan: Authorize.net to Visa Acceptance" fileBase="migration-plan" />
           <Button asChild variant="ghost"><Link to="/assess">Start over</Link></Button>
         </div>
       </div>

@@ -36,3 +36,4 @@ use the editor.
 - Dark-first theme: the html element carries the `dark` class; blue primary, muted teal accent tokens in src/styles.css.
 - Assistant answers go through the AssistantProvider interface in src/lib/assistant/provider.ts; the skeleton uses local content search so a model-backed server provider can swap in without UI changes.
 - Saved plans go through the PlanStore interface in src/lib/plans/store.ts; the skeleton is in-memory with a demo user so an account-backed store can swap in later.
+- Export builders (AI prompt, JSON blueprint, standalone HTML guide) are pure functions in src/lib/export, covered by src/test/export.test.ts; HTML output escapes text and carries no scripts.
