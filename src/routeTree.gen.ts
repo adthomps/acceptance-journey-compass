@@ -23,6 +23,7 @@ import { Route as ResourcesRouteImport } from './routes/resources'
 import { Route as SavedRouteImport } from './routes/saved'
 import { Route as TrackIndexRouteImport } from './routes/$track.index'
 import { Route as TrackAreaRouteImport } from './routes/$track.$area'
+import { Route as TrackAiPlanRouteImport } from './routes/$track.ai-plan'
 import { Route as TrackAskRouteImport } from './routes/$track.ask'
 import { Route as TrackAssessRouteImport } from './routes/$track.assess'
 import { Route as TrackCompareRouteImport } from './routes/$track.compare'
@@ -103,6 +104,11 @@ const TrackAreaRoute = TrackAreaRouteImport.update({
   path: '/$area',
   getParentRoute: () => TrackRoute,
 } as any)
+const TrackAiPlanRoute = TrackAiPlanRouteImport.update({
+  id: '/ai-plan',
+  path: '/ai-plan',
+  getParentRoute: () => TrackRoute,
+} as any)
 const TrackAskRoute = TrackAskRouteImport.update({
   id: '/ask',
   path: '/ask',
@@ -163,6 +169,7 @@ export interface FileRoutesByFullPath {
   '/resources': typeof ResourcesRoute
   '/saved': typeof SavedRoute
   '/$track/$area': typeof TrackAreaRoute
+  '/$track/ai-plan': typeof TrackAiPlanRoute
   '/$track/ask': typeof TrackAskRoute
   '/$track/assess': typeof TrackAssessRoute
   '/$track/compare': typeof TrackCompareRoute
@@ -187,6 +194,7 @@ export interface FileRoutesByTo {
   '/resources': typeof ResourcesRoute
   '/saved': typeof SavedRoute
   '/$track/$area': typeof TrackAreaRoute
+  '/$track/ai-plan': typeof TrackAiPlanRoute
   '/$track/ask': typeof TrackAskRoute
   '/$track/assess': typeof TrackAssessRoute
   '/$track/compare': typeof TrackCompareRoute
@@ -212,6 +220,7 @@ export interface FileRoutesById {
   '/resources': typeof ResourcesRoute
   '/saved': typeof SavedRoute
   '/$track/$area': typeof TrackAreaRoute
+  '/$track/ai-plan': typeof TrackAiPlanRoute
   '/$track/ask': typeof TrackAskRoute
   '/$track/assess': typeof TrackAssessRoute
   '/$track/compare': typeof TrackCompareRoute
@@ -239,6 +248,7 @@ export interface FileRouteTypes {
     | '/resources'
     | '/saved'
     | '/$track/$area'
+    | '/$track/ai-plan'
     | '/$track/ask'
     | '/$track/assess'
     | '/$track/compare'
@@ -263,6 +273,7 @@ export interface FileRouteTypes {
     | '/resources'
     | '/saved'
     | '/$track/$area'
+    | '/$track/ai-plan'
     | '/$track/ask'
     | '/$track/assess'
     | '/$track/compare'
@@ -287,6 +298,7 @@ export interface FileRouteTypes {
     | '/resources'
     | '/saved'
     | '/$track/$area'
+    | '/$track/ai-plan'
     | '/$track/ask'
     | '/$track/assess'
     | '/$track/compare'
@@ -414,6 +426,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof TrackAreaRouteImport
       parentRoute: typeof TrackRoute
     }
+    '/$track/ai-plan': {
+      id: '/$track/ai-plan'
+      path: '/ai-plan'
+      fullPath: '/$track/ai-plan'
+      preLoaderRoute: typeof TrackAiPlanRouteImport
+      parentRoute: typeof TrackRoute
+    }
     '/$track/ask': {
       id: '/$track/ask'
       path: '/ask'
@@ -496,6 +515,7 @@ const TrackGuidesRouteWithChildren = TrackGuidesRoute._addFileChildren(
 
 interface TrackRouteChildren {
   TrackAreaRoute: typeof TrackAreaRoute
+  TrackAiPlanRoute: typeof TrackAiPlanRoute
   TrackAskRoute: typeof TrackAskRoute
   TrackAssessRoute: typeof TrackAssessRoute
   TrackCompareRoute: typeof TrackCompareRoute
@@ -508,6 +528,7 @@ interface TrackRouteChildren {
 
 const TrackRouteChildren: TrackRouteChildren = {
   TrackAreaRoute: TrackAreaRoute,
+  TrackAiPlanRoute: TrackAiPlanRoute,
   TrackAskRoute: TrackAskRoute,
   TrackAssessRoute: TrackAssessRoute,
   TrackCompareRoute: TrackCompareRoute,
