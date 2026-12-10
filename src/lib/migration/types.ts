@@ -4,6 +4,7 @@ export type AreaId = "portal" | "portfolio" | "hosted" | "api";
 export interface Mapping {
   id: string;
   area: AreaId;
+  audience: "merchant" | "partner";
   authnet: string;
   vas: string;
   notes: string;

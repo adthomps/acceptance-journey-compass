@@ -1,9 +1,10 @@
 import { z } from "zod";
 
+// Plan answers in the URL. The track comes from the path, so there is no role field.
 export const answersSearchSchema = z.object({
-  role: z.string().optional(),
   usage: z.string().optional(),
   team: z.string().optional(),
   merchants: z.number().optional().catch(undefined),
+  boarding: z.string().optional(),
   cards: z.boolean().optional().catch(undefined),
 });

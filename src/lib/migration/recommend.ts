@@ -2,6 +2,7 @@ import type { AreaId, Effort } from "./types";
 
 export type Role = "merchant" | "partner";
 export type Team = "none" | "light" | "full";
+export type Boarding = "manual" | "api" | "both";
 export type Usage = "portal" | "boarding" | "hosted" | "invoicing" | "arb" | "api" | "cim" | "webhooks" | "legacy";
 
 export interface Answers {
@@ -10,6 +11,7 @@ export interface Answers {
   team: Team;
   merchants?: number;
   storedCards: boolean;
+  boarding?: Boarding;
 }
 
 export interface Recommendation {
@@ -68,4 +70,19 @@ export function recommend(a: Answers): Recommendation {
   ];
 
   return { path, areas, risks, phases };
+}
+
+/** Partner plans add wave sizing and boarding work on top of the shared recommendation. */
+export function recommendForTrack(track: "merchant" | "partner", a: Omit<Answers, "role">): Recommendation {
+  if (track === "merchant") {
+    const { merchants: _m, boarding: _b, ...rest } = a;
+    return recommend({ ...rest, usage: rest.usage.filter((u) => u !== "boarding"), role: "merchant" });
+  }
+  const r = recommend({ ...a, role: "partner" });
+  const n = a.merchants ?? 0;
+  const wave = n >= 500 ? "waves of about 50 merchants" : n >= 100 ? "waves of about 25 merchants" : "one or two waves";
+  const pilot = r.phases.findIndex((p) => p.startsWith("Pilot"));
+  r.phases.splice(pilot + 1, 0, `Waves: re-board the rest of the portfolio in ${wave}`);
+  if (a.boarding !== "api") r.risks.splice(1, 0, "Manual boarding does not scale: plan Merchant Boarding API automation before the big waves.");
+  return r;
 }

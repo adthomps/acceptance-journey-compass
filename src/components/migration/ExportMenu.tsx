@@ -9,9 +9,10 @@ function download(name: string, body: string, type: string) {
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
-const audiences: { id: Audience; label: string }[] = [
-  { id: "developer", label: "Developer" }, { id: "operations", label: "Operations" }, { id: "partner", label: "Partner" },
-];
+const audiencesFor = (track: ExportInput["track"]): { id: Audience; label: string }[] =>
+  track === "partner"
+    ? [{ id: "partner", label: "Partner team" }, { id: "developer", label: "Developer" }]
+    : [{ id: "operations", label: "Operations" }, { id: "developer", label: "Developer" }];
 
 export function ExportMenu({ input, title, fileBase }: { input: ExportInput; title: string; fileBase: string }) {
   const [status, setStatus] = useState("");
@@ -25,8 +26,8 @@ export function ExportMenu({ input, title, fileBase }: { input: ExportInput; tit
         <DropdownMenuTrigger asChild><Button variant="outline">Export</Button></DropdownMenuTrigger>
         <DropdownMenuContent align="end">
           <DropdownMenuLabel>Copy AI prompt</DropdownMenuLabel>
-          {audiences.map((a) => <DropdownMenuItem key={a.id} onSelect={() => copy(a.id)}>For {a.label.toLowerCase()}</DropdownMenuItem>)}
-          <DropdownMenuItem onSelect={() => download(`${fileBase}-prompt.md`, buildPrompt(input, "developer"), "text/markdown")}>Download prompt (.md)</DropdownMenuItem>
+          {audiencesFor(input.track).map((a) => <DropdownMenuItem key={a.id} onSelect={() => copy(a.id)}>For {a.label.toLowerCase()}</DropdownMenuItem>)}
+          <DropdownMenuItem onSelect={() => download(`${fileBase}-prompt.md`, buildPrompt(input, input.track === "partner" ? "partner" : "developer"), "text/markdown")}>Download prompt (.md)</DropdownMenuItem>
           <DropdownMenuSeparator />
           <DropdownMenuItem onSelect={() => download(`${fileBase}-guide.html`, buildHtmlGuide(input, title), "text/html")}>Download HTML guide</DropdownMenuItem>
           <DropdownMenuItem onSelect={() => download(`${fileBase}-blueprint.json`, JSON.stringify(buildBlueprint(input), null, 2), "application/json")}>Download blueprint (.json)</DropdownMenuItem>

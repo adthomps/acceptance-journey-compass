@@ -4,7 +4,7 @@ import type { AreaId } from "@/lib/migration/types";
 import type { Answers, Recommendation } from "@/lib/migration/recommend";
 
 export type Audience = "developer" | "operations" | "partner";
-export interface ExportInput { answers?: Answers; rec?: Recommendation; areas: AreaId[] }
+export interface ExportInput { track: "merchant" | "partner"; answers?: Answers; rec?: Recommendation; areas: AreaId[] }
 
 const focus: Record<Audience, string> = {
   developer: "Focus on REST API calls, request signing with official SDKs, Microform/Unified Checkout tokens, TMS and webhook signature verification. Produce code in my stack.",
@@ -14,14 +14,15 @@ const focus: Record<Audience, string> = {
 
 export function buildPrompt(input: ExportInput, audience: Audience): string {
   const { answers, rec, areas } = input;
+  const audienceLine = input.track === "partner" ? "I am a partner moving a portfolio of merchants." : "I am a single merchant moving my own business.";
   const out: string[] = [
     "# Role",
     "You are a payments integration expert helping move from Authorize.net to Visa Acceptance Solutions (Cybersource).",
-    "", "# Goal", focus[audience], "",
+    "", "# Goal", audienceLine, focus[audience], "",
   ];
   if (answers) {
     out.push("# My situation",
-      `- Type: ${answers.role}${answers.merchants ? ` (${answers.merchants} merchants)` : ""}`,
+      `- Type: ${input.track}${answers.merchants ? ` (${answers.merchants} merchants)` : ""}`,
       `- Uses today: ${answers.usage.join(", ") || "not specified"}`,
       `- Development team: ${answers.team}`,
       `- Stored cards: ${answers.storedCards ? "yes" : "no"}`, "");
@@ -43,7 +44,8 @@ export function buildPrompt(input: ExportInput, audience: Audience): string {
 
 export function buildBlueprint(input: ExportInput) {
   return {
-    schemaVersion: 1,
+    schemaVersion: 2,
+    track: input.track,
     generatedAt: new Date().toISOString(),
     source: "Authorize.net → Visa Acceptance move guide",
     answers: input.answers ?? null,

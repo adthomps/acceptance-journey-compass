@@ -1,13 +1,12 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { Button } from "@/components/ui/button";
 
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
       { title: "Authorize.net to Visa Acceptance move guide" },
-      { name: "description", content: "Plan your move from Authorize.net to Visa Acceptance Solutions: portal, partner portfolios, hosted checkout and APIs." },
+      { name: "description", content: "Choose your path: move your own business, or move a portfolio of merchants, from Authorize.net to Visa Acceptance Solutions." },
       { property: "og:title", content: "Authorize.net to Visa Acceptance move guide" },
-      { property: "og:description", content: "Plan your move from Authorize.net to Visa Acceptance Solutions." },
+      { property: "og:description", content: "Separate move guides for merchants and for partners managing portfolios." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
     ],
@@ -15,31 +14,23 @@ export const Route = createFileRoute("/")({
   component: Index,
 });
 
-const areas = [
-  { to: "/portal", title: "Business Center portal", text: "Virtual terminal, transaction search, reporting and user management." },
-  { to: "/portfolio", title: "Partners & portfolios", text: "Board and manage many merchants with hierarchy, roles and the Boarding API." },
-  { to: "/hosted", title: "Hosted solutions", text: "Unified Checkout, Pay by Link, Invoicing and recurring billing." },
-  { to: "/api", title: "APIs & webhooks", text: "REST Payments API, Microform, Token Management and webhooks." },
+const choices = [
+  { track: "merchant", title: "My business", kicker: "Merchant", text: "Move your own payments: Business Center portal, hosted checkout, Pay by Link, invoicing and APIs." },
+  { track: "partner", title: "A portfolio of merchants", kicker: "Partner / Portfolio", text: "For partners, ISOs, ISVs and platforms: partner hierarchy, merchant boarding, portfolio keys and move waves." },
 ] as const;
 
 function Index() {
   return (
-    <main className="mx-auto max-w-6xl px-4 py-16">
-      <h1 className="max-w-3xl text-4xl font-semibold tracking-tight">
-        Move from Authorize.net to Visa Acceptance Solutions, one clear step at a time.
-      </h1>
-      <p className="mt-4 max-w-2xl text-muted-foreground">
-        Answer a few questions to get a move path for your business or portfolio, then follow side-by-side mappings and checklists.
-      </p>
-      <div className="mt-8 flex flex-wrap gap-3">
-        <Button asChild size="lg"><Link to="/assess">Start move assessment</Link></Button>
-        <Button asChild size="lg" variant="outline"><Link to="/compare">Browse the comparison</Link></Button>
-      </div>
-      <div className="mt-16 grid gap-px overflow-hidden rounded-lg border border-border bg-border md:grid-cols-2">
-        {areas.map((a) => (
-          <Link key={a.to} to={a.to} className="bg-background p-6 hover:bg-card">
-            <h2 className="font-semibold">{a.title}</h2>
-            <p className="mt-1 text-sm text-muted-foreground">{a.text}</p>
+    <main className="mx-auto max-w-5xl px-4 py-16">
+      <h1 className="max-w-3xl text-4xl font-semibold tracking-tight">Move from Authorize.net to Visa Acceptance Solutions.</h1>
+      <p className="mt-4 max-w-2xl text-muted-foreground">Who are you moving for? Every page, plan and export after this is tailored to your choice. You can switch at any time from the header.</p>
+      <div className="mt-10 grid gap-4 md:grid-cols-2">
+        {choices.map((c) => (
+          <Link key={c.track} to="/$track" params={{ track: c.track }} className="rounded-lg border border-border bg-card p-6 transition-colors hover:border-primary">
+            <p className="text-sm text-accent-foreground">{c.kicker}</p>
+            <h2 className="mt-1 text-2xl font-semibold">{c.title}</h2>
+            <p className="mt-2 text-sm text-muted-foreground">{c.text}</p>
+            <p className="mt-6 text-sm font-medium text-primary">Start here →</p>
           </Link>
         ))}
       </div>
