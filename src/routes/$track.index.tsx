@@ -27,7 +27,13 @@ const cards = {
     { area: "api", text: guides["api"]?.summary },
     { area: "compare", text: "Every Authorize.net feature you use, side by side with its Visa Acceptance match." },
   ],
-  partner: [
+  integrator: [
+    { area: "integration", text: guides["integration"]?.summary },
+    { area: "onboarding", text: guides["onboarding"]?.summary },
+    { area: "merchants", text: "What each merchant on your platform has to move: portal, hosted checkout and APIs." },
+    { area: "compare", text: "Integrator features plus the merchant features your platform relies on." },
+  ],
+  acquirer: [
     { area: "portfolio", text: guides["portfolio"]?.summary },
     { area: "merchants", text: "What each merchant in your portfolio has to move: portal, hosted checkout and APIs." },
     { area: "compare", text: "Partner features plus the merchant features your portfolio relies on." },
@@ -35,7 +41,7 @@ const cards = {
   ],
 } as const;
 
-const titles: Record<string, string> = { portal: "Visa Acceptance for SMB Portal", hosted: "Hosted solutions", api: "APIs & webhooks", compare: "Feature comparison", portfolio: "Partner & portfolio management", merchants: "Your merchants", resources: "Resources" };
+const titles: Record<string, string> = { portal: "Visa Acceptance for SMB Portal", hosted: "Hosted solutions", api: "APIs & webhooks", compare: "Feature comparison", portfolio: "Partner & portfolio management", merchants: "Your merchants", resources: "Resources", integration: "Platform integration", onboarding: "Merchant onboarding in your product" };
 
 function Home() {
   const { track: raw } = Route.useParams();
@@ -44,10 +50,10 @@ function Home() {
     <main className="mx-auto max-w-6xl px-4 py-14">
       <p className="text-sm text-accent-foreground">{trackLabel[track]}</p>
       <h1 className="mt-1 max-w-3xl text-4xl font-semibold tracking-tight">
-        {track === "merchant" ? "Move your business to Visa Acceptance, one clear step at a time." : "Move your merchant portfolio to Visa Acceptance in planned waves."}
+        {{ merchant: "Move your business to Visa Acceptance, one clear step at a time.", acquirer: "Move your merchant portfolio to Visa Acceptance in planned waves.", integrator: "Move the payments in your platform to Visa Acceptance, then roll out to your merchants." }[track]}
       </h1>
       <p className="mt-4 max-w-2xl text-muted-foreground">
-        {track === "merchant" ? "Answer a few questions about what you use today to get your move plan." : "Tell us about your portfolio and boarding today to get a wave-based move plan."}
+        {{ merchant: "Answer a few questions about what you use today to get your move plan.", acquirer: "Tell us about your portfolio and boarding today to get a wave-based move plan.", integrator: "Tell us how your platform integrates today to get a pilot and rollout plan." }[track]}
       </p>
       <Button asChild size="lg" className="mt-8"><Link to="/$track/assess" params={{ track }}>Start move assessment</Link></Button>
       <div className="mt-14 grid gap-px overflow-hidden rounded-lg border border-border bg-border md:grid-cols-2">

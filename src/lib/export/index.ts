@@ -1,20 +1,22 @@
 // Pure export builders: AI prompt (Markdown), blueprint (JSON) and standalone HTML guide.
 import { guides, mappings } from "@/lib/migration/content";
 import type { AreaId, HowToGuide } from "@/lib/migration/types";
+import type { Track } from "@/lib/migration/track";
 import type { Answers, Recommendation } from "@/lib/migration/recommend";
 
-export type Audience = "developer" | "operations" | "partner";
-export interface ExportInput { track: "merchant" | "partner"; answers?: Answers; rec?: Recommendation; areas: AreaId[]; howto?: HowToGuide }
+export type Audience = "developer" | "operations" | "partner" | "integrator";
+export interface ExportInput { track: Track; answers?: Answers; rec?: Recommendation; areas: AreaId[]; howto?: HowToGuide }
 
 const focus: Record<Audience, string> = {
   developer: "Focus on REST API calls, request signing with official SDKs, Microform/Unified Checkout tokens, TMS and webhook signature verification. Produce code in my stack.",
   operations: "Focus on Visa Acceptance for SMB Portal setup: users and roles, Virtual Terminal, search, reports, fraud rules and staff training.",
+  integrator: "Focus on rebuilding my platform's payment calls for many merchants: credential model, per-merchant routing, plugin release, in-product onboarding, webhooks per merchant and rollout waves.",
   partner: "Focus on the partner hierarchy, Merchant Boarding API automation, delegated roles, portfolio keys and cutover waves.",
 };
 
 export function buildPrompt(input: ExportInput, audience: Audience): string {
   const { answers, rec, areas } = input;
-  const audienceLine = input.track === "partner" ? "I am a partner moving a portfolio of merchants." : "I am a single merchant moving my own business.";
+  const audienceLine = { merchant: "I am a single merchant moving my own business.", acquirer: "I am an acquiring partner moving a portfolio of merchants.", integrator: "I am a tech integrator partner moving the payments in my software, used by many merchants." }[input.track];
   const out: string[] = [
     "# Role",
     "You are a payments integration expert helping move from Authorize.net to Visa Acceptance Solutions (Cybersource).",

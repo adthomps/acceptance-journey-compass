@@ -10,7 +10,7 @@ import { segmentInOtherTrack } from "@/lib/migration/track";
 describe("step-by-step guides", () => {
   it("never returns another track's guides", () => {
     expect(guidesFor("merchant").every((g) => g.track === "merchant")).toBe(true);
-    expect(guidesFor("partner").every((g) => g.track === "partner")).toBe(true);
+    expect(guidesFor("acquirer").every((g) => g.track === "acquirer")).toBe(true);
     expect(guideById("merchant", "boarding")).toBeUndefined();
   });
   it("every guide has steps, a verify list and related guides in its own track", () => {
@@ -30,15 +30,15 @@ describe("step-by-step guides", () => {
     expect(buildBlueprint(input).schemaVersion).toBe(3);
   });
   it("assistant finds guides in the current track only", () => {
-    expect(searchGuides("board a merchant with the boarding api", "partner")[0]?.id).toBe("boarding");
-    expect(searchGuides("board a merchant with the boarding api", "merchant").some((g) => g.track === "partner")).toBe(false);
+    expect(searchGuides("board a merchant with the boarding api", "acquirer")[0]?.id).toBe("boarding");
+    expect(searchGuides("board a merchant with the boarding api", "merchant").some((g) => g.track === "acquirer")).toBe(false);
   });
   it("keeps Guides when switching track", () => {
-    expect(segmentInOtherTrack("/merchant/guides/pay-by-link", "partner")).toBe("guides");
+    expect(segmentInOtherTrack("/merchant/guides/pay-by-link", "acquirer")).toBe("guides");
   });
   it("matches guide routes", () => {
     const router = createRouter({ routeTree, context: { queryClient: new QueryClient() } });
     expect(router.matchRoutes("/merchant/guides/pay-by-link").at(-1)?.routeId).toBe("/$track/guides/$guideId");
-    expect(router.matchRoutes("/partner/guides").at(-1)?.routeId).toBe("/$track/guides/");
+    expect(router.matchRoutes("/acquirer/guides").at(-1)?.routeId).toBe("/$track/guides/");
   });
 });

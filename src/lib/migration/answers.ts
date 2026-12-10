@@ -6,5 +6,7 @@ export const answersSearchSchema = z.object({
   team: z.string().optional(),
   merchants: z.number().optional().catch(undefined),
   boarding: z.string().optional(),
+  integration: z.string().optional(),
+  credentials: z.string().optional(),
   cards: z.boolean().optional().catch(undefined),
 });

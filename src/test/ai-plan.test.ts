@@ -11,7 +11,7 @@ describe("AI move plan setup", () => {
   });
   it("only mentions portfolio size for partners", () => {
     expect(describeSetup({ ...base, merchants: "300" })).not.toContain("Merchants in portfolio");
-    expect(describeSetup({ ...base, track: "partner", merchants: "300" })).toContain("Merchants in portfolio: 300");
+    expect(describeSetup({ ...base, track: "acquirer", merchants: "300" })).toContain("Merchants in portfolio: 300");
   });
   it("rejects oversized notes", () => {
     expect(setupSchema.safeParse({ ...base, notes: "x".repeat(2001) }).success).toBe(false);

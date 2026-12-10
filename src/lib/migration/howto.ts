@@ -1,6 +1,6 @@
 // Step-by-step walkthroughs, drafted from public information. Portal menu paths
 // and screen names still need confirmation by Visa Acceptance.
-import type { GuideKind, HowToGuide } from "./types";
+import type { Audience, GuideKind, HowToGuide } from "./types";
 
 const P = "Visa Acceptance for SMB Portal";
 
@@ -252,7 +252,7 @@ export const howToGuides: HowToGuide[] = [
   },
   // Partner
   {
-    id: "hierarchy", track: "partner", kind: "portal", area: "portfolio", minutes: 60,
+    id: "hierarchy", track: "acquirer", kind: "portal", area: "portfolio", minutes: 60,
     title: "Model your portfolio hierarchy",
     summary: "Decide how your portfolio, accounts and merchants are organized before boarding anyone.",
     prerequisites: ["Your merchant list with business type and location"],
@@ -265,7 +265,7 @@ export const howToGuides: HowToGuide[] = [
     related: ["boarding", "keys-model"],
   },
   {
-    id: "boarding", track: "partner", kind: "api", area: "portfolio", minutes: 120,
+    id: "boarding", track: "acquirer", kind: "api", area: "portfolio", minutes: 120,
     title: "Board a merchant manually, then with the Boarding API",
     summary: "Board your first merchant by hand, then automate it.",
     prerequisites: ["Partner portal access", "Boarding API credentials", "A boarding template per merchant type"],
@@ -279,7 +279,7 @@ export const howToGuides: HowToGuide[] = [
     related: ["hierarchy", "waves"],
   },
   {
-    id: "keys-model", track: "partner", kind: "api", area: "portfolio", minutes: 45,
+    id: "keys-model", track: "acquirer", kind: "api", area: "portfolio", minutes: 45,
     title: "Choose portfolio keys vs per-merchant keys",
     summary: "Decide whether your platform transacts for merchants with one portfolio key or a key per merchant.",
     prerequisites: ["Your hierarchy (see the hierarchy guide)"],
@@ -292,7 +292,7 @@ export const howToGuides: HowToGuide[] = [
     related: ["boarding"],
   },
   {
-    id: "waves", track: "partner", kind: "portal", area: "portfolio", minutes: 60,
+    id: "waves", track: "acquirer", kind: "portal", area: "portfolio", minutes: 60,
     title: "Plan and run a pilot wave, then full waves",
     summary: "Move a small group first, learn, then move the rest in planned batches.",
     prerequisites: ["Boarding working end to end", "Merchant communication templates"],
@@ -306,7 +306,7 @@ export const howToGuides: HowToGuide[] = [
     related: ["boarding", "partner-support"],
   },
   {
-    id: "partner-support", track: "partner", kind: "portal", area: "portfolio", minutes: 30,
+    id: "partner-support", track: "acquirer", kind: "portal", area: "portfolio", minutes: 30,
     title: "Set up partner support roles and portfolio reporting",
     summary: "Give your team the right access to help merchants and see the whole portfolio.",
     prerequisites: ["Partner portal admin access"],
@@ -318,12 +318,92 @@ export const howToGuides: HowToGuide[] = [
     verify: ["Support staff can view but not change merchant settings", "Portfolio totals match statements"],
     related: ["waves"],
   },
+  // Tech integrator
+  {
+    id: "int-credentials", track: "integrator", kind: "api", area: "integration", minutes: 60,
+    title: "Get partner sandbox access and REST credentials",
+    summary: "Set up the credentials your platform will use to transact for each merchant.",
+    prerequisites: ["A contact at Visa Acceptance or your acquiring partner"],
+    steps: [
+      { id: "s1", title: "Request partner sandbox access", body: "Ask for a partner sandbox that can hold several test merchants." },
+      { id: "s2", title: "Choose the credential model", body: "One partner credential that acts for each merchant, or a REST key per merchant.", authnetNote: "Authorize.net used an API Login ID and Transaction Key per merchant." },
+      { id: "s3", title: "Store credentials server-side", body: "Keep keys in a secrets store; never in plugin code that runs in the browser." },
+    ],
+    verify: ["A sandbox call succeeds for two different test merchants"],
+    related: ["int-payments"],
+  },
+  {
+    id: "int-payments", track: "integrator", kind: "api", area: "integration", minutes: 240,
+    title: "Rebuild payment calls in your platform",
+    summary: "Replace createTransactionRequest calls with REST Payments API calls signed for the right merchant.",
+    prerequisites: ["Partner REST credentials", "A list of every Authorize.net call your platform makes"],
+    steps: [
+      { id: "s1", title: "Map each call", body: "Map sale, authorize, capture, refund and void to their REST Payments API calls." },
+      { id: "s2", title: "Route by merchant", body: "Every request names the merchant it belongs to; add tests that fail if a merchant is missing." },
+      { id: "s3", title: "Replace card fields", body: "Swap Accept.js for Microform or Unified Checkout and send the transient token." },
+      { id: "s4", title: "Update error handling", body: "Map new response codes and decline reasons to your platform's messages." },
+    ],
+    verify: ["Sandbox payments, refunds and voids work for several test merchants", "No request is sent without a merchant"],
+    related: ["int-credentials", "int-plugin"],
+  },
+  {
+    id: "int-plugin", track: "integrator", kind: "lowcode", area: "integration", minutes: 120,
+    title: "Release a plugin or module update and roll it out",
+    summary: "Ship a version of your cart plugin or gateway module that supports Visa Acceptance alongside Authorize.net.",
+    prerequisites: ["Rebuilt payment calls"],
+    steps: [
+      { id: "s1", title: "Support both providers", body: "Keep the Authorize.net path working while merchants switch one by one." },
+      { id: "s2", title: "Add a switch per merchant", body: "Let each merchant (or your team) turn on Visa Acceptance when they are ready." },
+      { id: "s3", title: "Release to a pilot group", body: "Ship to a few merchants first and watch payments and support tickets." },
+    ],
+    verify: ["Pilot merchants take live payments on Visa Acceptance", "Merchants not yet switched still work on Authorize.net"],
+    related: ["int-comms"],
+  },
+  {
+    id: "int-onboarding", track: "integrator", kind: "portal", area: "onboarding", minutes: 90,
+    title: "Build guided merchant onboarding in your product",
+    summary: "Replace pasting Authorize.net keys with a guided Visa Acceptance sign-up or account link.",
+    prerequisites: ["Agreement with your acquiring partner on who boards merchants"],
+    steps: [
+      { id: "s1", title: "Decide who boards", body: "Your acquiring partner may board merchants, or your platform may submit applications for them." },
+      { id: "s2", title: "Design the flow", body: "Offer two paths: apply for a new account, or link an existing Visa Acceptance account.", authnetNote: "Authorize.net merchants pasted their API Login ID and Transaction Key into your settings." },
+      { id: "s3", title: "Show status", body: "Show merchants where their application or move stands." },
+    ],
+    verify: ["A test merchant can go from sign-up to a first sandbox payment without support"],
+    related: ["int-webhooks"],
+  },
+  {
+    id: "int-webhooks", track: "integrator", kind: "api", area: "onboarding", minutes: 60,
+    title: "Subscribe webhooks for each merchant",
+    summary: "Receive payment and subscription events for every merchant on your platform.",
+    prerequisites: ["A webhook endpoint on your platform"],
+    steps: [
+      { id: "s1", title: "Subscribe per merchant", body: "Create the webhook subscription as each merchant moves.", authnetNote: "Authorize.net used Silent Post or webhooks set per merchant." },
+      { id: "s2", title: "Verify signatures", body: "Check every event's signature on your server before trusting it." },
+      { id: "s3", title: "Route events", body: "Match each event to the right merchant in your platform." },
+    ],
+    verify: ["A sandbox payment for a test merchant arrives at your endpoint and is matched to that merchant"],
+    related: ["int-onboarding"],
+  },
+  {
+    id: "int-comms", track: "integrator", kind: "portal", area: "onboarding", minutes: 45,
+    title: "Tell your merchants about the move",
+    summary: "Plan the emails and in-product notices that take merchants through the switch.",
+    prerequisites: ["A rollout schedule"],
+    steps: [
+      { id: "s1", title: "Explain what changes", body: "Say what merchants must do, what stays the same and the deadline." },
+      { id: "s2", title: "Flag saved cards and subscriptions", body: "Merchants with saved cards or subscriptions need extra lead time for the card export.", },
+      { id: "s3", title: "Send in waves", body: "Message one wave at a time and brief support before each send." },
+    ],
+    verify: ["Every merchant in a wave has been told what to do and by when"],
+    related: ["int-plugin"],
+  },
 ];
 
-export function guidesFor(track: "merchant" | "partner", kind?: GuideKind): HowToGuide[] {
+export function guidesFor(track: Audience, kind?: GuideKind): HowToGuide[] {
   return howToGuides.filter((g) => g.track === track && (!kind || g.kind === kind));
 }
 
-export function guideById(track: "merchant" | "partner", id: string): HowToGuide | undefined {
+export function guideById(track: Audience, id: string): HowToGuide | undefined {
   return howToGuides.find((g) => g.track === track && g.id === id);
 }

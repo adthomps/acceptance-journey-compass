@@ -1,4 +1,4 @@
-import type { AreaGuide, Mapping, Resource, ResourceAudience } from "./types";
+import type { AreaGuide, Audience, Mapping, Resource } from "./types";
 
 export const mappings: Mapping[] = [
   // Portal
@@ -8,12 +8,19 @@ export const mappings: Mapping[] = [
   { id: "users", area: "portal", audience: "merchant", authnet: "User Administration (Account Owner, Admin, Roles)", vas: "Visa Acceptance for SMB Portal > Account Management > Users & Roles", notes: "Recreate roles with least-privilege permissions; enable MFA.", effort: "Low" },
   { id: "fraud", area: "portal", audience: "merchant", authnet: "Advanced Fraud Detection Suite (AFDS)", vas: "Decision Manager / Fraud Management Essentials", notes: "Translate filters into rules; run in passive mode first.", effort: "Medium" },
   // Portfolio
-  { id: "reseller", area: "portfolio", audience: "partner", authnet: "Reseller Interface", vas: "Visa Acceptance for SMB Portal (partner access) (portfolio & merchant hierarchy)", notes: "Model partner org > merchant org > MIDs before boarding.", effort: "Medium" },
-  { id: "boarding", area: "portfolio", audience: "partner", authnet: "Merchant application / manual boarding", vas: "Merchant Boarding API + boarding templates", notes: "Automate KYC payloads, processor setup and product enablement.", effort: "High" },
-  { id: "hierarchy", area: "portfolio", audience: "partner", authnet: "Reseller > Merchant (2 levels)", vas: "Multi-level organization hierarchy (portfolio, account, merchant)", notes: "Decide which level owns users, keys and reporting.", effort: "Medium" },
-  { id: "portfolio-reports", area: "portfolio", audience: "partner", authnet: "Reseller residual / activity reports", vas: "Portfolio-level reporting across child merchants", notes: "Validate aggregate totals against processor statements.", effort: "Medium" },
-  { id: "delegated", area: "portfolio", audience: "partner", authnet: "Reseller user logins", vas: "Partner roles with delegated merchant access", notes: "Separate partner support roles from merchant admin roles.", effort: "Low" },
-  { id: "meta-keys", area: "portfolio", audience: "partner", authnet: "Per-merchant API Login ID & Transaction Key", vas: "Portfolio (meta) keys or per-merchant REST keys", notes: "Meta keys let a partner transact on behalf of child merchants.", effort: "Medium" },
+  { id: "reseller", area: "portfolio", audience: "acquirer", authnet: "Reseller Interface", vas: "Visa Acceptance for SMB Portal (partner access) (portfolio & merchant hierarchy)", notes: "Model partner org > merchant org > MIDs before boarding.", effort: "Medium" },
+  { id: "boarding", area: "portfolio", audience: "acquirer", authnet: "Merchant application / manual boarding", vas: "Merchant Boarding API + boarding templates", notes: "Automate KYC payloads, processor setup and product enablement.", effort: "High" },
+  { id: "hierarchy", area: "portfolio", audience: "acquirer", authnet: "Reseller > Merchant (2 levels)", vas: "Multi-level organization hierarchy (portfolio, account, merchant)", notes: "Decide which level owns users, keys and reporting.", effort: "Medium" },
+  { id: "portfolio-reports", area: "portfolio", audience: "acquirer", authnet: "Reseller residual / activity reports", vas: "Portfolio-level reporting across child merchants", notes: "Validate aggregate totals against processor statements.", effort: "Medium" },
+  { id: "delegated", area: "portfolio", audience: "acquirer", authnet: "Reseller user logins", vas: "Partner roles with delegated merchant access", notes: "Separate partner support roles from merchant admin roles.", effort: "Low" },
+  { id: "meta-keys", area: "portfolio", audience: "acquirer", authnet: "Per-merchant API Login ID & Transaction Key", vas: "Portfolio (meta) keys or per-merchant REST keys", notes: "Meta keys let a partner transact on behalf of child merchants.", effort: "Medium" },
+  // Tech integrator (ISVs, platforms, carts)
+  { id: "int-creds", area: "integration", audience: "integrator", authnet: "Each merchant's API Login ID + Transaction Key stored in your platform", vas: "Partner REST credentials that act for each merchant (merchant ID sent per request), or per-merchant REST keys", notes: "Decide early whether your platform holds one partner credential or a key per merchant.", effort: "High" },
+  { id: "int-solution-id", area: "integration", audience: "integrator", authnet: "Solution ID (partner identification on transactions)", vas: "Partner / solution identifier sent with each request", notes: "Keeps transactions attributed to your platform; exact field to be confirmed.", effort: "Low" },
+  { id: "int-multi", area: "integration", audience: "integrator", authnet: "One createTransactionRequest per merchant using that merchant's keys", vas: "REST Payments API calls signed for the merchant they belong to", notes: "Route every call to the right merchant; never mix merchants in one session.", effort: "High" },
+  { id: "int-plugin", area: "integration", audience: "integrator", authnet: "Authorize.net plugin or gateway module in your cart/platform", vas: "Updated Visa Acceptance plugin or gateway module release", notes: "Ship as a new version; keep the old module working until each merchant switches.", effort: "Medium" },
+  { id: "int-onboard", area: "onboarding", audience: "integrator", authnet: "Merchants paste their Authorize.net keys into your settings page", vas: "Guided onboarding inside your product: merchant applies or links an existing Visa Acceptance account", notes: "Replace key pasting with a guided flow; who boards the merchant depends on your acquiring partner.", effort: "Medium" },
+  { id: "int-webhooks", area: "onboarding", audience: "integrator", authnet: "Silent Post / webhooks configured per merchant", vas: "Webhook subscriptions per merchant, routed to your platform", notes: "Subscribe each merchant as it moves; verify signatures server-side.", effort: "Medium" },
   // Hosted
   { id: "accept-hosted", area: "hosted", audience: "merchant", authnet: "Accept Hosted (hosted payment page)", vas: "Unified Checkout", notes: "Capture context replaces getHostedPaymentPageRequest; adds wallets.", effort: "Medium" },
   { id: "sim", area: "hosted", audience: "merchant", authnet: "SIM / Hosted Payment Form (legacy)", vas: "Unified Checkout or Secure Acceptance Hosted Checkout", notes: "Older hosted form posting fingerprinted fields: replace it with a hosted checkout.", effort: "Medium" },
@@ -96,6 +103,45 @@ export const guides: Record<string, AreaGuide> = {
   }
 }`,
       },
+    ],
+  },
+  integration: {
+    id: "integration",
+    title: "Platform integration",
+    summary: "Rebuild the payments inside your software on Visa Acceptance REST APIs, credentials and plugins.",
+    audience: "ISVs, platforms, carts and their developers",
+    checklist: [
+      { id: "i1", label: "List every Authorize.net call your platform makes, including plugins and older modules" },
+      { id: "i2", label: "Choose the credential model: one partner credential or keys per merchant" },
+      { id: "i3", label: "Get partner sandbox access and REST credentials" },
+      { id: "i4", label: "Rebuild payment, refund and void calls, signed for the right merchant" },
+      { id: "i5", label: "Replace Accept.js with Microform or Unified Checkout" },
+      { id: "i6", label: "Release a new plugin or module version that supports both providers during rollout" },
+      { id: "i7", label: "Pilot with a few merchants before general release" },
+    ],
+    gotchas: [
+      "Every request must carry the right merchant: a routing bug charges the wrong business.",
+      "Response codes and decline reasons differ: update retry, decline messaging and error handling.",
+      "Keep credentials server-side only; never ship them in a plugin's browser code.",
+    ],
+  },
+  onboarding: {
+    id: "onboarding",
+    title: "Merchant onboarding in your product",
+    summary: "Move your merchants from pasting Authorize.net keys to a guided Visa Acceptance onboarding inside your product.",
+    audience: "Product, onboarding and support teams at integrators",
+    checklist: [
+      { id: "o1", label: "Agree with your acquiring partner who boards and underwrites merchants" },
+      { id: "o2", label: "Design the in-product flow: apply for a new account or link an existing one" },
+      { id: "o3", label: "Subscribe webhooks per merchant as each one moves" },
+      { id: "o4", label: "Write merchant communications: what changes, when and what they must do" },
+      { id: "o5", label: "Plan saved card and subscription moves per merchant" },
+      { id: "o6", label: "Roll out in waves and track which merchants have switched" },
+    ],
+    gotchas: [
+      "Merchants still on Authorize.net need the old path until they switch: support both.",
+      "Saved cards and subscriptions move per merchant, with weeks of lead time.",
+      "Support volume spikes at each wave: brief support before sending emails.",
     ],
   },
   hosted: {
@@ -189,17 +235,22 @@ export const resources: Resource[] = [
   { title: "Visa Acceptance for SMB Portal guide (virtual terminal, search, reports, users)", url: DOCS_HUB, desc: "Day-to-day operation guides for the merchant portal.", audience: "merchant" },
   { title: "Hosted payment setup (Unified Checkout, Pay by Link, Invoicing)", url: DOCS_HUB, desc: "Start in the documentation hub: payment guides sit under payments.", audience: "merchant" },
   // Partner / Portfolio
-  { title: "Visa Acceptance for SMB Portal (partner access) access", desc: "To be determined — partner portal enrolment and role setup not yet confirmed.", audience: "partner" },
-  { title: "Merchant Boarding API", url: DOCS_HUB, desc: "Boarding and acquirer onboarding material sits in the documentation hub; a dedicated boarding reference is still to be confirmed.", audience: "partner" },
-  { title: "Portfolio reporting & aggregation", desc: "To be determined — portfolio-level report locations not yet confirmed.", audience: "partner" },
-  { title: "Partner integration support", desc: "To be determined — partner contact and escalation path not yet confirmed.", audience: "partner" },
+  { title: "Visa Acceptance for SMB Portal (partner access)", desc: "To be determined — partner portal enrolment and role setup not yet confirmed.", audience: "acquirer" },
+  { title: "Merchant Boarding API", url: DOCS_HUB, desc: "Boarding and acquirer onboarding material sits in the documentation hub; a dedicated boarding reference is still to be confirmed.", audience: "acquirer" },
+  { title: "Portfolio reporting & aggregation", desc: "To be determined — portfolio-level report locations not yet confirmed.", audience: "acquirer" },
+  { title: "Partner integration support", desc: "To be determined — partner contact and escalation path not yet confirmed.", audience: "acquirer" },
+  // Tech integrator
+  { title: "Partner sandbox and REST credentials", desc: "To be determined — integrator sandbox and credential process not yet confirmed.", audience: "integrator" },
+  { title: "REST API and Microform integration docs", url: DOCS_HUB, desc: "Payments, tokens and webhooks reference in the documentation hub.", audience: "integrator" },
+  { title: "Plugin and platform partner program", desc: "To be determined — technology partner program details not yet confirmed.", audience: "integrator" },
 ];
 
-export function resourcesFor(audience: Exclude<ResourceAudience, "both">): Resource[] {
+export function resourcesFor(audience: Audience): Resource[] {
   return resources.filter((r) => r.audience === audience || r.audience === "both");
 }
 
-/** Mapping rows for a track: merchants see their own rows; partners see portfolio rows plus the rows their merchants move. */
-export function mappingsFor(track: "merchant" | "partner"): Mapping[] {
-  return track === "merchant" ? mappings.filter((m) => m.audience === "merchant") : [...mappings].sort((a, b) => (a.audience === b.audience ? 0 : a.audience === "partner" ? -1 : 1));
+/** Mapping rows for a track: merchants see their own rows; each partner type sees its own rows first, then the rows their merchants move. */
+export function mappingsFor(track: Audience): Mapping[] {
+  if (track === "merchant") return mappings.filter((m) => m.audience === "merchant");
+  return [...mappings.filter((m) => m.audience === track), ...mappings.filter((m) => m.audience === "merchant")];
 }

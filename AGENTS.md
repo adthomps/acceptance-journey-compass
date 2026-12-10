@@ -37,7 +37,7 @@ use the editor.
 - Assistant answers go through the AssistantProvider interface in src/lib/assistant/provider.ts; the skeleton uses local content search so a model-backed server provider can swap in without UI changes.
 - Saved plans go through the PlanStore interface in src/lib/plans/store.ts; the skeleton is in-memory with a demo user so an account-backed store can swap in later.
 - Export builders (AI prompt, JSON blueprint, standalone HTML guide) are pure functions in src/lib/export, covered by src/test/export.test.ts; HTML output escapes text and carries no scripts.
-- The audience track (merchant | partner) is the first URL segment (/$track/...); routes, nav and switching rules live in src/lib/migration/track.ts, so pages never infer the audience another way.
+- The audience track (merchant | acquirer | integrator) is the first URL segment; /partner is the partner-type chooser and old /partner/* links 301 to /acquirer/* (/$track/...); routes, nav and switching rules live in src/lib/migration/track.ts, so pages never infer the audience another way.
 - Content per track goes through selectors in content.ts (mappingsFor, resourcesFor) using each row's audience tag; plans go through recommendForTrack.
 - Old single-track URLs stay as 301 redirect route files so shared links keep working.
 - Step-by-step walkthroughs live as typed data in src/lib/migration/howto.ts and are read only through guidesFor/guideById, so each track sees only its own guides.

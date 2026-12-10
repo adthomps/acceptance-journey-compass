@@ -1,10 +1,11 @@
 export type Effort = "Low" | "Medium" | "High";
-export type AreaId = "portal" | "portfolio" | "hosted" | "api";
+export type AreaId = "portal" | "portfolio" | "integration" | "onboarding" | "hosted" | "api";
+export type Audience = "merchant" | "acquirer" | "integrator";
 
 export interface Mapping {
   id: string;
   area: AreaId;
-  audience: "merchant" | "partner";
+  audience: Audience;
   authnet: string;
   vas: string;
   notes: string;
@@ -22,7 +23,8 @@ export interface CodeCompare {
   vas: string;
 }
 
-export type ResourceAudience = "merchant" | "partner" | "both";
+/** "both" means every track. */
+export type ResourceAudience = Audience | "both";
 
 export interface Resource {
   title: string;
@@ -54,7 +56,7 @@ export interface HowToStep {
 /** A task-based, numbered walkthrough for one track. */
 export interface HowToGuide {
   id: string;
-  track: "merchant" | "partner";
+  track: Audience;
   kind: GuideKind;
   area: AreaId;
   title: string;

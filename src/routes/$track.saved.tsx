@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
-import { isTrack } from "@/lib/migration/track";
+import { isTrack, trackLabel } from "@/lib/migration/track";
 import { memoryPlanStore, type SavedPlan } from "@/lib/plans/store";
 
 export const Route = createFileRoute("/$track/saved")({
@@ -28,7 +28,7 @@ function Saved() {
       </div>
       {plans === null ? <p className="text-muted-foreground">Loading…</p> : plans.length === 0 ? (
         <div className="text-muted-foreground">
-          <p>No saved {track === "partner" ? "partner" : "merchant"} plans yet.</p>
+          <p>No saved {trackLabel[track]} plans yet.</p>
           <Button asChild className="mt-4"><Link to="/$track/assess" params={{ track }}>Start assessment</Link></Button>
         </div>
       ) : (

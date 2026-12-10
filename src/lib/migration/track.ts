@@ -1,14 +1,18 @@
 // Track = who the visitor is moving for. It is the first URL segment (/merchant/..., /partner/...).
-export type Track = "merchant" | "partner";
-export const tracks: Track[] = ["merchant", "partner"];
-export const isTrack = (v: unknown): v is Track => v === "merchant" || v === "partner";
+export type Track = "merchant" | "acquirer" | "integrator";
+export const tracks: Track[] = ["merchant", "acquirer", "integrator"];
+export const isTrack = (v: unknown): v is Track => v === "merchant" || v === "acquirer" || v === "integrator";
+/** Both partner types share partner-only logic such as portfolio size and waves. */
+export const isPartner = (t: Track): boolean => t !== "merchant";
 
-export const trackLabel: Record<Track, string> = { merchant: "Merchant", partner: "Partner / Portfolio" };
+export const trackLabel: Record<Track, string> = { merchant: "Merchant", acquirer: "Acquiring Partner", integrator: "Tech Integrator Partner" };
+export const trackShortLabel: Record<Track, string> = { merchant: "Merchant", acquirer: "Acquiring", integrator: "Tech Integrator" };
 
 /** Guide pages that exist in each track (served by /$track/$area). */
 export const trackAreas: Record<Track, string[]> = {
   merchant: ["portal", "hosted", "api"],
-  partner: ["portfolio", "merchants"],
+  acquirer: ["portfolio", "merchants"],
+  integrator: ["integration", "onboarding", "merchants"],
 };
 
 const shared = ["guides", "assess", "plan", "compare", "resources", "ask", "ai-plan", "saved"];
@@ -20,8 +24,12 @@ export const trackNav: Record<Track, NavItem[]> = {
     { label: "APIs", seg: "api" }, { label: "Compare", seg: "compare" }, { label: "Resources", seg: "resources" },
     { label: "Ask", seg: "ask" }, { label: "AI plan", seg: "ai-plan" }, { label: "Saved", seg: "saved" },
   ],
-  partner: [
+  acquirer: [
     { label: "Assess", seg: "assess" }, { label: "Guides", seg: "guides" }, { label: "Portfolio", seg: "portfolio" }, { label: "Your merchants", seg: "merchants" },
+    { label: "Compare", seg: "compare" }, { label: "Resources", seg: "resources" }, { label: "Ask", seg: "ask" }, { label: "AI plan", seg: "ai-plan" }, { label: "Saved", seg: "saved" },
+  ],
+  integrator: [
+    { label: "Assess", seg: "assess" }, { label: "Guides", seg: "guides" }, { label: "Integration", seg: "integration" }, { label: "Onboarding", seg: "onboarding" }, { label: "Your merchants", seg: "merchants" },
     { label: "Compare", seg: "compare" }, { label: "Resources", seg: "resources" }, { label: "Ask", seg: "ask" }, { label: "AI plan", seg: "ai-plan" }, { label: "Saved", seg: "saved" },
   ],
 };
@@ -35,6 +43,7 @@ export function segmentInOtherTrack(pathname: string, to: Track): string {
 
 /** Guide page for a content area inside a track: partners see merchant areas on "Your merchants". */
 export function areaSegment(track: Track, area: string): string {
-  if (track === "partner") return area === "portfolio" ? "portfolio" : "merchants";
-  return area === "portfolio" ? "portal" : area;
+  if (track === "acquirer") return area === "portfolio" ? "portfolio" : "merchants";
+  if (track === "integrator") return area === "integration" || area === "onboarding" ? area : "merchants";
+  return area === "portfolio" || area === "integration" || area === "onboarding" ? "portal" : area;
 }

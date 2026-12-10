@@ -5,10 +5,11 @@ import { Link } from "@tanstack/react-router";
 import { mappings } from "@/lib/migration/content";
 import { guidesFor, kindLabel } from "@/lib/migration/howto";
 import type { AreaGuide } from "@/lib/migration/types";
+import type { Track } from "@/lib/migration/track";
 import { EffortBadge } from "./EffortBadge";
 import { ExportMenu } from "./ExportMenu";
 
-export function AreaGuidePage({ guide, track }: { guide: AreaGuide; track: "merchant" | "partner" }) {
+export function AreaGuidePage({ guide, track }: { guide: AreaGuide; track: Track }) {
   const [done, setDone] = useState<Record<string, boolean>>({});
   const rows = mappings.filter((m) => m.area === guide.id);
   const count = guide.checklist.filter((c) => done[c.id]).length;

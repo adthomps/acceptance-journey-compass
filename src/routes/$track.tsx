@@ -14,7 +14,7 @@ function NotFound() {
       <p className="mt-2 text-muted-foreground">Choose who you are moving for.</p>
       <div className="mt-6 flex justify-center gap-4">
         <Link to="/$track" params={{ track: "merchant" }} className="text-primary hover:underline">Merchant guide</Link>
-        <Link to="/$track" params={{ track: "partner" }} className="text-primary hover:underline">Partner / Portfolio guide</Link>
+        <Link to="/partner" className="text-primary hover:underline">Partner guides</Link>
       </div>
     </main>
   );

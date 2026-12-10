@@ -1,5 +1,5 @@
 import { Link, useLocation } from "@tanstack/react-router";
-import { segmentInOtherTrack, trackLabel, trackNav, tracks } from "@/lib/migration/track";
+import { segmentInOtherTrack, trackLabel, trackNav, trackShortLabel, tracks } from "@/lib/migration/track";
 import { cn } from "@/lib/utils";
 import { useTrack } from "./useTrack";
 
@@ -31,7 +31,7 @@ export function SiteHeader() {
               {tracks.map((t) => {
                 const seg = segmentInOtherTrack(pathname, t);
                 const cls = cn("rounded px-2.5 py-1", t === track ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:text-foreground");
-                const label = t === "merchant" ? "Merchant" : "Partner";
+                const label = trackShortLabel[t];
                 if (t === track) return <span key={t} aria-current="true" className={cls}>{label}</span>;
                 return seg
                   ? <Link key={t} to="/$track/$area" params={{ track: t, area: seg }} className={cls}>{label}</Link>

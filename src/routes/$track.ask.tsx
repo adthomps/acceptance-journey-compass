@@ -2,7 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState, type FormEvent } from "react";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
-import { areaSegment, isTrack } from "@/lib/migration/track";
+import { areaSegment, isTrack, trackLabel } from "@/lib/migration/track";
 import { localProvider, type AssistantAnswer } from "@/lib/assistant/provider";
 
 export const Route = createFileRoute("/$track/ask")({
@@ -34,7 +34,7 @@ function Assistant() {
       <div>
         <h1 className="text-3xl font-semibold">Ask the assistant</h1>
         <p className="mt-2 rounded-md border border-border p-3 text-sm text-muted-foreground">
-          Preview: answers come from a simple search of the {track === "partner" ? "partner" : "merchant"} guide, not an AI model yet.
+          Preview: answers come from a simple search of the {trackLabel[track]} guide, not an AI model yet.
         </p>
       </div>
       {turns.length === 0 && <p className="text-muted-foreground">Try “How do I move recurring billing?” or “What replaces Silent Post?”</p>}

@@ -12,7 +12,8 @@ export function mockPlan(s: Setup): AiPlan {
   const steps: Omit<PlanStep, "priority">[] = [];
   const risks: PlanRisk[] = [];
   const stored = s.cim !== "none" || s.arb !== "none";
-  if (s.track === "partner") steps.push({ title: "Agree the portfolio hierarchy and boarding approach", why: "Merchants must be boarded before anything else can move.", area: "portfolio", effort: "Medium" });
+  if (s.track === "integrator") steps.push({ title: "Choose the credential model and rebuild platform payment calls", why: "Every merchant on your platform depends on this rewrite.", area: "api", effort: "High" });
+  if (s.track === "acquirer") steps.push({ title: "Agree the portfolio hierarchy and boarding approach", why: "Merchants must be boarded before anything else can move.", area: "portfolio", effort: "Medium" });
   if (stored) {
     steps.push({ title: "Request the saved card export early", why: "Saved cards move only through a secure provider-to-provider export and import, with weeks of lead time.", area: "stored-data", effort: "High" });
     risks.push({ level: "High", risk: "Saved cards cannot be copied or re-keyed.", mitigation: "Start the export request now and map old profile IDs to new tokens." });

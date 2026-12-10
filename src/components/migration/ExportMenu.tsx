@@ -10,9 +10,11 @@ function download(name: string, body: string, type: string) {
 }
 
 const audiencesFor = (track: ExportInput["track"]): { id: Audience; label: string }[] =>
-  track === "partner"
+  track === "acquirer"
     ? [{ id: "partner", label: "Partner team" }, { id: "developer", label: "Developer" }]
-    : [{ id: "operations", label: "Operations" }, { id: "developer", label: "Developer" }];
+    : track === "integrator"
+      ? [{ id: "integrator", label: "Platform team" }, { id: "developer", label: "Developer" }]
+      : [{ id: "operations", label: "Operations" }, { id: "developer", label: "Developer" }];
 
 export function ExportMenu({ input, title, fileBase }: { input: ExportInput; title: string; fileBase: string }) {
   const [status, setStatus] = useState("");
@@ -27,7 +29,7 @@ export function ExportMenu({ input, title, fileBase }: { input: ExportInput; tit
         <DropdownMenuContent align="end">
           <DropdownMenuLabel>Copy AI prompt</DropdownMenuLabel>
           {audiencesFor(input.track).map((a) => <DropdownMenuItem key={a.id} onSelect={() => copy(a.id)}>For {a.label.toLowerCase()}</DropdownMenuItem>)}
-          <DropdownMenuItem onSelect={() => download(`${fileBase}-prompt.md`, buildPrompt(input, input.track === "partner" ? "partner" : "developer"), "text/markdown")}>Download prompt (.md)</DropdownMenuItem>
+          <DropdownMenuItem onSelect={() => download(`${fileBase}-prompt.md`, buildPrompt(input, input.track === "acquirer" ? "partner" : input.track === "integrator" ? "integrator" : "developer"), "text/markdown")}>Download prompt (.md)</DropdownMenuItem>
           <DropdownMenuSeparator />
           <DropdownMenuItem onSelect={() => download(`${fileBase}-guide.html`, buildHtmlGuide(input, title), "text/html")}>Download HTML guide</DropdownMenuItem>
           <DropdownMenuItem onSelect={() => download(`${fileBase}-blueprint.json`, JSON.stringify(buildBlueprint(input), null, 2), "application/json")}>Download blueprint (.json)</DropdownMenuItem>

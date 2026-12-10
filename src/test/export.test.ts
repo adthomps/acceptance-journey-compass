@@ -4,13 +4,13 @@ import { recommend } from "@/lib/migration/recommend";
 
 const answers = { role: "partner" as const, usage: ["api" as const], team: "full" as const, merchants: 300, storedCards: true };
 const rec = recommend(answers);
-const input = { track: "partner" as const, answers, rec, areas: rec.areas.map((a) => a.id) };
+const input = { track: "acquirer" as const, answers, rec, areas: rec.areas.map((a) => a.id) };
 
 describe("exports", () => {
   it("blueprint has schema version and every recommended area", () => {
     const b = buildBlueprint(input);
     expect(b.schemaVersion).toBe(3);
-    expect(b.track).toBe("partner");
+    expect(b.track).toBe("acquirer");
     expect(b.areas.map((a) => a.id)).toEqual(rec.areas.map((a) => a.id));
   });
   it("prompt includes the user's answers", () => {

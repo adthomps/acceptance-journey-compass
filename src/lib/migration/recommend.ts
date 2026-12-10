@@ -1,8 +1,11 @@
+import type { Track } from "./track";
 import type { AreaId, Effort } from "./types";
 
 export type Role = "merchant" | "partner";
 export type Team = "none" | "light" | "full";
 export type Boarding = "manual" | "api" | "both";
+export type IntegrationType = "api" | "hosted" | "plugin";
+export type CredentialModel = "per-merchant" | "partner";
 export type Usage = "portal" | "boarding" | "hosted" | "invoicing" | "arb" | "api" | "cim" | "webhooks" | "legacy";
 
 export interface Answers {
@@ -12,6 +15,8 @@ export interface Answers {
   merchants?: number;
   storedCards: boolean;
   boarding?: Boarding;
+  integration?: IntegrationType;
+  credentials?: CredentialModel;
 }
 
 export interface Recommendation {
@@ -21,6 +26,7 @@ export interface Recommendation {
   phases: string[];
 }
 
+const label: Record<AreaId, string> = { portal: "Portal", portfolio: "Partner/Portfolio", integration: "Platform integration", onboarding: "Merchant onboarding", hosted: "Hosted", api: "API" };
 const bump = (e: Effort): Effort => (e === "Low" ? "Medium" : "High");
 
 export function recommend(a: Answers): Recommendation {
@@ -57,7 +63,6 @@ export function recommend(a: Answers): Recommendation {
   risks.push("Reconcile reports for at least one full settlement cycle after cutover.");
 
   const ids = areas.map((x) => x.id);
-  const label: Record<AreaId, string> = { portal: "Portal", portfolio: "Partner/Portfolio", hosted: "Hosted", api: "API" };
   const path = ids.map((i) => label[i]).join(" + ");
 
   const phases = [
@@ -74,17 +79,30 @@ export function recommend(a: Answers): Recommendation {
   return { path, areas, risks, phases };
 }
 
-/** Partner plans add wave sizing and boarding work on top of the shared recommendation. */
-export function recommendForTrack(track: "merchant" | "partner", a: Omit<Answers, "role">): Recommendation {
+const waveSize = (n: number) => (n >= 500 ? "waves of about 50 merchants" : n >= 100 ? "waves of about 25 merchants" : "one or two waves");
+
+/** Partner plans add wave sizing and boarding (acquirers) or platform rollout (integrators) on top of the shared recommendation. */
+export function recommendForTrack(track: Track, a: Omit<Answers, "role">): Recommendation {
   if (track === "merchant") {
-    const { merchants: _m, boarding: _b, ...rest } = a;
+    const { merchants: _m, boarding: _b, integration: _i, credentials: _c, ...rest } = a;
     return recommend({ ...rest, usage: rest.usage.filter((u) => u !== "boarding"), role: "merchant" });
   }
-  const r = recommend({ ...a, role: "partner" });
   const n = a.merchants ?? 0;
-  const wave = n >= 500 ? "waves of about 50 merchants" : n >= 100 ? "waves of about 25 merchants" : "one or two waves";
+  if (track === "integrator") {
+    const { boarding: _b, ...rest } = a;
+    const r = recommend({ ...rest, usage: rest.usage.filter((u) => u !== "boarding"), role: "merchant" });
+    r.areas.unshift({ id: "integration", effort: a.integration === "plugin" || n >= 100 ? "High" : "Medium" }, { id: "onboarding", effort: n >= 100 ? "High" : "Medium" });
+    r.areas = r.areas.filter((x) => x.id !== "portal");
+    r.path = r.areas.map((x) => label[x.id]).join(" + ");
+    const build = r.phases.findIndex((p) => p.startsWith("Build"));
+    r.phases.splice(build + 1, 0, "Pilot: switch a few merchants on your platform first", `Rollout: release the update and move the rest of your merchants in ${waveSize(n)}`);
+    if (a.credentials !== "partner") r.risks.splice(1, 0, "Per-merchant keys mean collecting new credentials from every merchant: consider partner credentials that act for each merchant.");
+    r.risks.splice(1, 0, "Every request must carry the right merchant: test routing so no merchant is charged on another's account.");
+    return r;
+  }
+  const r = recommend({ ...a, role: "partner" });
   const pilot = r.phases.findIndex((p) => p.startsWith("Pilot"));
-  r.phases.splice(pilot + 1, 0, `Waves: re-board the rest of the portfolio in ${wave}`);
+  r.phases.splice(pilot + 1, 0, `Waves: re-board the rest of the portfolio in ${waveSize(n)}`);
   if (a.boarding !== "api") r.risks.splice(1, 0, "Manual boarding does not scale: plan Merchant Boarding API automation before the big waves.");
   return r;
 }

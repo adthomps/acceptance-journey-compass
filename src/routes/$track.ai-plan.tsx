@@ -78,7 +78,7 @@ function AiPlanPage() {
           ))}</div>
         </fieldset>
         <div className="grid gap-4 sm:grid-cols-2">
-          {track === "partner" && <label className="space-y-1 text-sm"><span className="font-medium">Merchants in your portfolio</span><Input value={s.merchants} maxLength={40} onChange={(e) => setS({ ...s, merchants: e.target.value })} placeholder="e.g. 250" /></label>}
+          {track !== "merchant" && <label className="space-y-1 text-sm"><span className="font-medium">Merchants in your portfolio</span><Input value={s.merchants} maxLength={40} onChange={(e) => setS({ ...s, merchants: e.target.value })} placeholder="e.g. 250" /></label>}
           <label className="space-y-1 text-sm"><span className="font-medium">Target date (optional)</span><Input value={s.deadline} maxLength={80} onChange={(e) => setS({ ...s, deadline: e.target.value })} placeholder="e.g. end of Q2" /></label>
         </div>
         <label className="block space-y-1 text-sm"><span className="font-medium">Anything else (optional)</span>

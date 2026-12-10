@@ -31,6 +31,8 @@ import { Route as TrackGuidesRouteImport } from './routes/$track.guides'
 import { Route as TrackPlanRouteImport } from './routes/$track.plan'
 import { Route as TrackResourcesRouteImport } from './routes/$track.resources'
 import { Route as TrackSavedRouteImport } from './routes/$track.saved'
+import { Route as PartnerIndexRouteImport } from './routes/partner.index'
+import { Route as PartnerSplatRouteImport } from './routes/partner.$'
 import { Route as TrackGuidesIndexRouteImport } from './routes/$track.guides.index'
 import { Route as TrackGuidesGuideIdRouteImport } from './routes/$track.guides.$guideId'
 
@@ -144,6 +146,16 @@ const TrackSavedRoute = TrackSavedRouteImport.update({
   path: '/saved',
   getParentRoute: () => TrackRoute,
 } as any)
+const PartnerIndexRoute = PartnerIndexRouteImport.update({
+  id: '/partner/',
+  path: '/partner/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PartnerSplatRoute = PartnerSplatRouteImport.update({
+  id: '/partner/$',
+  path: '/partner/$',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const TrackGuidesIndexRoute = TrackGuidesIndexRouteImport.update({
   id: '/',
   path: '/',
@@ -177,7 +189,9 @@ export interface FileRoutesByFullPath {
   '/$track/plan': typeof TrackPlanRoute
   '/$track/resources': typeof TrackResourcesRoute
   '/$track/saved': typeof TrackSavedRoute
+  '/partner/$': typeof PartnerSplatRoute
   '/$track/': typeof TrackIndexRoute
+  '/partner/': typeof PartnerIndexRoute
   '/$track/guides/$guideId': typeof TrackGuidesGuideIdRoute
   '/$track/guides/': typeof TrackGuidesIndexRoute
 }
@@ -201,7 +215,9 @@ export interface FileRoutesByTo {
   '/$track/plan': typeof TrackPlanRoute
   '/$track/resources': typeof TrackResourcesRoute
   '/$track/saved': typeof TrackSavedRoute
+  '/partner/$': typeof PartnerSplatRoute
   '/$track': typeof TrackIndexRoute
+  '/partner': typeof PartnerIndexRoute
   '/$track/guides/$guideId': typeof TrackGuidesGuideIdRoute
   '/$track/guides': typeof TrackGuidesIndexRoute
 }
@@ -228,7 +244,9 @@ export interface FileRoutesById {
   '/$track/plan': typeof TrackPlanRoute
   '/$track/resources': typeof TrackResourcesRoute
   '/$track/saved': typeof TrackSavedRoute
+  '/partner/$': typeof PartnerSplatRoute
   '/$track/': typeof TrackIndexRoute
+  '/partner/': typeof PartnerIndexRoute
   '/$track/guides/$guideId': typeof TrackGuidesGuideIdRoute
   '/$track/guides/': typeof TrackGuidesIndexRoute
 }
@@ -256,7 +274,9 @@ export interface FileRouteTypes {
     | '/$track/plan'
     | '/$track/resources'
     | '/$track/saved'
+    | '/partner/$'
     | '/$track/'
+    | '/partner/'
     | '/$track/guides/$guideId'
     | '/$track/guides/'
   fileRoutesByTo: FileRoutesByTo
@@ -280,7 +300,9 @@ export interface FileRouteTypes {
     | '/$track/plan'
     | '/$track/resources'
     | '/$track/saved'
+    | '/partner/$'
     | '/$track'
+    | '/partner'
     | '/$track/guides/$guideId'
     | '/$track/guides'
   id:
@@ -306,7 +328,9 @@ export interface FileRouteTypes {
     | '/$track/plan'
     | '/$track/resources'
     | '/$track/saved'
+    | '/partner/$'
     | '/$track/'
+    | '/partner/'
     | '/$track/guides/$guideId'
     | '/$track/guides/'
   fileRoutesById: FileRoutesById
@@ -324,6 +348,8 @@ export interface RootRouteChildren {
   PortfolioRoute: typeof PortfolioRoute
   ResourcesRoute: typeof ResourcesRoute
   SavedRoute: typeof SavedRoute
+  PartnerSplatRoute: typeof PartnerSplatRoute
+  PartnerIndexRoute: typeof PartnerIndexRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -482,6 +508,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof TrackSavedRouteImport
       parentRoute: typeof TrackRoute
     }
+    '/partner/': {
+      id: '/partner/'
+      path: '/partner'
+      fullPath: '/partner/'
+      preLoaderRoute: typeof PartnerIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/partner/$': {
+      id: '/partner/$'
+      path: '/partner/$'
+      fullPath: '/partner/$'
+      preLoaderRoute: typeof PartnerSplatRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/$track/guides/': {
       id: '/$track/guides/'
       path: '/'
@@ -554,6 +594,8 @@ const rootRouteChildren: RootRouteChildren = {
   PortfolioRoute: PortfolioRoute,
   ResourcesRoute: ResourcesRoute,
   SavedRoute: SavedRoute,
+  PartnerSplatRoute: PartnerSplatRoute,
+  PartnerIndexRoute: PartnerIndexRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

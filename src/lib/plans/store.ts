@@ -1,6 +1,7 @@
+import type { Track } from "@/lib/migration/track";
 // Saved-plans contract. The skeleton keeps plans in memory for this visit and
 // uses a stand-in user; a real account-backed store implements the same interface.
-export interface SavedPlan { id: string; track: "merchant" | "partner"; name: string; search: Record<string, unknown>; createdAt: string }
+export interface SavedPlan { id: string; track: Track; name: string; search: Record<string, unknown>; createdAt: string }
 export interface PlanUser { id: string; email: string }
 export interface PlanStore {
   currentUser(): PlanUser | null;

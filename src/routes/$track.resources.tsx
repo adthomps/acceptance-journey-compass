@@ -35,9 +35,14 @@ const sections: { id: Exclude<ResourceAudience, "both">; title: string; desc: st
     desc: "For a single business moving its own payments: portal operations, hosted options and its own keys.",
   },
   {
-    id: "partner",
-    title: "Partner / Portfolio",
-    desc: "For partners, ISOs and ISVs adding and managing many merchants: partner portal, boarding and portfolio reporting.",
+    id: "acquirer",
+    title: "Acquiring Partner",
+    desc: "For ISOs, resellers and acquirers adding and managing many merchants: partner portal, boarding and portfolio reporting.",
+  },
+  {
+    id: "integrator",
+    title: "Tech Integrator Partner",
+    desc: "For ISVs, platforms and carts building payments into their software: credentials, REST APIs, plugins and partner programs.",
   },
 ];
 

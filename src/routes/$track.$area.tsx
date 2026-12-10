@@ -2,7 +2,7 @@ import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { AreaGuidePage } from "@/components/migration/AreaGuidePage";
 import { EffortBadge } from "@/components/migration/EffortBadge";
 import { guides, mappings } from "@/lib/migration/content";
-import { isTrack, trackAreas } from "@/lib/migration/track";
+import { isTrack, trackAreas, trackLabel } from "@/lib/migration/track";
 
 export const Route = createFileRoute("/$track/$area")({
   beforeLoad: ({ params }) => {
@@ -34,19 +34,19 @@ export const Route = createFileRoute("/$track/$area")({
 function Page() {
   const { track: raw, area } = Route.useParams();
   const track = isTrack(raw) ? raw : "merchant";
-  if (area === "merchants") return <Merchants />;
+  if (area === "merchants") return <Merchants track={track} />;
   const guide = guides[area];
   if (!guide) return null;
   return <AreaGuidePage guide={guide} track={track} />;
 }
 
-function Merchants() {
+function Merchants({ track }: { track: "acquirer" | "integrator" | "merchant" }) {
   return (
     <main className="mx-auto max-w-6xl space-y-10 px-4 py-10">
       <div>
-        <p className="text-sm text-accent-foreground">Partner / Portfolio</p>
+        <p className="text-sm text-accent-foreground">{trackLabel[track]}</p>
         <h1 className="mt-1 text-3xl font-semibold">Your merchants</h1>
-        <p className="mt-2 max-w-2xl text-muted-foreground">What each merchant in your portfolio moves, so you can size waves and brief merchants. Their portal, hosted and API work happens per merchant account.</p>
+        <p className="mt-2 max-w-2xl text-muted-foreground">What each merchant you serve moves, so you can size waves and brief merchants. Their portal, hosted and API work happens per merchant account.</p>
       </div>
       {(["portal", "hosted", "api"] as const).map((id) => {
         const g = guides[id];
@@ -67,7 +67,7 @@ function Merchants() {
           </section>
         );
       })}
-      <Link to="/$track/compare" params={{ track: "partner" }} className="text-sm text-primary hover:underline">See every row in the comparison →</Link>
+      <Link to="/$track/compare" params={{ track }} className="text-sm text-primary hover:underline">See every row in the comparison →</Link>
     </main>
   );
 }

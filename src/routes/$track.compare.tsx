@@ -3,7 +3,7 @@ import { z } from "zod";
 import { Input } from "@/components/ui/input";
 import { EffortBadge } from "@/components/migration/EffortBadge";
 import { mappingsFor } from "@/lib/migration/content";
-import { isTrack } from "@/lib/migration/track";
+import { isTrack, trackLabel } from "@/lib/migration/track";
 
 const areaNames: Record<string, string> = { portal: "Portal", portfolio: "Partners", hosted: "Hosted", api: "APIs" };
 
@@ -27,7 +27,7 @@ function Compare() {
   const navigate = Route.useNavigate();
   const { track: raw } = Route.useParams();
   const track = isTrack(raw) ? raw : "merchant";
-  const areaIds = track === "partner" ? ["portfolio", "portal", "hosted", "api"] : ["portal", "hosted", "api"];
+  const areaIds = track === "acquirer" ? ["portfolio", "portal", "hosted", "api"] : track === "integrator" ? ["integration", "onboarding", "portal", "hosted", "api"] : ["portal", "hosted", "api"];
   const term = q.toLowerCase();
   const rows = mappingsFor(track).filter(
     (m) => (!area || m.area === area) && (!term || `${m.authnet} ${m.vas} ${m.notes}`.toLowerCase().includes(term)),
@@ -35,7 +35,7 @@ function Compare() {
 
   return (
     <main className="mx-auto max-w-6xl space-y-6 px-4 py-10">
-      <div><p className="text-sm text-accent-foreground">{track === "partner" ? "Partner / Portfolio" : "Merchant"}</p><h1 className="text-3xl font-semibold">Feature comparison</h1></div>
+      <div><p className="text-sm text-accent-foreground">{trackLabel[track]}</p><h1 className="text-3xl font-semibold">Feature comparison</h1></div>
       <div className="flex flex-wrap items-center gap-3">
         <Input
           aria-label="Search features"
@@ -67,7 +67,7 @@ function Compare() {
             <tbody className="divide-y divide-border">
               {rows.map((m) => (
                 <tr key={m.id} className="align-top">
-                  <td className="p-3 text-muted-foreground">{areaNames[m.area]}{track === "partner" && m.audience === "merchant" && <span className="mt-1 block text-xs text-accent-foreground">For your merchants</span>}</td>
+                  <td className="p-3 text-muted-foreground">{areaNames[m.area]}{track !== "merchant" && m.audience === "merchant" && <span className="mt-1 block text-xs text-accent-foreground">For your merchants</span>}</td>
                   <td className="p-3">{m.authnet}</td>
                   <td className="p-3 font-medium">{m.vas}</td>
                   <td className="p-3 text-muted-foreground">{m.notes}</td>

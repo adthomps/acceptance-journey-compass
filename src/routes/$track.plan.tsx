@@ -6,8 +6,8 @@ import { ExportMenu } from "@/components/migration/ExportMenu";
 import { EffortBadge } from "@/components/migration/EffortBadge";
 import { answersSearchSchema } from "@/lib/migration/answers";
 import { guides } from "@/lib/migration/content";
-import { recommendForTrack, type Boarding, type Team, type Usage } from "@/lib/migration/recommend";
-import { areaSegment, isTrack } from "@/lib/migration/track";
+import { recommendForTrack, type Boarding, type CredentialModel, type IntegrationType, type Team, type Usage } from "@/lib/migration/recommend";
+import { areaSegment, isTrack, trackLabel } from "@/lib/migration/track";
 
 export const Route = createFileRoute("/$track/plan")({
   validateSearch: answersSearchSchema,
@@ -42,8 +42,10 @@ function Plan() {
     team: (["none", "light", "full"].includes(s.team ?? "") ? s.team : "none") as Team,
     usage: (s.usage ? s.usage.split(",") : []) as Usage[],
     storedCards: s.cards ?? false,
-    ...(track === "partner" && s.merchants ? { merchants: s.merchants } : {}),
-    ...(track === "partner" && ["manual", "api", "both"].includes(s.boarding ?? "") ? { boarding: s.boarding as Boarding } : {}),
+    ...(track !== "merchant" && s.merchants ? { merchants: s.merchants } : {}),
+    ...(track === "acquirer" && ["manual", "api", "both"].includes(s.boarding ?? "") ? { boarding: s.boarding as Boarding } : {}),
+    ...(track === "integrator" && ["api", "hosted", "plugin"].includes(s.integration ?? "") ? { integration: s.integration as IntegrationType } : {}),
+    ...(track === "integrator" && ["per-merchant", "partner"].includes(s.credentials ?? "") ? { credentials: s.credentials as CredentialModel } : {}),
   };
   const r = recommendForTrack(track, answers);
 
@@ -51,12 +53,12 @@ function Plan() {
     <main className="mx-auto max-w-4xl space-y-10 px-4 py-10">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <p className="text-sm text-accent-foreground">{track === "partner" ? "Partner / Portfolio" : "Merchant"} · Recommended path</p>
+          <p className="text-sm text-accent-foreground">{trackLabel[track]} · Recommended path</p>
           <h1 className="text-3xl font-semibold">{r.path}</h1>
         </div>
         <div className="flex gap-2 print:hidden">
           <Button onClick={async () => { await memoryPlanStore.save(track, r.path, s); setSaved(true); }} disabled={saved}>{saved ? "Saved" : "Save plan"}</Button>
-          <ExportMenu input={{ track, answers: { ...answers, role: track }, rec: r, areas: r.areas.map((a) => a.id) }} title="Move plan: Authorize.net to Visa Acceptance" fileBase="move-plan" />
+          <ExportMenu input={{ track, answers: { ...answers, role: track === "merchant" ? "merchant" : "partner" }, rec: r, areas: r.areas.map((a) => a.id) }} title="Move plan: Authorize.net to Visa Acceptance" fileBase="move-plan" />
           <Button asChild variant="ghost"><Link to="/$track/assess" params={{ track }}>Start over</Link></Button>
         </div>
       </div>

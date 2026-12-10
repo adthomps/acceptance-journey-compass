@@ -2,7 +2,7 @@ import { z } from "zod";
 
 /** What a planner tells us about their current Authorize.net setup. */
 export const setupSchema = z.object({
-  track: z.enum(["merchant", "partner"]),
+  track: z.enum(["merchant", "acquirer", "integrator"]),
   arb: z.enum(["none", "portal", "api", "both"]),
   arbCount: z.string().max(40),
   cim: z.enum(["none", "portal", "api", "both"]),
@@ -27,13 +27,13 @@ const usage = { none: "not used", portal: "used in the portal", api: "used throu
 /** Plain-text description of the setup for the model. Pure, so it is unit tested. */
 export function describeSetup(s: Setup): string {
   const lines = [
-    `Audience: ${s.track === "partner" ? "partner / portfolio managing many merchants" : "single merchant"}`,
+    `Audience: ${{ merchant: "single merchant", acquirer: "acquiring partner managing a portfolio of merchants", integrator: "tech integrator partner whose software serves many merchants" }[s.track]}`,
     `Recurring billing (ARB): ${usage[s.arb]}${s.arb !== "none" && s.arbCount ? ` (about ${s.arbCount} subscriptions)` : ""}`,
     `Saved customers and cards (CIM): ${usage[s.cim]}${s.cim !== "none" && s.cimCount ? ` (about ${s.cimCount} profiles)` : ""}`,
     `Portal features used: ${s.portal.length ? s.portal.join(", ") : "none listed"}`,
     `API and hosted integrations used: ${s.api.length ? s.api.join(", ") : "none listed"}`,
   ];
-  if (s.track === "partner" && s.merchants) lines.push(`Merchants in portfolio: ${s.merchants}`);
+  if (s.track !== "merchant" && s.merchants) lines.push(`Merchants in portfolio: ${s.merchants}`);
   if (s.deadline) lines.push(`Target date: ${s.deadline}`);
   if (s.notes.trim()) lines.push(`Planner notes: ${s.notes.trim()}`);
   return lines.join("\n");

@@ -1,12 +1,12 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { isTrack } from "@/lib/migration/track";
+import { isTrack, trackLabel } from "@/lib/migration/track";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
-import type { Boarding, Team, Usage } from "@/lib/migration/recommend";
+import type { Boarding, CredentialModel, IntegrationType, Team, Usage } from "@/lib/migration/recommend";
 
 export const Route = createFileRoute("/$track/assess")({
   head: () => ({
@@ -38,8 +38,12 @@ function Assess() {
   const navigate = useNavigate();
   const { track: raw } = Route.useParams();
   const track = isTrack(raw) ? raw : "merchant";
-  const partner = track === "partner";
+  const partner = track !== "merchant";
+  const acquirer = track === "acquirer";
+  const integrator = track === "integrator";
   const [boarding, setBoarding] = useState<Boarding>("manual");
+  const [integration, setIntegration] = useState<IntegrationType>("api");
+  const [credentials, setCredentials] = useState<CredentialModel>("per-merchant");
   const [usage, setUsage] = useState<Usage[]>([]);
   const [team, setTeam] = useState<Team>("none");
   const [merchants, setMerchants] = useState("");
@@ -57,7 +61,8 @@ function Assess() {
         cards,
         ...(usage.length ? { usage: usage.join(",") } : {}),
         ...(partner && n > 0 ? { merchants: n } : {}),
-        ...(partner ? { boarding } : {}),
+        ...(acquirer ? { boarding } : {}),
+        ...(integrator ? { integration, credentials } : {}),
       },
     });
   };
@@ -65,30 +70,45 @@ function Assess() {
   return (
     <main className="mx-auto max-w-3xl space-y-10 px-4 py-10">
       <div>
-        <p className="text-sm text-accent-foreground">{partner ? "Partner / Portfolio" : "Merchant"}</p>
+        <p className="text-sm text-accent-foreground">{trackLabel[track]}</p>
         <h1 className="text-3xl font-semibold">Move assessment</h1>
         <p className="mt-2 text-muted-foreground">Takes about a minute. Nothing is stored.</p>
       </div>
 
       {partner && (
         <section className="space-y-3">
-          <h2 className="font-semibold">1. Your portfolio</h2>
+          <h2 className="font-semibold">{acquirer ? "1. Your portfolio" : "1. Your platform"}</h2>
           <div className="max-w-xs space-y-1">
-            <Label htmlFor="merchants">About how many merchants?</Label>
+            <Label htmlFor="merchants">{acquirer ? "About how many merchants?" : "About how many merchants use your platform?"}</Label>
             <Input id="merchants" type="number" min={1} value={merchants} onChange={(e) => setMerchants(e.target.value)} />
           </div>
+          {integrator && (<>
+          <p className="pt-2 text-sm font-medium">How does your platform connect to Authorize.net?</p>
+          <RadioGroup value={integration} onValueChange={(v) => setIntegration(v as IntegrationType)}>
+            <div className="flex items-center gap-2"><RadioGroupItem value="api" id="i-a" /><Label htmlFor="i-a">Direct API calls from our software</Label></div>
+            <div className="flex items-center gap-2"><RadioGroupItem value="hosted" id="i-h" /><Label htmlFor="i-h">Hosted payment pages (Accept Hosted)</Label></div>
+            <div className="flex items-center gap-2"><RadioGroupItem value="plugin" id="i-p" /><Label htmlFor="i-p">A plugin or gateway module in a cart or platform</Label></div>
+          </RadioGroup>
+          <p className="pt-2 text-sm font-medium">Whose credentials does your platform use?</p>
+          <RadioGroup value={credentials} onValueChange={(v) => setCredentials(v as CredentialModel)}>
+            <div className="flex items-center gap-2"><RadioGroupItem value="per-merchant" id="c-m" /><Label htmlFor="c-m">Each merchant's own API Login ID and Transaction Key</Label></div>
+            <div className="flex items-center gap-2"><RadioGroupItem value="partner" id="c-p" /><Label htmlFor="c-p">One partner credential for all merchants</Label></div>
+          </RadioGroup>
+          </>)}
+          {acquirer && (<>
           <p className="pt-2 text-sm font-medium">How do you board merchants today?</p>
           <RadioGroup value={boarding} onValueChange={(v) => setBoarding(v as Boarding)}>
             <div className="flex items-center gap-2"><RadioGroupItem value="manual" id="b-m" /><Label htmlFor="b-m">Manually (Reseller Interface or applications)</Label></div>
             <div className="flex items-center gap-2"><RadioGroupItem value="api" id="b-a" /><Label htmlFor="b-a">Through an API or my own platform</Label></div>
             <div className="flex items-center gap-2"><RadioGroupItem value="both" id="b-b" /><Label htmlFor="b-b">A mix of both</Label></div>
           </RadioGroup>
+          </>)}
         </section>
       )}
 
       <section className="space-y-3">
         <h2 className="font-semibold">{partner ? "2. What do your merchants use on Authorize.net today?" : "1. What do you use on Authorize.net today?"}</h2>
-        {usageOptions.filter((o) => partner || o.id !== "boarding").map((o) => (
+        {usageOptions.filter((o) => acquirer || o.id !== "boarding").map((o) => (
           <div key={o.id} className="flex items-start gap-2">
             <Checkbox id={`u-${o.id}`} checked={usage.includes(o.id)} onCheckedChange={(v) => toggle(o.id, v === true)} className="mt-0.5" />
             <Label htmlFor={`u-${o.id}`} className="font-normal">{o.label}</Label>
