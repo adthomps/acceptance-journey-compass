@@ -29,10 +29,13 @@ const portalOptions: { v: Setup["portal"][number]; label: string }[] = [
   { v: "vt", label: "Virtual Terminal" }, { v: "search", label: "Transaction search" }, { v: "reports", label: "Reports" },
   { v: "users", label: "Users and roles" }, { v: "fraud", label: "Fraud filters (AFDS)" }, { v: "invoicing", label: "Invoicing" },
 ];
+const hostedOptions: { v: Setup["hosted"][number]; label: string }[] = [
+  { v: "accept-hosted", label: "Accept Hosted (hosted payment page)" }, { v: "sim", label: "SIM hosted form" }, { v: "dpm", label: "Direct Post Method (DPM)" },
+  { v: "payment-button", label: "Payment Button / Simple Checkout" }, { v: "payment-links", label: "Payment links or invoice links" },
+];
 const apiOptions: { v: Setup["api"][number]; label: string }[] = [
   { v: "xml-json", label: "Authorize.net API (XML/JSON)" }, { v: "aim", label: "Advance Integration Method (AIM)" }, { v: "soap", label: "SOAP API" },
-  { v: "sim", label: "SIM hosted form" }, { v: "dpm", label: "Direct Post Method (DPM)" }, { v: "acceptjs", label: "Accept.js / Accept UI" },
-  { v: "accept-hosted", label: "Accept Hosted" }, { v: "webhooks", label: "Webhooks / Silent Post" }, { v: "reporting", label: "Transaction Reporting API" },
+  { v: "acceptjs", label: "Accept.js / Accept UI" }, { v: "webhooks", label: "Webhooks / Silent Post" }, { v: "reporting", label: "Transaction Reporting API" },
 ];
 
 function toggle<T>(list: T[], v: T): T[] { return list.includes(v) ? list.filter((x) => x !== v) : [...list, v]; }
@@ -40,7 +43,7 @@ function toggle<T>(list: T[], v: T): T[] { return list.includes(v) ? list.filter
 function AiPlanPage() {
   const { track: raw } = Route.useParams();
   const track = isTrack(raw) ? raw : "merchant";
-  const [s, setS] = useState<Omit<Setup, "track">>({ arb: "none", arbCount: "", cim: "none", cimCount: "", portal: [], api: [], merchants: "", deadline: "", notes: "" });
+  const [s, setS] = useState<Omit<Setup, "track">>({ arb: "none", arbCount: "", cim: "none", cimCount: "", portal: [], hosted: [], api: [], merchants: "", deadline: "", notes: "" });
   const run = useServerFn(createAiMovePlan);
   const m = useMutation({ mutationFn: (data: Setup) => run({ data }) });
 
@@ -72,7 +75,15 @@ function AiPlanPage() {
           ))}</div>
         </fieldset>
         <fieldset className="space-y-2">
-          <legend className="font-medium">APIs and hosted integrations you use</legend>
+          <legend className="font-medium">Hosted integrations you use</legend>
+          <p className="text-xs text-muted-foreground">Payment pages, forms, buttons and links that Authorize.net hosts for you.</p>
+          <div className="grid gap-2 sm:grid-cols-2">{hostedOptions.map((o) => (
+            <label key={o.v} className="flex items-center gap-2 text-sm"><input type="checkbox" className="accent-primary" checked={s.hosted.includes(o.v)} onChange={() => setS({ ...s, hosted: toggle(s.hosted, o.v) })} />{o.label}</label>
+          ))}</div>
+        </fieldset>
+        <fieldset className="space-y-2">
+          <legend className="font-medium">API / direct integrations you use</legend>
+          <p className="text-xs text-muted-foreground">Code on your own servers or pages that calls Authorize.net directly.</p>
           <div className="grid gap-2 sm:grid-cols-2">{apiOptions.map((o) => (
             <label key={o.v} className="flex items-center gap-2 text-sm"><input type="checkbox" className="accent-primary" checked={s.api.includes(o.v)} onChange={() => setS({ ...s, api: toggle(s.api, o.v) })} />{o.label}</label>
           ))}</div>

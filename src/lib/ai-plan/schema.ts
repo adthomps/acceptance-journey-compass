@@ -8,7 +8,8 @@ export const setupSchema = z.object({
   cim: z.enum(["none", "portal", "api", "both"]),
   cimCount: z.string().max(40),
   portal: z.array(z.enum(["vt", "search", "reports", "users", "fraud", "invoicing"])).max(6),
-  api: z.array(z.enum(["aim", "xml-json", "soap", "sim", "dpm", "acceptjs", "accept-hosted", "webhooks", "reporting"])).max(9),
+  hosted: z.array(z.enum(["accept-hosted", "sim", "dpm", "payment-button", "payment-links"])).max(5),
+  api: z.array(z.enum(["aim", "xml-json", "soap", "acceptjs", "webhooks", "reporting"])).max(6),
   merchants: z.string().max(40),
   deadline: z.string().max(80),
   notes: z.string().max(2000),
@@ -31,7 +32,8 @@ export function describeSetup(s: Setup): string {
     `Recurring billing (ARB): ${usage[s.arb]}${s.arb !== "none" && s.arbCount ? ` (about ${s.arbCount} subscriptions)` : ""}`,
     `Saved customers and cards (CIM): ${usage[s.cim]}${s.cim !== "none" && s.cimCount ? ` (about ${s.cimCount} profiles)` : ""}`,
     `Portal features used: ${s.portal.length ? s.portal.join(", ") : "none listed"}`,
-    `API and hosted integrations used: ${s.api.length ? s.api.join(", ") : "none listed"}`,
+    `Hosted integrations used: ${s.hosted.length ? s.hosted.join(", ") : "none listed"}`,
+    `API / direct integrations used: ${s.api.length ? s.api.join(", ") : "none listed"}`,
   ];
   if (s.track !== "merchant" && s.merchants) lines.push(`Merchants in portfolio: ${s.merchants}`);
   if (s.deadline) lines.push(`Target date: ${s.deadline}`);
