@@ -8,6 +8,7 @@ import type { AreaGuide } from "@/lib/migration/types";
 import type { Track } from "@/lib/migration/track";
 import { EffortBadge } from "./EffortBadge";
 import { ExportMenu } from "./ExportMenu";
+import { MappingGuideLink } from "./MappingGuideLink";
 
 export function AreaGuidePage({ guide, track }: { guide: AreaGuide; track: Track }) {
   const [done, setDone] = useState<Record<string, boolean>>({});
@@ -50,6 +51,7 @@ export function AreaGuidePage({ guide, track }: { guide: AreaGuide; track: Track
                 <p className="text-xs uppercase tracking-wide text-muted-foreground">Visa Acceptance</p>
                 <p className="font-medium">{m.vas}</p>
                 <p className="mt-1 text-sm text-muted-foreground">{m.notes}</p>
+                <MappingGuideLink mapping={m} track={track} />
               </div>
               <EffortBadge effort={m.effort} />
             </div>

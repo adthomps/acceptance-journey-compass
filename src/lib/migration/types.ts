@@ -10,6 +10,8 @@ export interface Mapping {
   vas: string;
   notes: string;
   effort: Effort;
+  /** Step-by-step guide for this row, in the row's audience track. */
+  guideId?: string;
 }
 
 export interface ChecklistItem {

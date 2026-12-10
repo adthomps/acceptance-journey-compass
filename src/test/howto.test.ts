@@ -42,3 +42,13 @@ describe("step-by-step guides", () => {
     expect(router.matchRoutes("/acquirer/guides").at(-1)?.routeId).toBe("/$track/guides/");
   });
 });
+
+import { mappings } from "@/lib/migration/content";
+describe("comparison rows link to guides", () => {
+  it("every row's guide exists in the row's own track", () => {
+    for (const m of mappings) if (m.guideId) expect(guideById(m.audience, m.guideId), `${m.id} → ${m.guideId}`).toBeDefined();
+  });
+  it("SIM, DPM, Accept Hosted and portal rows have guides", () => {
+    for (const id of ["sim", "dpm", "accept-hosted", "vt", "search", "reports", "users", "fraud"]) expect(mappings.find((m) => m.id === id)?.guideId, id).toBeTruthy();
+  });
+});

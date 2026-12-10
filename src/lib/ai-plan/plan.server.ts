@@ -67,7 +67,7 @@ export function mockPlan(s: Setup): AiPlan {
     risks.push({ level: "Medium", risk: "Rewrites take longer than expected.", mitigation: "Inventory every call in code before estimating." });
   }
   if (s.api.length) steps.push({ guideId: guideFor(s.track, "sandbox-keys", undefined, "int-payments"), title: "Set up sandbox REST keys and rebuild API calls", why: "Request shapes, signing and response codes all change.", area: "api", effort: "Medium" });
-  if (s.portal.length) steps.push({ guideId: guideFor(s.track, "users-roles", "hierarchy"), title: "Set up the Visa Acceptance for SMB Portal", why: `Recreate ${s.portal.length} portal feature(s) you use today.`, area: "portal", effort: "Low" });
+  if (s.portal.length) steps.push({ guideId: guideFor(s.track, "portal-setup", "hierarchy"), title: "Set up the Visa Acceptance for SMB Portal", why: `Recreate ${s.portal.length} portal feature(s) you use today.`, area: "portal", effort: "Low" });
   if (s.track !== "merchant") {
     steps.push({ guideId: s.track === "acquirer" ? "waves" : "int-rollout", title: "Run a pilot with a few merchants", why: "Prove the move before rolling out.", area: "portfolio", effort: "Medium" });
     steps.push({ guideId: s.track === "acquirer" ? "waves" : "int-rollout", title: `Roll out ${count} merchants in waves`, why: "Waves limit the impact of any issue.", area: "portfolio", effort: "Medium" });
