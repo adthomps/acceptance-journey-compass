@@ -12,12 +12,14 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as ApiRouteImport } from './routes/api'
 import { Route as AssessRouteImport } from './routes/assess'
+import { Route as AssistantRouteImport } from './routes/assistant'
 import { Route as CompareRouteImport } from './routes/compare'
 import { Route as HostedRouteImport } from './routes/hosted'
 import { Route as PlanRouteImport } from './routes/plan'
 import { Route as PortalRouteImport } from './routes/portal'
 import { Route as PortfolioRouteImport } from './routes/portfolio'
 import { Route as ResourcesRouteImport } from './routes/resources'
+import { Route as SavedRouteImport } from './routes/saved'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -32,6 +34,11 @@ const ApiRoute = ApiRouteImport.update({
 const AssessRoute = AssessRouteImport.update({
   id: '/assess',
   path: '/assess',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AssistantRoute = AssistantRouteImport.update({
+  id: '/assistant',
+  path: '/assistant',
   getParentRoute: () => rootRouteImport,
 } as any)
 const CompareRoute = CompareRouteImport.update({
@@ -64,40 +71,51 @@ const ResourcesRoute = ResourcesRouteImport.update({
   path: '/resources',
   getParentRoute: () => rootRouteImport,
 } as any)
+const SavedRoute = SavedRouteImport.update({
+  id: '/saved',
+  path: '/saved',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/api': typeof ApiRoute
   '/assess': typeof AssessRoute
+  '/assistant': typeof AssistantRoute
   '/compare': typeof CompareRoute
   '/hosted': typeof HostedRoute
   '/plan': typeof PlanRoute
   '/portal': typeof PortalRoute
   '/portfolio': typeof PortfolioRoute
   '/resources': typeof ResourcesRoute
+  '/saved': typeof SavedRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/api': typeof ApiRoute
   '/assess': typeof AssessRoute
+  '/assistant': typeof AssistantRoute
   '/compare': typeof CompareRoute
   '/hosted': typeof HostedRoute
   '/plan': typeof PlanRoute
   '/portal': typeof PortalRoute
   '/portfolio': typeof PortfolioRoute
   '/resources': typeof ResourcesRoute
+  '/saved': typeof SavedRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/api': typeof ApiRoute
   '/assess': typeof AssessRoute
+  '/assistant': typeof AssistantRoute
   '/compare': typeof CompareRoute
   '/hosted': typeof HostedRoute
   '/plan': typeof PlanRoute
   '/portal': typeof PortalRoute
   '/portfolio': typeof PortfolioRoute
   '/resources': typeof ResourcesRoute
+  '/saved': typeof SavedRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -105,46 +123,54 @@ export interface FileRouteTypes {
     | '/'
     | '/api'
     | '/assess'
+    | '/assistant'
     | '/compare'
     | '/hosted'
     | '/plan'
     | '/portal'
     | '/portfolio'
     | '/resources'
+    | '/saved'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
     | '/api'
     | '/assess'
+    | '/assistant'
     | '/compare'
     | '/hosted'
     | '/plan'
     | '/portal'
     | '/portfolio'
     | '/resources'
+    | '/saved'
   id:
     | '__root__'
     | '/'
     | '/api'
     | '/assess'
+    | '/assistant'
     | '/compare'
     | '/hosted'
     | '/plan'
     | '/portal'
     | '/portfolio'
     | '/resources'
+    | '/saved'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   ApiRoute: typeof ApiRoute
   AssessRoute: typeof AssessRoute
+  AssistantRoute: typeof AssistantRoute
   CompareRoute: typeof CompareRoute
   HostedRoute: typeof HostedRoute
   PlanRoute: typeof PlanRoute
   PortalRoute: typeof PortalRoute
   PortfolioRoute: typeof PortfolioRoute
   ResourcesRoute: typeof ResourcesRoute
+  SavedRoute: typeof SavedRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -168,6 +194,13 @@ declare module '@tanstack/react-router' {
       path: '/assess'
       fullPath: '/assess'
       preLoaderRoute: typeof AssessRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/assistant': {
+      id: '/assistant'
+      path: '/assistant'
+      fullPath: '/assistant'
+      preLoaderRoute: typeof AssistantRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/compare': {
@@ -212,6 +245,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ResourcesRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/saved': {
+      id: '/saved'
+      path: '/saved'
+      fullPath: '/saved'
+      preLoaderRoute: typeof SavedRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -219,12 +259,14 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   ApiRoute: ApiRoute,
   AssessRoute: AssessRoute,
+  AssistantRoute: AssistantRoute,
   CompareRoute: CompareRoute,
   HostedRoute: HostedRoute,
   PlanRoute: PlanRoute,
   PortalRoute: PortalRoute,
   PortfolioRoute: PortfolioRoute,
   ResourcesRoute: ResourcesRoute,
+  SavedRoute: SavedRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

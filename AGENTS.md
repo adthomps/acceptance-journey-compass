@@ -34,3 +34,5 @@ use the editor.
 - Recommendation logic is a pure function in src/lib/migration/recommend.ts, covered by src/test/recommend.test.ts.
 - No backend: assessment answers travel in the /plan URL search params; checklist progress is per-visit state.
 - Dark-first theme: the html element carries the `dark` class; blue primary, muted teal accent tokens in src/styles.css.
+- Assistant answers go through the AssistantProvider interface in src/lib/assistant/provider.ts; the skeleton uses local content search so a model-backed server provider can swap in without UI changes.
+- Saved plans go through the PlanStore interface in src/lib/plans/store.ts; the skeleton is in-memory with a demo user so an account-backed store can swap in later.

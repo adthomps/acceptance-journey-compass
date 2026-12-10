@@ -8,6 +8,8 @@ const links = [
   { to: "/api", label: "APIs" },
   { to: "/compare", label: "Compare" },
   { to: "/resources", label: "Resources" },
+  { to: "/assistant", label: "Ask" },
+  { to: "/saved", label: "Saved" },
 ] as const;
 
 export function SiteHeader() {

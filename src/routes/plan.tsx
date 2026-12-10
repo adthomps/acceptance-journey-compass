@@ -1,5 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { useState } from "react";
 import { Button } from "@/components/ui/button";
+import { memoryPlanStore } from "@/lib/plans/store";
 import { EffortBadge } from "@/components/migration/EffortBadge";
 import { answersSearchSchema } from "@/lib/migration/answers";
 import { guides } from "@/lib/migration/content";
@@ -24,6 +26,7 @@ const areaLink = { portal: "/portal", portfolio: "/portfolio", hosted: "/hosted"
 
 function Plan() {
   const s = Route.useSearch();
+  const [saved, setSaved] = useState(false);
   if (!s.role) {
     return (
       <main className="mx-auto max-w-3xl px-4 py-16 text-center">
@@ -49,6 +52,7 @@ function Plan() {
           <h1 className="text-3xl font-semibold">{r.path}</h1>
         </div>
         <div className="flex gap-2 print:hidden">
+          <Button onClick={async () => { await memoryPlanStore.save(r.path, s); setSaved(true); }} disabled={saved}>{saved ? "Saved" : "Save plan"}</Button>
           <Button variant="outline" onClick={() => window.print()}>Print / save PDF</Button>
           <Button asChild variant="ghost"><Link to="/assess">Start over</Link></Button>
         </div>
