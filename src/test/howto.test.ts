@@ -27,7 +27,7 @@ describe("step-by-step guides", () => {
     const g = guideById("merchant", "pay-by-link")!;
     const input = { track: "merchant" as const, areas: [g.area], howto: g };
     expect(buildPrompt(input, "operations")).toContain(g.steps[0]!.title);
-    expect(buildBlueprint(input).schemaVersion).toBe(3);
+    expect(buildBlueprint(input).schemaVersion).toBe(4);
   });
   it("assistant finds guides in the current track only", () => {
     expect(searchGuides("board a merchant with the boarding api", "acquirer")[0]?.id).toBe("boarding");

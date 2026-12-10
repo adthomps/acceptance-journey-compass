@@ -3,9 +3,10 @@ import { guides, mappings } from "@/lib/migration/content";
 import type { AreaId, HowToGuide } from "@/lib/migration/types";
 import type { Track } from "@/lib/migration/track";
 import type { Answers, Recommendation } from "@/lib/migration/recommend";
+import { describeSetup, type AiPlan, type Setup } from "@/lib/ai-plan/schema";
 
 export type Audience = "developer" | "operations" | "partner" | "integrator";
-export interface ExportInput { track: Track; answers?: Answers; rec?: Recommendation; areas: AreaId[]; howto?: HowToGuide }
+export interface ExportInput { track: Track; answers?: Answers; rec?: Recommendation; areas: AreaId[]; howto?: HowToGuide; aiPlan?: { setup: Setup; plan: AiPlan } }
 
 const focus: Record<Audience, string> = {
   developer: "Focus on REST API calls, request signing with official SDKs, Microform/Unified Checkout tokens, TMS and webhook signature verification. Produce code in my stack.",
@@ -40,6 +41,14 @@ export function buildPrompt(input: ExportInput, audience: Audience): string {
       ...input.howto.steps.map((s, i) => `${i + 1}. ${s.title}: ${s.body}${s.snippet ? `\n\n\`\`\`\n${s.snippet}\n\`\`\`` : ""}`), "",
       "## Done when", ...input.howto.verify.map((v) => `- ${v}`), "");
   }
+  if (input.aiPlan) {
+    const { setup, plan } = input.aiPlan;
+    out.push("# My current Authorize.net setup", describeSetup(setup), "", "# Draft move plan", plan.summary, "", "## Prioritized steps",
+      ...plan.steps.map((s) => `${s.priority}. ${s.title} (area: ${s.area}, effort: ${s.effort}): ${s.why}`), "",
+      "## Risks", ...plan.risks.map((r) => `- ${r.level}: ${r.risk} Mitigation: ${r.mitigation}`), "",
+      "## Next steps", ...plan.nextSteps.map((n) => `- ${n}`), "",
+      "# Task", "Review this draft plan, challenge its order and risks, fill gaps, and turn each step into concrete tasks for my team.", "");
+  }
   out.push("# Feature mappings (Authorize.net → Visa Acceptance)");
   for (const m of mappings.filter((m) => areas.includes(m.area))) out.push(`- ${m.authnet} → ${m.vas}: ${m.notes}`);
   out.push("", "# Rules",
@@ -51,8 +60,9 @@ export function buildPrompt(input: ExportInput, audience: Audience): string {
 
 export function buildBlueprint(input: ExportInput) {
   return {
-    schemaVersion: 3,
+    schemaVersion: 4,
     howto: input.howto ?? null,
+    aiPlan: input.aiPlan ?? null,
     track: input.track,
     generatedAt: new Date().toISOString(),
     source: "Authorize.net → Visa Acceptance move guide",
@@ -89,7 +99,9 @@ export function buildHtmlGuide(input: ExportInput, title: string): string {
   const summary = rec ? `<section><h2>Recommended path: ${e(rec.path)}</h2><h3>Phases</h3><ol>${rec.phases.map((p) => `<li>${e(p)}</li>`).join("")}</ol><h3>Key risks</h3><ul>${rec.risks.map((r) => `<li>${e(r)}</li>`).join("")}</ul></section>` : "";
   const h = input.howto;
   const howto = h ? `<section><h2>${e(h.title)}</h2><p>${e(h.summary)}</p><ol>${h.steps.map((s) => `<li><label><input type="checkbox"> <b>${e(s.title)}</b></label><br>${e(s.body)}${s.snippet ? `<pre>${e(s.snippet)}</pre>` : ""}</li>`).join("")}</ol><h3>Done when</h3><ul>${h.verify.map((v) => `<li>${e(v)}</li>`).join("")}</ul></section>` : "";
+  const ap = input.aiPlan?.plan;
+  const aiPlan = ap ? `<section><h2>Prioritized steps</h2><p>${e(ap.summary)}</p><ol>${ap.steps.map((s) => `<li><label><input type="checkbox"> <b>${e(s.title)}</b></label> <small>(${e(s.area)}, ${e(s.effort)} effort)</small><br>${e(s.why)}</li>`).join("")}</ol><h3>Risks</h3><ul>${ap.risks.map((r) => `<li><b>${e(r.level)} risk:</b> ${e(r.risk)}<br><small>${e(r.mitigation)}</small></li>`).join("")}</ul><h3>Next steps</h3><ul class="check">${ap.nextSteps.map((n) => `<li><label><input type="checkbox"> ${e(n)}</label></li>`).join("")}</ul><h3>Setup provided</h3><pre>${e(describeSetup(input.aiPlan!.setup))}</pre></section>` : "";
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${e(title)}</title>
 <style>body{background:#0b1120;color:#e2e8f0;font:15px/1.6 system-ui,sans-serif;max-width:960px;margin:0 auto;padding:32px 16px}h1,h2{color:#fff}h2{border-bottom:1px solid #1e293b;padding-bottom:6px;margin-top:40px}a{color:#60a5fa}table{width:100%;border-collapse:collapse}td,th{border:1px solid #1e293b;padding:8px;text-align:left;vertical-align:top}small{color:#94a3b8}pre{background:#111827;border:1px solid #1e293b;padding:12px;overflow:auto;font-size:12px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.check{list-style:none;padding:0}input{accent-color:#2dd4bf}@media print{body{background:#fff;color:#000}h1,h2{color:#000}}</style></head>
-<body><h1>${e(title)}</h1><p><small>Generated ${e(new Date().toLocaleDateString())}. Based on public documentation; verify against <a href="https://developer.visaacceptance.com/">official Visa Acceptance documentation</a> before acting.</small></p>${summary}${howto}${sections}</body></html>`;
+<body><h1>${e(title)}</h1><p><small>Generated ${e(new Date().toLocaleDateString())}. Based on public documentation; verify against <a href="https://developer.visaacceptance.com/">official Visa Acceptance documentation</a> before acting.</small></p>${summary}${aiPlan}${howto}${sections}</body></html>`;
 }

@@ -5,10 +5,12 @@ import { useState, type FormEvent } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
+import { ExportMenu } from "@/components/migration/ExportMenu";
 import { EffortBadge } from "@/components/migration/EffortBadge";
 import { isTrack } from "@/lib/migration/track";
 import { createAiMovePlan } from "@/lib/ai-plan/plan.functions";
 import type { Setup } from "@/lib/ai-plan/schema";
+import type { AreaId } from "@/lib/migration/types";
 
 export const Route = createFileRoute("/$track/ai-plan")({
   head: () => ({ meta: [
@@ -51,6 +53,11 @@ const partnerOptions: Record<"acquirer" | "integrator", { v: Setup["partner"][nu
   ],
 };
 
+function planAreas(track: Setup["track"], used: string[]): AreaId[] {
+  const allowed: AreaId[] = track === "integrator" ? ["integration", "onboarding", "hosted"] : track === "acquirer" ? ["portfolio", "portal", "hosted", "api"] : ["portal", "hosted", "api"];
+  return allowed.filter((a) => used.includes(a) || (a === "integration" && used.includes("api")) || (a === "onboarding" && used.includes("portfolio")));
+}
+
 function toggle<T>(list: T[], v: T): T[] { return list.includes(v) ? list.filter((x) => x !== v) : [...list, v]; }
 
 function AiPlanPage() {
@@ -58,10 +65,11 @@ function AiPlanPage() {
   const track = isTrack(raw) ? raw : "merchant";
   const [s, setS] = useState<Omit<Setup, "track">>({ arb: "none", arbCount: "", cim: "none", cimCount: "", portal: [], hosted: [], api: [], partner: [], merchants: "", deadline: "", notes: "" });
   const run = useServerFn(createAiMovePlan);
-  const m = useMutation({ mutationFn: (data: Setup) => run({ data }) });
+  const m = useMutation({ mutationFn: (data: Setup) => run({ data }).then((r) => ({ r, setup: data })) });
 
   function onSubmit(e: FormEvent) { e.preventDefault(); if (!m.isPending) m.mutate({ ...s, track }); }
-  const result = m.data;
+  const result = m.data?.r;
+  const sentSetup = m.data?.setup;
 
   return (
     <main className="mx-auto max-w-4xl space-y-8 px-4 py-10">
@@ -123,7 +131,10 @@ function AiPlanPage() {
       {result && !result.ok && <p role="alert" className="text-destructive">{result.error}</p>}
       {result?.ok && (
         <section aria-label="Your move plan" className="space-y-8 border-t border-border pt-8">
-          <p>{result.plan.summary}</p>
+          <div className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-3">
+            <p className="min-w-0">{result.plan.summary}</p>
+            {sentSetup && <ExportMenu input={{ track, areas: planAreas(track, result.plan.steps.map((x) => x.area)), aiPlan: { setup: sentSetup, plan: result.plan } }} title="Move plan from your Authorize.net setup" fileBase="ai-move-plan" />}
+          </div>
           <div>
             <h2 className="text-xl font-semibold">Prioritized steps</h2>
             <ol className="mt-3 divide-y divide-border rounded-lg border border-border">
