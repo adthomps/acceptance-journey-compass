@@ -31,7 +31,7 @@ const usageOptions: { id: Usage; label: string }[] = [
   { id: "api", label: "Payment API / Accept.js" },
   { id: "cim", label: "Saved customers and cards (CIM), in the portal or by API" },
   { id: "webhooks", label: "Webhooks or Silent Post" },
-  { id: "legacy", label: "Deprecated Authorize.net options: SIM, AIM, DPM or SOAP API" },
+  { id: "legacy", label: "Older Authorize.net options: SIM, AIM, DPM or SOAP API" },
 ];
 
 function Assess() {

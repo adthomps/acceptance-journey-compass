@@ -48,7 +48,7 @@ export function recommend(a: Answers): Recommendation {
   }
 
   const risks: string[] = [];
-  if (u.has("legacy")) risks.push("Deprecated Authorize.net integrations (SIM, AIM, DPM, SOAP) are being phased out with no announced end-of-life date: move these first.");
+  if (u.has("legacy")) risks.push("Older Authorize.net integrations (SIM, AIM, DPM, SOAP) need a full rewrite to Visa Acceptance APIs or hosted checkout, not a port.");
   const storedData = a.storedCards || u.has("cim") || u.has("arb");
   if (storedData) risks.push("High risk: saved cards (CIM) and subscriptions (ARB) cannot be copied. Cards move only through a secure provider-to-provider export and import with weeks of lead time; subscriptions are then rebuilt on the new tokens.");
   if (u.has("arb")) risks.push("High risk: ARB subscriptions have no plans, so each must be grouped into a Visa Acceptance plan; without a freeze window customers can be charged twice or not at all.");

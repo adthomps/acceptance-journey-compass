@@ -223,7 +223,7 @@ export const howToGuides: HowToGuide[] = [
   {
     id: "legacy-replace", track: "merchant", kind: "api", area: "api", minutes: 180,
     title: "Replace SIM, DPM and SOAP integrations",
-    summary: "Move deprecated Authorize.net integrations first, since they are being phased out.",
+    summary: "Rewrite older Authorize.net integrations, which have no direct Visa Acceptance equivalent.",
     prerequisites: ["A code search for SIM, DPM and SOAP usage"],
     steps: [
       { id: "s1", title: "Find them", body: "Search code for x_fp_hash, x_relay_url, SOAP endpoints and Service.asmx." },
@@ -241,7 +241,7 @@ export const howToGuides: HowToGuide[] = [
     risk: "High difficulty: ARB has no plans, so your sign-up flow must create or pick a plan first, and update and cancel logic changes shape.",
     prerequisites: ["Sandbox keys", "Saved cards on Token Management Service (see the saved cards guide)"],
     steps: [
-      { id: "s1", title: "Map the calls", body: "ARBCreateSubscriptionRequest → create plan (once) + create subscription; ARBUpdateSubscriptionRequest → update subscription; ARBCancelSubscriptionRequest → cancel; ARBGetSubscriptionStatusRequest → get subscription.", authnetNote: "ARB also had SOAP versions of these calls, which are deprecated." },
+      { id: "s1", title: "Map the calls", body: "ARBCreateSubscriptionRequest → create plan (once) + create subscription; ARBUpdateSubscriptionRequest → update subscription; ARBCancelSubscriptionRequest → cancel; ARBGetSubscriptionStatusRequest → get subscription.", authnetNote: "ARB also had SOAP versions of these calls; rewrite those the same way." },
       { id: "s2", title: "Create plans", body: "Create a plan for each price and interval you sell.", snippet: `POST /rbs/v1/plans\n{\n  "planInformation": { "name": "Gold monthly", "billingPeriod": { "length": "1", "unit": "M" }, "billingCycles": { "total": "12" } },\n  "orderInformation": { "amountDetails": { "billingAmount": "29.99", "currency": "USD" } }\n}` },
       { id: "s3", title: "Create subscriptions on tokens", body: "Create a subscription with the plan ID and the customer's Token Management Service ID." },
       { id: "s4", title: "Handle changes", body: "Price changes move a subscriber to another plan or use an amount override; card changes update the customer's payment instrument, not the subscription." },
