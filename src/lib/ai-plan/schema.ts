@@ -21,7 +21,7 @@ export const setupSchema = z.object({
 });
 export type Setup = z.infer<typeof setupSchema>;
 
-export interface PlanStep { priority: number; title: string; why: string; area: "portal" | "hosted" | "api" | "stored-data" | "portfolio"; effort: "Low" | "Medium" | "High" }
+export interface PlanStep { priority: number; title: string; why: string; area: "portal" | "hosted" | "api" | "stored-data" | "portfolio"; effort: "Low" | "Medium" | "High"; /** Step-by-step guide to follow, in this track. */ guideId?: string | undefined }
 export interface PlanRisk { level: "High" | "Medium" | "Low"; risk: string; mitigation: string }
 export interface AiPlan { summary: string; steps: PlanStep[]; risks: PlanRisk[]; nextSteps: string[] }
 

@@ -52,3 +52,19 @@ describe("partner plans", () => {
     expect(t).not.toContain("Rebuild automated boarding on the Merchant Boarding API");
   });
 });
+
+import { guideById } from "@/lib/migration/howto";
+describe("plan steps link to guides", () => {
+  const tracks = ["merchant", "acquirer", "integrator"] as const;
+  it("every linked guide exists in the planner's track", () => {
+    for (const track of tracks) {
+      const p = mockPlan({ ...base, track, arb: "both", cim: "api", portal: ["vt"], hosted: ["sim", "accept-hosted", "payment-links"], api: ["aim", "xml-json"],
+        partner: ["acq-boarding-api", "acq-boarding-manual", "acq-pricing", "acq-reseller-portal", "acq-reporting", "acq-support", "int-per-merchant-keys", "int-solution-id", "int-plugin", "int-onboarding", "int-webhooks", "int-merchant-comms"] });
+      for (const st of p.steps) if (st.guideId) expect(guideById(track, st.guideId), `${track}/${st.guideId}`).toBeDefined();
+    }
+  });
+  it("saved card steps link to the track's stored data guide", () => {
+    expect(mockPlan({ ...base, cim: "api" }).steps.find((x) => /saved card/.test(x.title))?.guideId).toBe("stored-data-plan");
+    expect(mockPlan({ ...base, track: "acquirer", cim: "api" }).steps.find((x) => /saved card/.test(x.title))?.guideId).toBe("acq-stored-data");
+  });
+});

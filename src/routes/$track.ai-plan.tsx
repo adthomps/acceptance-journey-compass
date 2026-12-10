@@ -1,4 +1,5 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { guideById } from "@/lib/migration/howto";
 import { useServerFn } from "@tanstack/react-start";
 import { useMutation } from "@tanstack/react-query";
 import { useState, type FormEvent } from "react";
@@ -67,9 +68,10 @@ function AiPlanPage() {
   const run = useServerFn(createAiMovePlan);
   const m = useMutation({ mutationFn: (data: Setup) => run({ data }).then((r) => ({ r, setup: data })) });
 
-  function onSubmit(e: FormEvent) { e.preventDefault(); if (!m.isPending) m.mutate({ ...s, track }); }
+  function onSubmit(e: FormEvent) { e.preventDefault(); if (!m.isPending) { setDone([]); m.mutate({ ...s, track }); } }
   const result = m.data?.r;
   const sentSetup = m.data?.setup;
+  const [done, setDone] = useState<number[]>([]);
 
   return (
     <main className="mx-auto max-w-4xl space-y-8 px-4 py-10">
@@ -137,14 +139,23 @@ function AiPlanPage() {
           </div>
           <div>
             <h2 className="text-xl font-semibold">Prioritized steps</h2>
+            <p className="text-sm text-muted-foreground" role="status">{done.length} of {result.plan.steps.length} tasks done · tick a task when it's finished; ticks last for this visit only.</p>
             <ol className="mt-3 divide-y divide-border rounded-lg border border-border">
-              {result.plan.steps.map((st) => (
+              {result.plan.steps.map((st) => {
+                const g = st.guideId ? guideById(track, st.guideId) : undefined;
+                const isDone = done.includes(st.priority);
+                return (
                 <li key={st.priority} className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-start gap-3 p-3 text-sm">
-                  <span className="font-semibold text-primary">{st.priority}</span>
-                  <div className="min-w-0"><p className="font-medium">{st.title}</p><p className="text-muted-foreground">{st.why}</p></div>
+                  <input type="checkbox" className="mt-1 accent-primary" aria-label={`Done: ${st.title}`} checked={isDone} onChange={() => setDone(isDone ? done.filter((d) => d !== st.priority) : [...done, st.priority])} />
+                  <div className="min-w-0">
+                    <p className={`font-medium ${isDone ? "text-muted-foreground line-through" : ""}`}><span className="text-primary">{st.priority}.</span> {st.title}</p>
+                    <p className="text-muted-foreground">{st.why}</p>
+                    {g && <Link to="/$track/guides/$guideId" params={{ track, guideId: g.id }} className="mt-1 inline-block text-primary underline-offset-4 hover:underline">Follow the guide: {g.title} ({g.steps.length} steps, about {g.minutes} min)</Link>}
+                  </div>
                   <EffortBadge effort={st.effort} />
                 </li>
-              ))}
+                );
+              })}
             </ol>
           </div>
           <div>

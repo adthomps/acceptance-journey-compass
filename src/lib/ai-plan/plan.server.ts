@@ -8,6 +8,11 @@ export async function generateMovePlan(setup: Setup): Promise<AiPlanResult> {
   return { ok: true, plan: mockPlan(setup) };
 }
 
+/** Picks the guide for a step in the planner's own track; undefined when that track has none. */
+function guideFor(track: Setup["track"], merchant?: string, acquirer?: string, integrator?: string): string | undefined {
+  return { merchant, acquirer, integrator }[track];
+}
+
 export function mockPlan(s: Setup): AiPlan {
   const steps: Omit<PlanStep, "priority">[] = [];
   const risks: PlanRisk[] = [];
@@ -15,59 +20,59 @@ export function mockPlan(s: Setup): AiPlan {
   const has = (v: Setup["partner"][number]) => s.track !== "merchant" && s.partner.includes(v);
   const count = s.merchants ? `about ${s.merchants}` : "your";
   if (s.track === "acquirer") {
-    steps.push({ title: "Agree the portfolio hierarchy and boarding approach", why: "Merchants must be boarded before anything else can move.", area: "portfolio", effort: "Medium" });
-    if (has("acq-boarding-api")) steps.push({ title: "Rebuild automated boarding on the Merchant Boarding API", why: "Your Authorize.net boarding calls do not carry over.", area: "portfolio", effort: "High" });
-    if (has("acq-boarding-manual")) steps.push({ title: "Set up manual boarding and underwriting in partner access", why: "Your team needs the new forms and approval flow before the first wave.", area: "portfolio", effort: "Medium" });
+    steps.push({ guideId: "hierarchy", title: "Agree the portfolio hierarchy and boarding approach", why: "Merchants must be boarded before anything else can move.", area: "portfolio", effort: "Medium" });
+    if (has("acq-boarding-api")) steps.push({ guideId: "boarding", title: "Rebuild automated boarding on the Merchant Boarding API", why: "Your Authorize.net boarding calls do not carry over.", area: "portfolio", effort: "High" });
+    if (has("acq-boarding-manual")) steps.push({ guideId: "boarding", title: "Set up manual boarding and underwriting in partner access", why: "Your team needs the new forms and approval flow before the first wave.", area: "portfolio", effort: "Medium" });
     if (has("acq-pricing")) {
-      steps.push({ title: "Recreate pricing, fees and residual reports", why: "Buy rates and residuals must match before merchants move.", area: "portfolio", effort: "Medium" });
+      steps.push({ guideId: "acq-pricing", title: "Recreate pricing, fees and residual reports", why: "Buy rates and residuals must match before merchants move.", area: "portfolio", effort: "Medium" });
       risks.push({ level: "Medium", risk: "Residuals or merchant fees change unexpectedly.", mitigation: "Reconcile one month of residuals side by side." });
     }
-    if (has("acq-reseller-portal")) steps.push({ title: "Give your staff partner access and roles", why: "Replace Reseller Interface logins with delegated partner roles.", area: "portfolio", effort: "Low" });
-    if (has("acq-reporting")) steps.push({ title: "Rebuild portfolio reporting", why: "Cross-merchant reports and exports are set up differently.", area: "portfolio", effort: "Medium" });
-    if (has("acq-support")) steps.push({ title: "Prepare merchant support scripts and training", why: "Merchants will call you first about the new portal.", area: "portfolio", effort: "Low" });
+    if (has("acq-reseller-portal")) steps.push({ guideId: "hierarchy", title: "Give your staff partner access and roles", why: "Replace Reseller Interface logins with delegated partner roles.", area: "portfolio", effort: "Low" });
+    if (has("acq-reporting")) steps.push({ guideId: "acq-reporting", title: "Rebuild portfolio reporting", why: "Cross-merchant reports and exports are set up differently.", area: "portfolio", effort: "Medium" });
+    if (has("acq-support")) steps.push({ guideId: "partner-support", title: "Prepare merchant support scripts and training", why: "Merchants will call you first about the new portal.", area: "portfolio", effort: "Low" });
   }
   if (s.track === "integrator") {
-    steps.push({ title: "Choose the credential model and rebuild platform payment calls", why: "Every merchant on your platform depends on this rewrite.", area: "api", effort: "High" });
+    steps.push({ guideId: "int-credentials", title: "Choose the credential model and rebuild platform payment calls", why: "Every merchant on your platform depends on this rewrite.", area: "api", effort: "High" });
     if (has("int-per-merchant-keys")) {
-      steps.push({ title: "Replace per-merchant API Login IDs with partner credentials", why: "Collecting a key from each merchant does not scale to the move.", area: "api", effort: "High" });
+      steps.push({ guideId: "int-credentials", title: "Replace per-merchant API Login IDs with partner credentials", why: "Collecting a key from each merchant does not scale to the move.", area: "api", effort: "High" });
       risks.push({ level: "High", risk: "Payments routed to the wrong merchant account.", mitigation: "Map every merchant ID to its new account and test with a pilot group." });
     }
-    if (has("int-solution-id")) steps.push({ title: "Register your solution identifier", why: "Replaces the Authorize.net solution ID so transactions are credited to you.", area: "api", effort: "Low" });
-    if (has("int-plugin")) steps.push({ title: "Ship a new plugin or cart extension version", why: "Merchants must upgrade before they can switch.", area: "api", effort: "High" });
-    if (has("int-onboarding")) steps.push({ title: "Rebuild in-app merchant sign-up and connection", why: "New merchants need to connect Visa Acceptance from your software.", area: "portfolio", effort: "Medium" });
-    if (has("int-webhooks")) steps.push({ title: "Move webhooks to per-merchant Visa Acceptance notifications", why: "Event names and payloads change.", area: "api", effort: "Medium" });
-    if (has("int-merchant-comms")) steps.push({ title: "Plan merchant communications for each wave", why: "Merchants need dates, steps and what changes for them.", area: "portfolio", effort: "Low" });
+    if (has("int-solution-id")) steps.push({ guideId: "int-credentials", title: "Register your solution identifier", why: "Replaces the Authorize.net solution ID so transactions are credited to you.", area: "api", effort: "Low" });
+    if (has("int-plugin")) steps.push({ guideId: "int-plugin", title: "Ship a new plugin or cart extension version", why: "Merchants must upgrade before they can switch.", area: "api", effort: "High" });
+    if (has("int-onboarding")) steps.push({ guideId: "int-onboarding", title: "Rebuild in-app merchant sign-up and connection", why: "New merchants need to connect Visa Acceptance from your software.", area: "portfolio", effort: "Medium" });
+    if (has("int-webhooks")) steps.push({ guideId: "int-webhooks", title: "Move webhooks to per-merchant Visa Acceptance notifications", why: "Event names and payloads change.", area: "api", effort: "Medium" });
+    if (has("int-merchant-comms")) steps.push({ guideId: "int-comms", title: "Plan merchant communications for each wave", why: "Merchants need dates, steps and what changes for them.", area: "portfolio", effort: "Low" });
   }
   if (stored) {
-    steps.push({ title: "Request the saved card export early", why: "Saved cards move only through a secure provider-to-provider export and import, with weeks of lead time.", area: "stored-data", effort: "High" });
+    steps.push({ guideId: guideFor(s.track, "stored-data-plan", "acq-stored-data", "int-stored-data"), title: "Request the saved card export early", why: "Saved cards move only through a secure provider-to-provider export and import, with weeks of lead time.", area: "stored-data", effort: "High" });
     risks.push({ level: "High", risk: "Saved cards cannot be copied or re-keyed.", mitigation: "Start the export request now and map old profile IDs to new tokens." });
   }
   if (s.arb !== "none") {
-    steps.push({ title: "Group subscriptions into plans and schedule a freeze window", why: "ARB subscriptions are standalone; Visa Acceptance groups them under plans.", area: "stored-data", effort: "High" });
+    steps.push({ guideId: guideFor(s.track, "recurring-move", "acq-stored-data", "int-stored-data"), title: "Group subscriptions into plans and schedule a freeze window", why: "ARB subscriptions are standalone; Visa Acceptance groups them under plans.", area: "stored-data", effort: "High" });
     risks.push({ level: "High", risk: "Double or missed charges at cutover.", mitigation: "Pause ARB before activating new subscriptions and reconcile the first cycle." });
   }
   const oldForms = s.hosted.filter((h) => h === "sim" || h === "dpm");
   if (s.hosted.length) {
     steps.push(oldForms.length
-      ? { title: `Replace hosted forms (${oldForms.join(", ").toUpperCase()}) with Unified Checkout`, why: "Older hosted forms need replacing with a hosted checkout, not a port.", area: "hosted", effort: "Medium" }
-      : { title: "Move hosted checkout to Unified Checkout", why: "Accept Hosted maps to Unified Checkout, which needs only a small server call.", area: "hosted", effort: "Medium" });
+      ? { guideId: guideFor(s.track, "legacy-replace"), title: `Replace hosted forms (${oldForms.join(", ").toUpperCase()}) with Unified Checkout`, why: "Older hosted forms need replacing with a hosted checkout, not a port.", area: "hosted", effort: "Medium" }
+      : { guideId: guideFor(s.track, "unified-checkout"), title: "Move hosted checkout to Unified Checkout", why: "Accept Hosted maps to Unified Checkout, which needs only a small server call.", area: "hosted", effort: "Medium" });
   }
   if (s.hosted.includes("payment-button") || s.hosted.includes("payment-links")) {
-    steps.push({ title: "Recreate payment buttons and links with Pay by Link", why: "No code needed: share links, QR codes or HTML button code.", area: "hosted", effort: "Low" });
+    steps.push({ guideId: guideFor(s.track, "replace-button"), title: "Recreate payment buttons and links with Pay by Link", why: "No code needed: share links, QR codes or HTML button code.", area: "hosted", effort: "Low" });
     risks.push({ level: "Medium", risk: "Old buttons, links and printed QR codes keep pointing to Authorize.net.", mitigation: "List every place they appear and replace them before closing Authorize.net." });
   }
   const legacy = s.api.filter((a) => a === "aim" || a === "soap");
   if (legacy.length) {
-    steps.push({ title: `Rewrite older direct integrations (${legacy.join(", ").toUpperCase()})`, why: "These need a rewrite to the REST APIs, not a port.", area: "api", effort: "High" });
+    steps.push({ guideId: guideFor(s.track, "legacy-replace", undefined, "int-payments"), title: `Rewrite older direct integrations (${legacy.join(", ").toUpperCase()})`, why: "These need a rewrite to the REST APIs, not a port.", area: "api", effort: "High" });
     risks.push({ level: "Medium", risk: "Rewrites take longer than expected.", mitigation: "Inventory every call in code before estimating." });
   }
-  if (s.api.length) steps.push({ title: "Set up sandbox REST keys and rebuild API calls", why: "Request shapes, signing and response codes all change.", area: "api", effort: "Medium" });
-  if (s.portal.length) steps.push({ title: "Set up the Visa Acceptance for SMB Portal", why: `Recreate ${s.portal.length} portal feature(s) you use today.`, area: "portal", effort: "Low" });
+  if (s.api.length) steps.push({ guideId: guideFor(s.track, "sandbox-keys", undefined, "int-payments"), title: "Set up sandbox REST keys and rebuild API calls", why: "Request shapes, signing and response codes all change.", area: "api", effort: "Medium" });
+  if (s.portal.length) steps.push({ guideId: guideFor(s.track, "users-roles", "hierarchy"), title: "Set up the Visa Acceptance for SMB Portal", why: `Recreate ${s.portal.length} portal feature(s) you use today.`, area: "portal", effort: "Low" });
   if (s.track !== "merchant") {
-    steps.push({ title: "Run a pilot with a few merchants", why: "Prove the move before rolling out.", area: "portfolio", effort: "Medium" });
-    steps.push({ title: `Roll out ${count} merchants in waves`, why: "Waves limit the impact of any issue.", area: "portfolio", effort: "Medium" });
+    steps.push({ guideId: s.track === "acquirer" ? "waves" : "int-rollout", title: "Run a pilot with a few merchants", why: "Prove the move before rolling out.", area: "portfolio", effort: "Medium" });
+    steps.push({ guideId: s.track === "acquirer" ? "waves" : "int-rollout", title: `Roll out ${count} merchants in waves`, why: "Waves limit the impact of any issue.", area: "portfolio", effort: "Medium" });
   }
-  steps.push({ title: "Test end to end, then cut over with a rollback plan", why: "Confirms payments, refunds and reports before going live.", area: s.api.length ? "api" : s.hosted.length ? "hosted" : "portal", effort: "Medium" });
+  steps.push({ guideId: guideFor(s.track, "cutover", "waves", "int-rollout"), title: "Test end to end, then cut over with a rollback plan", why: "Confirms payments, refunds and reports before going live.", area: s.api.length ? "api" : s.hosted.length ? "hosted" : "portal", effort: "Medium" });
   if (!risks.length) risks.push({ level: "Low", risk: "Staff unfamiliar with the new portal.", mitigation: "Train on search, refunds and voids before cutover." });
   return {
     summary: `Mock plan (no AI model) for: ${describeSetup(s).split("\n").slice(1, 3).join("; ")}.`,
