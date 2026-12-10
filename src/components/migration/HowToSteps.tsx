@@ -1,0 +1,44 @@
+import { useState } from "react";
+import { Button } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
+import type { HowToStep } from "@/lib/migration/types";
+
+function CopyButton({ text }: { text: string }) {
+  const [state, setState] = useState("Copy");
+  return (
+    <Button size="sm" variant="ghost" onClick={async () => {
+      try { await navigator.clipboard.writeText(text); setState("Copied"); } catch { setState("Couldn't copy"); }
+    }}>{state}</Button>
+  );
+}
+
+export function HowToSteps({ steps }: { steps: HowToStep[] }) {
+  const [done, setDone] = useState<Record<string, boolean>>({});
+  const count = steps.filter((s) => done[s.id]).length;
+  return (
+    <div>
+      <p className="text-sm text-muted-foreground">{count} of {steps.length} steps done</p>
+      <ol className="mt-4 space-y-6">
+        {steps.map((s, i) => (
+          <li key={s.id} className="grid grid-cols-[auto_minmax(0,1fr)] gap-4">
+            <span className="flex h-8 w-8 items-center justify-center rounded-full border border-border text-sm font-medium">{i + 1}</span>
+            <div className="min-w-0 space-y-2">
+              <div className="flex items-start gap-3">
+                <Checkbox id={`step-${s.id}`} checked={!!done[s.id]} onCheckedChange={(v) => setDone((d) => ({ ...d, [s.id]: v === true }))} className="mt-1" />
+                <label htmlFor={`step-${s.id}`} className="font-medium">{s.title}</label>
+              </div>
+              <p className="text-sm text-muted-foreground">{s.body}</p>
+              {s.authnetNote && <p className="text-sm"><span className="text-accent-foreground">Authorize.net used to:</span> <span className="text-muted-foreground">{s.authnetNote}</span></p>}
+              {s.snippet && (
+                <div className="rounded-lg border border-border bg-card">
+                  <div className="flex justify-end border-b border-border px-2 py-1"><CopyButton text={s.snippet} /></div>
+                  <pre className="overflow-x-auto p-4 text-xs"><code>{s.snippet}</code></pre>
+                </div>
+              )}
+            </div>
+          </li>
+        ))}
+      </ol>
+    </div>
+  );
+}

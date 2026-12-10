@@ -9,7 +9,7 @@ const input = { track: "partner" as const, answers, rec, areas: rec.areas.map((a
 describe("exports", () => {
   it("blueprint has schema version and every recommended area", () => {
     const b = buildBlueprint(input);
-    expect(b.schemaVersion).toBe(2);
+    expect(b.schemaVersion).toBe(3);
     expect(b.track).toBe("partner");
     expect(b.areas.map((a) => a.id)).toEqual(rec.areas.map((a) => a.id));
   });

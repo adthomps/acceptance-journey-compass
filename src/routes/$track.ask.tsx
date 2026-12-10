@@ -46,7 +46,9 @@ function Assistant() {
               <div className="rounded-md border border-border p-4 text-sm">
                 <p className="whitespace-pre-line">{t.a?.text}</p>
                 {!!t.a?.sources.length && (
-                  <p className="mt-3 text-muted-foreground">Sources: {t.a.sources.map((s, j) => (
+                  <p className="mt-3 text-muted-foreground">Sources: {t.a.sources.map((s, j) => s.guideId ? (
+                    <Link key={j} to="/$track/guides/$guideId" params={{ track, guideId: s.guideId }} className="mr-2 text-primary hover:underline">{s.label}</Link>
+                  ) : (
                     <Link key={j} to="/$track/$area" params={{ track, area: areaSegment(track, s.area) }} className="mr-2 text-primary hover:underline">{s.label}</Link>
                   ))}</p>
                 )}

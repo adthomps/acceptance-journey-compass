@@ -1,0 +1,73 @@
+import { createFileRoute, Link, notFound } from "@tanstack/react-router";
+import { ExportMenu } from "@/components/migration/ExportMenu";
+import { HowToSteps } from "@/components/migration/HowToSteps";
+import { guideById, kindLabel } from "@/lib/migration/howto";
+import { isTrack } from "@/lib/migration/track";
+
+export const Route = createFileRoute("/$track/guides/$guideId")({
+  beforeLoad: ({ params }) => {
+    if (!isTrack(params.track) || !guideById(params.track, params.guideId)) throw notFound();
+  },
+  head: ({ params }) => {
+    const g = isTrack(params.track) ? guideById(params.track, params.guideId) : undefined;
+    const title = g?.title ?? "Guide";
+    const desc = g?.summary ?? "Step-by-step move guide.";
+    return {
+      meta: [
+        { title: `${title} | Authorize.net to Visa Acceptance` },
+        { name: "description", content: desc },
+        { property: "og:title", content: title },
+        { property: "og:description", content: desc },
+        { property: "og:type", content: "article" },
+        { name: "twitter:card", content: "summary" },
+      ],
+    };
+  },
+  component: GuidePage,
+  notFoundComponent: () => (
+    <main className="mx-auto max-w-3xl px-4 py-16 text-center">
+      <h1 className="text-2xl font-semibold">Guide not found</h1>
+      <p className="mt-2 text-muted-foreground">This guide isn't part of this path. Open Guides in the header to see what's available.</p>
+    </main>
+  ),
+});
+
+function GuidePage() {
+  const { track: raw, guideId } = Route.useParams();
+  const track = isTrack(raw) ? raw : "merchant";
+  const g = guideById(track, guideId);
+  if (!g) return null;
+  const related = g.related.map((id) => guideById(track, id)).filter((x) => x !== undefined);
+  return (
+    <main className="mx-auto max-w-3xl space-y-10 px-4 py-10">
+      <div>
+        <Link to="/$track/guides" params={{ track }} className="text-sm text-primary hover:underline">← All guides</Link>
+        <p className="mt-4 text-sm text-accent-foreground">{kindLabel[g.kind]} · about {g.minutes} min</p>
+        <h1 className="mt-1 text-3xl font-semibold">{g.title}</h1>
+        <p className="mt-2 text-muted-foreground">{g.summary}</p>
+        <div className="mt-4"><ExportMenu input={{ track, areas: [g.area], howto: g }} title={g.title} fileBase={`${g.id}-guide`} /></div>
+      </div>
+      <section>
+        <h2 className="text-xl font-semibold">Before you start</h2>
+        <ul className="mt-3 list-disc space-y-1 pl-5 text-sm text-muted-foreground">{g.prerequisites.map((p) => <li key={p}>{p}</li>)}</ul>
+      </section>
+      <section>
+        <h2 className="mb-2 text-xl font-semibold">Steps</h2>
+        <HowToSteps steps={g.steps} />
+      </section>
+      <section>
+        <h2 className="text-xl font-semibold">How to confirm it worked</h2>
+        <ul className="mt-3 list-disc space-y-1 pl-5 text-sm text-muted-foreground">{g.verify.map((v) => <li key={v}>{v}</li>)}</ul>
+      </section>
+      {related.length > 0 && (
+        <section>
+          <h2 className="text-xl font-semibold">Related guides</h2>
+          <ul className="mt-3 space-y-1">{related.map((r) => (
+            <li key={r.id}><Link to="/$track/guides/$guideId" params={{ track, guideId: r.id }} className="text-primary hover:underline">{r.title}</Link></li>
+          ))}</ul>
+        </section>
+      )}
+      <p className="text-xs text-muted-foreground">Drafted from public information. Screen names and menu paths need confirmation against official Visa Acceptance documentation.</p>
+    </main>
+  );
+}

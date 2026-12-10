@@ -1,7 +1,9 @@
 import { useState } from "react";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Progress } from "@/components/ui/progress";
+import { Link } from "@tanstack/react-router";
 import { mappings } from "@/lib/migration/content";
+import { guidesFor, kindLabel } from "@/lib/migration/howto";
 import type { AreaGuide } from "@/lib/migration/types";
 import { EffortBadge } from "./EffortBadge";
 import { ExportMenu } from "./ExportMenu";
@@ -19,6 +21,20 @@ export function AreaGuidePage({ guide, track }: { guide: AreaGuide; track: "merc
         <p className="mt-2 max-w-2xl text-muted-foreground">{guide.summary}</p>
         <div className="mt-4"><ExportMenu input={{ track, areas: [guide.id] }} title={guide.title} fileBase={`${guide.id}-guide`} /></div>
       </section>
+
+      {guidesFor(track).some((g) => g.area === guide.id) && (
+        <section>
+          <h2 className="mb-4 text-xl font-semibold">Step-by-step guides</h2>
+          <ul className="divide-y divide-border rounded-lg border border-border">
+            {guidesFor(track).filter((g) => g.area === guide.id).map((g) => (
+              <li key={g.id} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-4 p-4">
+                <Link to="/$track/guides/$guideId" params={{ track, guideId: g.id }} className="min-w-0 font-medium text-primary hover:underline">{g.title}</Link>
+                <span className="shrink-0 text-xs text-muted-foreground">{kindLabel[g.kind]} · {g.minutes} min</span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
 
       <section>
         <h2 className="mb-4 text-xl font-semibold">What maps to what</h2>

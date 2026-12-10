@@ -40,3 +40,28 @@ export interface AreaGuide {
   gotchas: string[];
   code?: CodeCompare[];
 }
+
+export type GuideKind = "portal" | "lowcode" | "api";
+
+export interface HowToStep {
+  id: string;
+  title: string;
+  body: string;
+  snippet?: string;
+  authnetNote?: string;
+}
+
+/** A task-based, numbered walkthrough for one track. */
+export interface HowToGuide {
+  id: string;
+  track: "merchant" | "partner";
+  kind: GuideKind;
+  area: AreaId;
+  title: string;
+  summary: string;
+  minutes: number;
+  prerequisites: string[];
+  steps: HowToStep[];
+  verify: string[];
+  related: string[];
+}

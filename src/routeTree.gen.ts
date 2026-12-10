@@ -26,9 +26,12 @@ import { Route as TrackAreaRouteImport } from './routes/$track.$area'
 import { Route as TrackAskRouteImport } from './routes/$track.ask'
 import { Route as TrackAssessRouteImport } from './routes/$track.assess'
 import { Route as TrackCompareRouteImport } from './routes/$track.compare'
+import { Route as TrackGuidesRouteImport } from './routes/$track.guides'
 import { Route as TrackPlanRouteImport } from './routes/$track.plan'
 import { Route as TrackResourcesRouteImport } from './routes/$track.resources'
 import { Route as TrackSavedRouteImport } from './routes/$track.saved'
+import { Route as TrackGuidesIndexRouteImport } from './routes/$track.guides.index'
+import { Route as TrackGuidesGuideIdRouteImport } from './routes/$track.guides.$guideId'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -115,6 +118,11 @@ const TrackCompareRoute = TrackCompareRouteImport.update({
   path: '/compare',
   getParentRoute: () => TrackRoute,
 } as any)
+const TrackGuidesRoute = TrackGuidesRouteImport.update({
+  id: '/guides',
+  path: '/guides',
+  getParentRoute: () => TrackRoute,
+} as any)
 const TrackPlanRoute = TrackPlanRouteImport.update({
   id: '/plan',
   path: '/plan',
@@ -129,6 +137,16 @@ const TrackSavedRoute = TrackSavedRouteImport.update({
   id: '/saved',
   path: '/saved',
   getParentRoute: () => TrackRoute,
+} as any)
+const TrackGuidesIndexRoute = TrackGuidesIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => TrackGuidesRoute,
+} as any)
+const TrackGuidesGuideIdRoute = TrackGuidesGuideIdRouteImport.update({
+  id: '/$guideId',
+  path: '/$guideId',
+  getParentRoute: () => TrackGuidesRoute,
 } as any)
 
 export interface FileRoutesByFullPath {
@@ -148,10 +166,13 @@ export interface FileRoutesByFullPath {
   '/$track/ask': typeof TrackAskRoute
   '/$track/assess': typeof TrackAssessRoute
   '/$track/compare': typeof TrackCompareRoute
+  '/$track/guides': typeof TrackGuidesRouteWithChildren
   '/$track/plan': typeof TrackPlanRoute
   '/$track/resources': typeof TrackResourcesRoute
   '/$track/saved': typeof TrackSavedRoute
   '/$track/': typeof TrackIndexRoute
+  '/$track/guides/$guideId': typeof TrackGuidesGuideIdRoute
+  '/$track/guides/': typeof TrackGuidesIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -173,6 +194,8 @@ export interface FileRoutesByTo {
   '/$track/resources': typeof TrackResourcesRoute
   '/$track/saved': typeof TrackSavedRoute
   '/$track': typeof TrackIndexRoute
+  '/$track/guides/$guideId': typeof TrackGuidesGuideIdRoute
+  '/$track/guides': typeof TrackGuidesIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -192,10 +215,13 @@ export interface FileRoutesById {
   '/$track/ask': typeof TrackAskRoute
   '/$track/assess': typeof TrackAssessRoute
   '/$track/compare': typeof TrackCompareRoute
+  '/$track/guides': typeof TrackGuidesRouteWithChildren
   '/$track/plan': typeof TrackPlanRoute
   '/$track/resources': typeof TrackResourcesRoute
   '/$track/saved': typeof TrackSavedRoute
   '/$track/': typeof TrackIndexRoute
+  '/$track/guides/$guideId': typeof TrackGuidesGuideIdRoute
+  '/$track/guides/': typeof TrackGuidesIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -216,10 +242,13 @@ export interface FileRouteTypes {
     | '/$track/ask'
     | '/$track/assess'
     | '/$track/compare'
+    | '/$track/guides'
     | '/$track/plan'
     | '/$track/resources'
     | '/$track/saved'
     | '/$track/'
+    | '/$track/guides/$guideId'
+    | '/$track/guides/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -241,6 +270,8 @@ export interface FileRouteTypes {
     | '/$track/resources'
     | '/$track/saved'
     | '/$track'
+    | '/$track/guides/$guideId'
+    | '/$track/guides'
   id:
     | '__root__'
     | '/'
@@ -259,10 +290,13 @@ export interface FileRouteTypes {
     | '/$track/ask'
     | '/$track/assess'
     | '/$track/compare'
+    | '/$track/guides'
     | '/$track/plan'
     | '/$track/resources'
     | '/$track/saved'
     | '/$track/'
+    | '/$track/guides/$guideId'
+    | '/$track/guides/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -401,6 +435,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof TrackCompareRouteImport
       parentRoute: typeof TrackRoute
     }
+    '/$track/guides': {
+      id: '/$track/guides'
+      path: '/guides'
+      fullPath: '/$track/guides'
+      preLoaderRoute: typeof TrackGuidesRouteImport
+      parentRoute: typeof TrackRoute
+    }
     '/$track/plan': {
       id: '/$track/plan'
       path: '/plan'
@@ -422,14 +463,43 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof TrackSavedRouteImport
       parentRoute: typeof TrackRoute
     }
+    '/$track/guides/': {
+      id: '/$track/guides/'
+      path: '/'
+      fullPath: '/$track/guides/'
+      preLoaderRoute: typeof TrackGuidesIndexRouteImport
+      parentRoute: typeof TrackGuidesRoute
+    }
+    '/$track/guides/$guideId': {
+      id: '/$track/guides/$guideId'
+      path: '/$guideId'
+      fullPath: '/$track/guides/$guideId'
+      preLoaderRoute: typeof TrackGuidesGuideIdRouteImport
+      parentRoute: typeof TrackGuidesRoute
+    }
   }
 }
+
+interface TrackGuidesRouteChildren {
+  TrackGuidesGuideIdRoute: typeof TrackGuidesGuideIdRoute
+  TrackGuidesIndexRoute: typeof TrackGuidesIndexRoute
+}
+
+const TrackGuidesRouteChildren: TrackGuidesRouteChildren = {
+  TrackGuidesGuideIdRoute: TrackGuidesGuideIdRoute,
+  TrackGuidesIndexRoute: TrackGuidesIndexRoute,
+}
+
+const TrackGuidesRouteWithChildren = TrackGuidesRoute._addFileChildren(
+  TrackGuidesRouteChildren,
+)
 
 interface TrackRouteChildren {
   TrackAreaRoute: typeof TrackAreaRoute
   TrackAskRoute: typeof TrackAskRoute
   TrackAssessRoute: typeof TrackAssessRoute
   TrackCompareRoute: typeof TrackCompareRoute
+  TrackGuidesRoute: typeof TrackGuidesRouteWithChildren
   TrackPlanRoute: typeof TrackPlanRoute
   TrackResourcesRoute: typeof TrackResourcesRoute
   TrackSavedRoute: typeof TrackSavedRoute
@@ -441,6 +511,7 @@ const TrackRouteChildren: TrackRouteChildren = {
   TrackAskRoute: TrackAskRoute,
   TrackAssessRoute: TrackAssessRoute,
   TrackCompareRoute: TrackCompareRoute,
+  TrackGuidesRoute: TrackGuidesRouteWithChildren,
   TrackPlanRoute: TrackPlanRoute,
   TrackResourcesRoute: TrackResourcesRoute,
   TrackSavedRoute: TrackSavedRoute,

@@ -11,17 +11,17 @@ export const trackAreas: Record<Track, string[]> = {
   partner: ["portfolio", "merchants"],
 };
 
-const shared = ["assess", "plan", "compare", "resources", "ask", "saved"];
+const shared = ["guides", "assess", "plan", "compare", "resources", "ask", "saved"];
 
 export interface NavItem { label: string; seg: string }
 export const trackNav: Record<Track, NavItem[]> = {
   merchant: [
-    { label: "Assess", seg: "assess" }, { label: "Portal", seg: "portal" }, { label: "Hosted", seg: "hosted" },
+    { label: "Assess", seg: "assess" }, { label: "Guides", seg: "guides" }, { label: "Portal", seg: "portal" }, { label: "Hosted", seg: "hosted" },
     { label: "APIs", seg: "api" }, { label: "Compare", seg: "compare" }, { label: "Resources", seg: "resources" },
     { label: "Ask", seg: "ask" }, { label: "Saved", seg: "saved" },
   ],
   partner: [
-    { label: "Assess", seg: "assess" }, { label: "Portfolio", seg: "portfolio" }, { label: "Your merchants", seg: "merchants" },
+    { label: "Assess", seg: "assess" }, { label: "Guides", seg: "guides" }, { label: "Portfolio", seg: "portfolio" }, { label: "Your merchants", seg: "merchants" },
     { label: "Compare", seg: "compare" }, { label: "Resources", seg: "resources" }, { label: "Ask", seg: "ask" }, { label: "Saved", seg: "saved" },
   ],
 };

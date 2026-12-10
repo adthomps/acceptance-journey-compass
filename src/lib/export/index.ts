@@ -1,10 +1,10 @@
 // Pure export builders: AI prompt (Markdown), blueprint (JSON) and standalone HTML guide.
 import { guides, mappings } from "@/lib/migration/content";
-import type { AreaId } from "@/lib/migration/types";
+import type { AreaId, HowToGuide } from "@/lib/migration/types";
 import type { Answers, Recommendation } from "@/lib/migration/recommend";
 
 export type Audience = "developer" | "operations" | "partner";
-export interface ExportInput { track: "merchant" | "partner"; answers?: Answers; rec?: Recommendation; areas: AreaId[] }
+export interface ExportInput { track: "merchant" | "partner"; answers?: Answers; rec?: Recommendation; areas: AreaId[]; howto?: HowToGuide }
 
 const focus: Record<Audience, string> = {
   developer: "Focus on REST API calls, request signing with official SDKs, Microform/Unified Checkout tokens, TMS and webhook signature verification. Produce code in my stack.",
@@ -33,6 +33,11 @@ export function buildPrompt(input: ExportInput, audience: Audience): string {
       "## Phases", ...rec.phases.map((p, i) => `${i + 1}. ${p}`), "",
       "## Risks", ...rec.risks.map((r) => `- ${r}`), "");
   }
+  if (input.howto) {
+    out.push(`# Task: ${input.howto.title}`, input.howto.summary, "", "## Steps",
+      ...input.howto.steps.map((s, i) => `${i + 1}. ${s.title}: ${s.body}${s.snippet ? `\n\n\`\`\`\n${s.snippet}\n\`\`\`` : ""}`), "",
+      "## Done when", ...input.howto.verify.map((v) => `- ${v}`), "");
+  }
   out.push("# Feature mappings (Authorize.net → Visa Acceptance)");
   for (const m of mappings.filter((m) => areas.includes(m.area))) out.push(`- ${m.authnet} → ${m.vas}: ${m.notes}`);
   out.push("", "# Rules",
@@ -44,7 +49,8 @@ export function buildPrompt(input: ExportInput, audience: Audience): string {
 
 export function buildBlueprint(input: ExportInput) {
   return {
-    schemaVersion: 2,
+    schemaVersion: 3,
+    howto: input.howto ?? null,
     track: input.track,
     generatedAt: new Date().toISOString(),
     source: "Authorize.net → Visa Acceptance move guide",
@@ -79,7 +85,9 @@ export function buildHtmlGuide(input: ExportInput, title: string): string {
 <h3>Watch out for</h3><ul>${g.gotchas.map((x) => `<li>${e(x)}</li>`).join("")}</ul>${code}</section>`;
   }).join("");
   const summary = rec ? `<section><h2>Recommended path: ${e(rec.path)}</h2><h3>Phases</h3><ol>${rec.phases.map((p) => `<li>${e(p)}</li>`).join("")}</ol><h3>Key risks</h3><ul>${rec.risks.map((r) => `<li>${e(r)}</li>`).join("")}</ul></section>` : "";
+  const h = input.howto;
+  const howto = h ? `<section><h2>${e(h.title)}</h2><p>${e(h.summary)}</p><ol>${h.steps.map((s) => `<li><label><input type="checkbox"> <b>${e(s.title)}</b></label><br>${e(s.body)}${s.snippet ? `<pre>${e(s.snippet)}</pre>` : ""}</li>`).join("")}</ol><h3>Done when</h3><ul>${h.verify.map((v) => `<li>${e(v)}</li>`).join("")}</ul></section>` : "";
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${e(title)}</title>
 <style>body{background:#0b1120;color:#e2e8f0;font:15px/1.6 system-ui,sans-serif;max-width:960px;margin:0 auto;padding:32px 16px}h1,h2{color:#fff}h2{border-bottom:1px solid #1e293b;padding-bottom:6px;margin-top:40px}a{color:#60a5fa}table{width:100%;border-collapse:collapse}td,th{border:1px solid #1e293b;padding:8px;text-align:left;vertical-align:top}small{color:#94a3b8}pre{background:#111827;border:1px solid #1e293b;padding:12px;overflow:auto;font-size:12px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.check{list-style:none;padding:0}input{accent-color:#2dd4bf}@media print{body{background:#fff;color:#000}h1,h2{color:#000}}</style></head>
-<body><h1>${e(title)}</h1><p><small>Generated ${e(new Date().toLocaleDateString())}. Based on public documentation; verify against <a href="https://developer.visaacceptance.com/">official Visa Acceptance documentation</a> before acting.</small></p>${summary}${sections}</body></html>`;
+<body><h1>${e(title)}</h1><p><small>Generated ${e(new Date().toLocaleDateString())}. Based on public documentation; verify against <a href="https://developer.visaacceptance.com/">official Visa Acceptance documentation</a> before acting.</small></p>${summary}${howto}${sections}</body></html>`;
 }

@@ -40,3 +40,4 @@ use the editor.
 - The audience track (merchant | partner) is the first URL segment (/$track/...); routes, nav and switching rules live in src/lib/migration/track.ts, so pages never infer the audience another way.
 - Content per track goes through selectors in content.ts (mappingsFor, resourcesFor) using each row's audience tag; plans go through recommendForTrack.
 - Old single-track URLs stay as 301 redirect route files so shared links keep working.
+- Step-by-step walkthroughs live as typed data in src/lib/migration/howto.ts and are read only through guidesFor/guideById, so each track sees only its own guides.
