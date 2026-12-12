@@ -5,3 +5,6 @@
 - [x] Confirm official Visa Acceptance plugin names and menu paths for Shopify, WooCommerce, OpenCart, Adobe Commerce, and Salesforce.
 - [x] Replace the five cart guide placeholders with verified instructions and official sources.
 - [x] Test the guides, exports, links, and preview.
+- [x] Replace the integrator guide placeholders with complete technology-partner walkthroughs.
+- [x] Add partner-specific Unified Checkout, Pay by Link, and reporting guides.
+- [x] Verify official sources, exports, tests, and every integrator guide in the preview.
