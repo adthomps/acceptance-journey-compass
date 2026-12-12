@@ -25,9 +25,9 @@ export function searchGuides(question: string, track: Track, limit = 2) {
   const terms = question.toLowerCase().split(/\W+/).filter((t) => t.length > 2);
   const score = (s: string) => terms.reduce((n, t) => n + (s.toLowerCase().includes(t) ? 1 : 0), 0);
   return guidesFor(track)
-    .map((g) => ({ g, s: score(`${g.title} ${g.summary} ${g.steps.map((x) => `${x.title} ${x.body}`).join(" ")}`) }))
+    .map((g) => ({ g, s: score(`${g.title} ${g.summary} ${g.steps.map((x) => `${x.title} ${x.body}`).join(" ")}`), titleScore: score(g.title) }))
     .filter((x) => x.s > 1)
-    .sort((a, b) => b.s - a.s)
+    .sort((a, b) => b.s - a.s || b.titleScore - a.titleScore)
     .slice(0, limit)
     .map((x) => x.g);
 }

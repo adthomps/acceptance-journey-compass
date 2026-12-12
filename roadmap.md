@@ -15,3 +15,4 @@
 - [x] Acquirer rollout plan, search, glossary, content review page, skip link and breadcrumbs.
 - [x] Hide the per-guide "report a problem" link for now.
 - [x] Simplify crowded navigation with core links, a More menu, and a compact mobile menu.
+- [x] Build the acquiring partner Solution registration and per-merchant onboarding guide, link it to rollout phase 1, and verify sources, exports, tests, and preview.
