@@ -25,6 +25,7 @@ import { Route as SavedRouteImport } from './routes/saved'
 import { Route as TrackIndexRouteImport } from './routes/$track.index'
 import { Route as TrackAreaRouteImport } from './routes/$track.$area'
 import { Route as TrackAiPlanRouteImport } from './routes/$track.ai-plan'
+import { Route as TrackApiCrosswalkRouteImport } from './routes/$track.api-crosswalk'
 import { Route as TrackAskRouteImport } from './routes/$track.ask'
 import { Route as TrackAssessRouteImport } from './routes/$track.assess'
 import { Route as TrackCartsRouteImport } from './routes/$track.carts'
@@ -121,6 +122,11 @@ const TrackAreaRoute = TrackAreaRouteImport.update({
 const TrackAiPlanRoute = TrackAiPlanRouteImport.update({
   id: '/ai-plan',
   path: '/ai-plan',
+  getParentRoute: () => TrackRoute,
+} as any)
+const TrackApiCrosswalkRoute = TrackApiCrosswalkRouteImport.update({
+  id: '/api-crosswalk',
+  path: '/api-crosswalk',
   getParentRoute: () => TrackRoute,
 } as any)
 const TrackAskRoute = TrackAskRouteImport.update({
@@ -225,6 +231,7 @@ export interface FileRoutesByFullPath {
   '/saved': typeof SavedRoute
   '/$track/$area': typeof TrackAreaRoute
   '/$track/ai-plan': typeof TrackAiPlanRoute
+  '/$track/api-crosswalk': typeof TrackApiCrosswalkRoute
   '/$track/ask': typeof TrackAskRoute
   '/$track/assess': typeof TrackAssessRoute
   '/$track/carts': typeof TrackCartsRoute
@@ -259,6 +266,7 @@ export interface FileRoutesByTo {
   '/saved': typeof SavedRoute
   '/$track/$area': typeof TrackAreaRoute
   '/$track/ai-plan': typeof TrackAiPlanRoute
+  '/$track/api-crosswalk': typeof TrackApiCrosswalkRoute
   '/$track/ask': typeof TrackAskRoute
   '/$track/assess': typeof TrackAssessRoute
   '/$track/carts': typeof TrackCartsRoute
@@ -294,6 +302,7 @@ export interface FileRoutesById {
   '/saved': typeof SavedRoute
   '/$track/$area': typeof TrackAreaRoute
   '/$track/ai-plan': typeof TrackAiPlanRoute
+  '/$track/api-crosswalk': typeof TrackApiCrosswalkRoute
   '/$track/ask': typeof TrackAskRoute
   '/$track/assess': typeof TrackAssessRoute
   '/$track/carts': typeof TrackCartsRoute
@@ -331,6 +340,7 @@ export interface FileRouteTypes {
     | '/saved'
     | '/$track/$area'
     | '/$track/ai-plan'
+    | '/$track/api-crosswalk'
     | '/$track/ask'
     | '/$track/assess'
     | '/$track/carts'
@@ -365,6 +375,7 @@ export interface FileRouteTypes {
     | '/saved'
     | '/$track/$area'
     | '/$track/ai-plan'
+    | '/$track/api-crosswalk'
     | '/$track/ask'
     | '/$track/assess'
     | '/$track/carts'
@@ -399,6 +410,7 @@ export interface FileRouteTypes {
     | '/saved'
     | '/$track/$area'
     | '/$track/ai-plan'
+    | '/$track/api-crosswalk'
     | '/$track/ask'
     | '/$track/assess'
     | '/$track/carts'
@@ -551,6 +563,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof TrackAiPlanRouteImport
       parentRoute: typeof TrackRoute
     }
+    '/$track/api-crosswalk': {
+      id: '/$track/api-crosswalk'
+      path: '/api-crosswalk'
+      fullPath: '/$track/api-crosswalk'
+      preLoaderRoute: typeof TrackApiCrosswalkRouteImport
+      parentRoute: typeof TrackRoute
+    }
     '/$track/ask': {
       id: '/$track/ask'
       path: '/ask'
@@ -690,6 +709,7 @@ const TrackGuidesRouteWithChildren = TrackGuidesRoute._addFileChildren(
 interface TrackRouteChildren {
   TrackAreaRoute: typeof TrackAreaRoute
   TrackAiPlanRoute: typeof TrackAiPlanRoute
+  TrackApiCrosswalkRoute: typeof TrackApiCrosswalkRoute
   TrackAskRoute: typeof TrackAskRoute
   TrackAssessRoute: typeof TrackAssessRoute
   TrackCartsRoute: typeof TrackCartsRoute
@@ -709,6 +729,7 @@ interface TrackRouteChildren {
 const TrackRouteChildren: TrackRouteChildren = {
   TrackAreaRoute: TrackAreaRoute,
   TrackAiPlanRoute: TrackAiPlanRoute,
+  TrackApiCrosswalkRoute: TrackApiCrosswalkRoute,
   TrackAskRoute: TrackAskRoute,
   TrackAssessRoute: TrackAssessRoute,
   TrackCartsRoute: TrackCartsRoute,

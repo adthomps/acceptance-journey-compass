@@ -1,0 +1,74 @@
+import type { GuideLink } from "./types";
+
+export interface ApiCrosswalkTask {
+  id: string;
+  title: string;
+  mappingIds: string[];
+  authnet: { endpoint: string; payload: object };
+  vas: { endpoint: string; payload: object };
+  fields: { from: string; to: string; note: string }[];
+  caution: string;
+}
+const amount = { totalAmount: "21.00", currency: "USD" };
+const card = { number: "4111111111111111", expirationMonth: "12", expirationYear: "2031" };
+const authnetPayment = { creditCard: { cardNumber: "4111111111111111", expirationDate: "2031-12" } };
+const anet = (transactionRequest: object) => ({ endpoint: "POST https://apitest.authorize.net/xml/v1/request.api", payload: { createTransactionRequest: { merchantAuthentication: { name: "YOUR_SANDBOX_LOGIN_ID", transactionKey: "YOUR_SANDBOX_TRANSACTION_KEY" }, refId: "ORDER-123", transactionRequest } } });
+const paymentFields = [
+  { from: "amount", to: "orderInformation.amountDetails.totalAmount", note: "Send the server-calculated total as a decimal string; set currency explicitly." },
+  { from: "refId / order.invoiceNumber", to: "clientReferenceInformation.code", note: "Choose a stable operation reference; it is not an automatic duplicate-charge safeguard." },
+  { from: "transactionResponse.transId", to: "id", note: "Store both providers’ identifiers separately. Follow-up requests need the new provider’s identifier." },
+];
+export const apiCrosswalkTasks: ApiCrosswalkTask[] = [
+  ...([false, true] as const).map((capture): ApiCrosswalkTask => ({
+    id: capture ? "sale" : "authorize", title: capture ? "Authorize and capture a payment" : "Authorize now, capture later", mappingIds: ["aim", "xml-json"],
+    authnet: anet({ transactionType: capture ? "authCaptureTransaction" : "authOnlyTransaction", amount: "21.00", payment: authnetPayment, order: { invoiceNumber: "ORDER-123" } }),
+    vas: { endpoint: "POST /pts/v2/payments", payload: { clientReferenceInformation: { code: "ORDER-123" }, processingInformation: { capture }, paymentInformation: { card }, orderInformation: { amountDetails: amount, billTo: { firstName: "Jane", lastName: "Smith", address1: "123 Main St", locality: "Seattle", administrativeArea: "WA", postalCode: "98101", country: "US", email: "jane@example.com" } } } },
+    fields: [...paymentFields, { from: "transactionType", to: "processingInformation.capture", note: capture ? "true requests capture with authorization; settlement is still a later event." : "false requests authorization only; capture before the authorization expires." }],
+    caution: "Sandbox cards only. Prefer Unified Checkout or Microform tokens for browser checkout; raw-card examples do not establish your Payment Card Industry compliance scope. Advanced Integration Method (AIM) x_ fields require a rewrite, not a renamed payload.",
+  })),
+  { id: "capture", title: "Capture an existing authorization", mappingIds: ["aim", "xml-json"], authnet: anet({ transactionType: "priorAuthCaptureTransaction", amount: "21.00", refTransId: "ANET_AUTHORIZATION_ID" }), vas: { endpoint: "POST /pts/v2/payments/VAS_AUTHORIZATION_ID/captures", payload: { clientReferenceInformation: { code: "ORDER-123-CAPTURE" }, orderInformation: { amountDetails: amount } } }, fields: [...paymentFields, { from: "refTransId", to: "authorization identifier in the endpoint", note: "Use the authorization response id, not an Authorize.net identifier." }], caution: "A PENDING capture is not proof of settlement. Save its own identifier and reconcile later through search and reports." },
+  { id: "refund", title: "Refund a captured payment", mappingIds: ["aim", "xml-json"], authnet: anet({ transactionType: "refundTransaction", amount: "21.00", payment: { creditCard: { cardNumber: "1111", expirationDate: "XXXX" } }, refTransId: "ANET_SETTLED_TRANSACTION_ID" }), vas: { endpoint: "POST /pts/v2/payments/VAS_CAPTURE_ID/refunds", payload: { orderInformation: { amountDetails: amount } } }, fields: [...paymentFields, { from: "refTransId + card last four", to: "capture identifier in the endpoint", note: "Use the original captured payment’s identifier; keep each refund’s returned identifier." }], caution: "Refund on the provider that took the payment. An Authorize.net transaction cannot be refunded through Visa Acceptance. A PENDING refund must be reconciled before declaring money returned." },
+  { id: "void", title: "Cancel before settlement", mappingIds: ["aim", "xml-json"], authnet: anet({ transactionType: "voidTransaction", refTransId: "ANET_UNSETTLED_TRANSACTION_ID" }), vas: { endpoint: "POST /pts/v2/captures/VAS_CAPTURE_ID/voids", payload: { clientReferenceInformation: { code: "ORDER-123-VOID" } } }, fields: [{ from: "refTransId", to: "capture identifier in the endpoint", note: "This example voids a capture. An authorization-only hold instead uses POST /pts/v2/payments/{id}/reversals with reversal amount details; these are different operations." }], caution: "Use the response’s available action links and current operation documentation. After settlement use a refund, not a void; availability depends on processor and transaction state." },
+  { id: "saved-card", title: "Charge an existing saved customer", mappingIds: ["cim", "soap"], authnet: anet({ transactionType: "authCaptureTransaction", amount: "21.00", profile: { customerProfileId: "ANET_CUSTOMER_PROFILE_ID", paymentProfile: { paymentProfileId: "ANET_PAYMENT_PROFILE_ID" } } }), vas: { endpoint: "POST /pts/v2/payments", payload: { clientReferenceInformation: { code: "ORDER-123" }, processingInformation: { capture: true }, paymentInformation: { customer: { id: "VAS_CUSTOMER_TOKEN_ID" } }, orderInformation: { amountDetails: amount } } }, fields: [{ from: "customerProfileId / paymentProfileId", to: "paymentInformation.customer.id", note: "Use the new Token Management Service customer token and its intended default payment method, or the supported explicit instrument flow. Old profile identifiers cannot be sent here." }], caution: "This charges an already-created customer token; it does not export or import saved cards. Complete the secure provider-to-provider move, token mapping and merchant-isolation checks first. Simple Object Access Protocol (SOAP) wrappers must be rewritten." },
+  { id: "search", title: "Find payments for reconciliation", mappingIds: ["reporting-api"], authnet: { endpoint: "POST https://apitest.authorize.net/xml/v1/request.api", payload: { getTransactionListRequest: { merchantAuthentication: { name: "YOUR_SANDBOX_LOGIN_ID", transactionKey: "YOUR_SANDBOX_TRANSACTION_KEY" }, batchId: "ANET_BATCH_ID", paging: { limit: 100, offset: 1 } } } }, vas: { endpoint: "POST /tss/v2/searches", payload: { query: "clientReferenceInformation.code:ORDER-123", sort: "id:asc,submitTimeUtc:asc", limit: 100, offset: 0 } }, fields: [{ from: "batchId", to: "query", note: "This is an order lookup, not an equivalent settlement-batch report. Rebuild finance reports separately." }, { from: "paging.offset", to: "offset", note: "Authorize.net paging begins at 1; Transaction Search offsets begin at 0. Handle every page." }], caution: "Scope queries to the correct merchant credentials. A search response or an authorization does not prove bank funding; reconcile against completed reports and deposits." },
+];
+export interface StatusMapping { id: string; authnet: string; vas: string; meaning: string; action: string }
+export const statusMappings: StatusMapping[] = [
+  { id: "approved", authnet: 'transactionResponse.responseCode = "1"', vas: "AUTHORIZED", meaning: "Authorization accepted, not necessarily captured or settled.", action: "Persist id and the requested operation. Capture only if not already requested; reconcile settlement separately." },
+  { id: "declined", authnet: 'transactionResponse.responseCode = "2"', vas: "DECLINED", meaning: "Payment declined; reasons are not a numeric one-to-one translation.", action: "Read errorInformation.reason and processorInformation. Ask for another payment method; do not blindly retry." },
+  { id: "error", authnet: 'transactionResponse.responseCode = "3"; errors[].errorCode', vas: "INVALID_REQUEST / errorInformation.reason / details", meaning: "Request validation or processing error; one Authorize.net category covers several Visa outcomes.", action: "Correct validation errors. For timeout or unknown outcomes, look up the operation before retrying." },
+  { id: "review", authnet: 'transactionResponse.responseCode = "4"', vas: "AUTHORIZED_PENDING_REVIEW / PENDING_REVIEW", meaning: "Review required; whether funds were authorized matters.", action: "Hold fulfillment. Preserve authorization state and follow the configured review workflow; do not recharge." },
+  { id: "pending", authnet: "Approved capture or refund awaiting settlement", vas: "PENDING", meaning: "Operation accepted for further processing; not final settlement.", action: "Track the capture or refund identifier and reconcile its final state. Do not repeat an accepted operation." },
+];
+export const transportMappings = [
+  { code: "200 / 201", meaning: "Request returned successfully or created an operation; inspect the body status, not just the transport code." },
+  { code: "400 / 422", meaning: "Invalid request or unprocessable data. Inspect error details and correct the input before resubmitting." },
+  { code: "401 / 403", meaning: "Authentication or access failure. Check environment, signing credentials, merchant scope and product permissions." },
+  { code: "404", meaning: "Resource not found. Check the endpoint and identifier in the correct merchant and environment." },
+  { code: "429", meaning: "Rate limited. Honor Retry-After when present; use bounded backoff and confirm payment outcome before retrying." },
+  { code: "5xx / timeout", meaning: "Outcome may be unknown. Investigate transaction state first; never infer that no charge occurred." },
+];
+/** Semantic handling pairs, not equivalent numeric codes or guaranteed reason strings. */
+export const errorCodeMappings = [
+  { code: "E00003", meaning: "Request parsing error", vas: "Request validation error: inspect errorInformation and field details", action: "Correct the request shape and content type; do not retry unchanged." },
+  { code: "E00007 / 13", meaning: "Invalid authentication or inactive account", vas: "Authentication/access failure: inspect HTTP status and error body", action: "Check credentials, environment and merchant activation. Never expose secrets in support logs." },
+  { code: "6 / 7", meaning: "Invalid card number or expiration date", vas: "Card-field validation failure: inspect the reported field and reason", action: "Correct the payment input or request a fresh checkout token; do not map a numeric code directly." },
+  { code: "8", meaning: "Expired card", vas: "Expiration-related decline or validation reason", action: "Request an updated payment method. Do not repeatedly charge an expired card." },
+  { code: "11", meaning: "Duplicate transaction submitted", vas: "Duplicate/unknown-outcome investigation; no automatic equivalent", action: "Look up the previous operation before retrying. A client reference alone does not guarantee idempotency." },
+];
+export const responseExamples = {
+  authnet: { messages: { resultCode: "Ok" }, transactionResponse: { responseCode: "1", transId: "ANET_TRANSACTION_ID", authCode: "EXAMPLE" } },
+  vas: { id: "VAS_AUTHORIZATION_ID", status: "AUTHORIZED", clientReferenceInformation: { code: "ORDER-123" } },
+};
+export const crosswalkSources: GuideLink[] = [
+  { label: "Authorize.net payment transaction reference", url: "https://developer.authorize.net/api/reference/index.html#payment-transactions" },
+  { label: "Authorize.net response codes", url: "https://developer.authorize.net/api/reference/responseCodes.html" },
+  { label: "Visa Acceptance for SMB: integration, authorization, capture and refund", url: "https://docs.visaacceptance.com/smb/experience/merchant/get-started/rest-sdk/sdk-integration/" },
+  { label: "Visa Acceptance for SMB: Transaction Search", url: "https://docs.visaacceptance.com/smb/experience/merchant/reporting-txn-details/transaction-search/api/transaction-search-txn-search/" },
+  { label: "Official payment response model and status values", url: "https://github.com/CyberSource/cybersource-rest-client-java/blob/master/src/main/java/Model/PtsV2PaymentsPost201Response.java" },
+];
+export function crosswalkForMapping(mappingId: string): ApiCrosswalkTask | undefined { return apiCrosswalkTasks.find(task => task.mappingIds.includes(mappingId)); }
+export function filterCrosswalk(query: string): ApiCrosswalkTask[] {
+  const term = query.trim().toLowerCase();
+  return apiCrosswalkTasks.filter(task => JSON.stringify(task).toLowerCase().includes(term));
+}

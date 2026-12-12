@@ -1,3 +1,4 @@
+import { ApiCrosswalkLink } from "@/components/migration/ApiCrosswalkLink";
 import { useState } from "react";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Progress } from "@/components/ui/progress";
@@ -53,7 +54,7 @@ export function AreaGuidePage({ guide, track }: { guide: AreaGuide; track: Track
                 <p className="font-medium">{m.vas}</p>
                 <p className="mt-1 text-sm text-muted-foreground">{m.notes}</p>
                 <MappingGuideLink mapping={m} track={track} />
-                <SideBySideLink mappingId={m.id} track={track} />
+                <SideBySideLink mappingId={m.id} track={track} /><ApiCrosswalkLink mappingId={m.id} track={track} />
               </div>
               <EffortBadge effort={m.effort} />
             </div>

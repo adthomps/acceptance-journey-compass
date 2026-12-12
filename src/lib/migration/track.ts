@@ -15,22 +15,22 @@ export const trackAreas: Record<Track, string[]> = {
   integrator: ["integration", "onboarding", "merchants"],
 };
 
-const shared = ["my-move", "search", "glossary", "guides", "assess", "plan", "compare", "resources", "ask", "ai-plan", "saved"];
+const shared = ["api-crosswalk", "my-move", "search", "glossary", "guides", "assess", "plan", "compare", "resources", "ask", "ai-plan", "saved"];
 
 export interface NavItem { label: string; seg: string }
 export const trackNav: Record<Track, NavItem[]> = {
   merchant: [
     { label: "My move", seg: "my-move" }, { label: "Assess", seg: "assess" }, { label: "Guides", seg: "guides" }, { label: "Portal", seg: "portal" }, { label: "Hosted", seg: "hosted" }, { label: "Carts", seg: "carts" },
-    { label: "Direct integrations", seg: "api" }, { label: "Compare", seg: "compare" }, { label: "Side by side", seg: "side-by-side" }, { label: "Resources", seg: "resources" },
+    { label: "Direct integrations", seg: "api" }, { label: "Compare", seg: "compare" }, { label: "Request crosswalk", seg: "api-crosswalk" }, { label: "Side by side", seg: "side-by-side" }, { label: "Resources", seg: "resources" },
     { label: "Search", seg: "search" }, { label: "Ask", seg: "ask" }, { label: "Plan builder", seg: "ai-plan" }, { label: "Saved", seg: "saved" },
   ],
   acquirer: [
     { label: "My move", seg: "my-move" }, { label: "Assess", seg: "assess" }, { label: "Guides", seg: "guides" }, { label: "Rollout plan", seg: "rollout" }, { label: "Portfolio", seg: "portfolio" }, { label: "Your merchants", seg: "merchants" },
-    { label: "Compare", seg: "compare" }, { label: "Resources", seg: "resources" }, { label: "Search", seg: "search" }, { label: "Ask", seg: "ask" }, { label: "Plan builder", seg: "ai-plan" }, { label: "Saved", seg: "saved" },
+    { label: "Compare", seg: "compare" }, { label: "Request crosswalk", seg: "api-crosswalk" }, { label: "Resources", seg: "resources" }, { label: "Search", seg: "search" }, { label: "Ask", seg: "ask" }, { label: "Plan builder", seg: "ai-plan" }, { label: "Saved", seg: "saved" },
   ],
   integrator: [
     { label: "My move", seg: "my-move" }, { label: "Assess", seg: "assess" }, { label: "Guides", seg: "guides" }, { label: "Rollout plan", seg: "rollout" }, { label: "Integration", seg: "integration" }, { label: "Onboarding", seg: "onboarding" }, { label: "Your merchants", seg: "merchants" },
-    { label: "Compare", seg: "compare" }, { label: "Resources", seg: "resources" }, { label: "Search", seg: "search" }, { label: "Ask", seg: "ask" }, { label: "Plan builder", seg: "ai-plan" }, { label: "Saved", seg: "saved" },
+    { label: "Compare", seg: "compare" }, { label: "Request crosswalk", seg: "api-crosswalk" }, { label: "Resources", seg: "resources" }, { label: "Search", seg: "search" }, { label: "Ask", seg: "ask" }, { label: "Plan builder", seg: "ai-plan" }, { label: "Saved", seg: "saved" },
   ],
 };
 

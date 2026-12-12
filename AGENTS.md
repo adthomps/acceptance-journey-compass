@@ -51,3 +51,5 @@ use the editor.
 - Acquirer rollout phases live in src/lib/migration/acquirer-rollout.ts; /$track/rollout serves both partner tracks.
 - Track search (src/lib/migration/search.ts) and glossary (glossary.ts) are pure and track-scoped; /review lists unsourced guides and TBD resources.
 - Side-by-side portal walkthroughs live as typed, sourced data in src/lib/migration/side-by-side.ts; comparison rows link to them by Mapping.id via SideBySideLink, so paths are edited in one place.
+
+- API request crosswalk payloads, semantic status mappings and comparison associations live in src/lib/migration/api-crosswalk.ts; all tracks render the same pure reference data so examples never execute payment requests.

@@ -20,3 +20,5 @@
 - [x] Write sourced acquiring partner phase 2 (hierarchy, roles, credentials) and phase 3 (boarding) guides.
 
 - [x] Align SMB portal references and task instructions with the canonical SMB documentation hub; verify sources, tests and preview.
+
+- [x] Build Option B: sourced API payload and error/status crosswalk, comparison links, navigation, tests and desktop/mobile preview verification.
