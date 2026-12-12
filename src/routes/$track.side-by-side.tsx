@@ -45,7 +45,7 @@ function SideBySide() {
           <h2 className="text-xl font-semibold">{i + 1}. {t.title}</h2>
           <div className="grid gap-3 md:grid-cols-2">
             <Column who="Before: Authorize.net" side={t.authnet} />
-            <Column who="Now: Visa Acceptance for SMB Portal" side={t.vas} />
+            <div className="min-w-0 space-y-2"><Column who="Now: Visa Acceptance for SMB Portal" side={t.vas} /><Link to="/$track/portal-walkthrough/$taskId" params={{ track, taskId: t.id }} className="block text-sm font-medium text-primary underline-offset-4 hover:underline">Open SMB portal walkthrough: {t.title}</Link></div>
           </div>
           <p className="text-sm text-accent-foreground">Watch out: <span className="text-muted-foreground">{t.watch}</span></p>
         </section>

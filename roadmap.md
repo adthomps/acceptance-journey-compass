@@ -22,3 +22,5 @@
 - [x] Align SMB portal references and task instructions with the canonical SMB documentation hub; verify sources, tests and preview.
 
 - [x] Build Option B: sourced API payload and error/status crosswalk, comparison links, navigation, tests and desktop/mobile preview verification.
+
+- [x] Build nine SMB portal task walkthroughs with matching menu paths, side-by-side links, official screen help, progress, exports and preview checks.

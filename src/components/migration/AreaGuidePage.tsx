@@ -1,3 +1,4 @@
+import { sideBySideTasks } from "@/lib/migration/side-by-side";
 import { ApiCrosswalkLink } from "@/components/migration/ApiCrosswalkLink";
 import { useState } from "react";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -25,6 +26,8 @@ export function AreaGuidePage({ guide, track }: { guide: AreaGuide; track: Track
         <p className="mt-2 max-w-2xl text-muted-foreground">{guide.summary}</p>
         <div className="mt-4"><ExportMenu input={{ track, areas: [guide.id] }} title={guide.title} fileBase={`${guide.id}-guide`} /></div>
       </section>
+
+      {guide.id === "portal" && <section><h2 className="mb-4 text-xl font-semibold">SMB portal walkthroughs</h2><ul className="divide-y divide-border">{sideBySideTasks.map(task => <li key={task.id} className="py-3"><Link to="/$track/portal-walkthrough/$taskId" params={{ track, taskId: task.id }} className="font-medium text-primary hover:underline">{task.title}</Link><p className="mt-1 text-sm text-muted-foreground">{task.vas.path}</p></li>)}</ul></section>}
 
       {guidesFor(track).some((g) => g.area === guide.id) && (
         <section>

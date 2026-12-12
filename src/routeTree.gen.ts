@@ -43,6 +43,7 @@ import { Route as PartnerIndexRouteImport } from './routes/partner.index'
 import { Route as PartnerSplatRouteImport } from './routes/partner.$'
 import { Route as TrackGuidesIndexRouteImport } from './routes/$track.guides.index'
 import { Route as TrackGuidesGuideIdRouteImport } from './routes/$track.guides.$guideId'
+import { Route as TrackPortalWalkthroughTaskIdRouteImport } from './routes/$track.portal-walkthrough.$taskId'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -214,6 +215,12 @@ const TrackGuidesGuideIdRoute = TrackGuidesGuideIdRouteImport.update({
   path: '/$guideId',
   getParentRoute: () => TrackGuidesRoute,
 } as any)
+const TrackPortalWalkthroughTaskIdRoute =
+  TrackPortalWalkthroughTaskIdRouteImport.update({
+    id: '/portal-walkthrough/$taskId',
+    path: '/portal-walkthrough/$taskId',
+    getParentRoute: () => TrackRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -249,6 +256,7 @@ export interface FileRoutesByFullPath {
   '/$track/': typeof TrackIndexRoute
   '/partner/': typeof PartnerIndexRoute
   '/$track/guides/$guideId': typeof TrackGuidesGuideIdRoute
+  '/$track/portal-walkthrough/$taskId': typeof TrackPortalWalkthroughTaskIdRoute
   '/$track/guides/': typeof TrackGuidesIndexRoute
 }
 export interface FileRoutesByTo {
@@ -283,6 +291,7 @@ export interface FileRoutesByTo {
   '/$track': typeof TrackIndexRoute
   '/partner': typeof PartnerIndexRoute
   '/$track/guides/$guideId': typeof TrackGuidesGuideIdRoute
+  '/$track/portal-walkthrough/$taskId': typeof TrackPortalWalkthroughTaskIdRoute
   '/$track/guides': typeof TrackGuidesIndexRoute
 }
 export interface FileRoutesById {
@@ -320,6 +329,7 @@ export interface FileRoutesById {
   '/$track/': typeof TrackIndexRoute
   '/partner/': typeof PartnerIndexRoute
   '/$track/guides/$guideId': typeof TrackGuidesGuideIdRoute
+  '/$track/portal-walkthrough/$taskId': typeof TrackPortalWalkthroughTaskIdRoute
   '/$track/guides/': typeof TrackGuidesIndexRoute
 }
 export interface FileRouteTypes {
@@ -358,6 +368,7 @@ export interface FileRouteTypes {
     | '/$track/'
     | '/partner/'
     | '/$track/guides/$guideId'
+    | '/$track/portal-walkthrough/$taskId'
     | '/$track/guides/'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -392,6 +403,7 @@ export interface FileRouteTypes {
     | '/$track'
     | '/partner'
     | '/$track/guides/$guideId'
+    | '/$track/portal-walkthrough/$taskId'
     | '/$track/guides'
   id:
     | '__root__'
@@ -428,6 +440,7 @@ export interface FileRouteTypes {
     | '/$track/'
     | '/partner/'
     | '/$track/guides/$guideId'
+    | '/$track/portal-walkthrough/$taskId'
     | '/$track/guides/'
   fileRoutesById: FileRoutesById
 }
@@ -689,6 +702,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof TrackGuidesGuideIdRouteImport
       parentRoute: typeof TrackGuidesRoute
     }
+    '/$track/portal-walkthrough/$taskId': {
+      id: '/$track/portal-walkthrough/$taskId'
+      path: '/portal-walkthrough/$taskId'
+      fullPath: '/$track/portal-walkthrough/$taskId'
+      preLoaderRoute: typeof TrackPortalWalkthroughTaskIdRouteImport
+      parentRoute: typeof TrackRoute
+    }
   }
 }
 
@@ -724,6 +744,7 @@ interface TrackRouteChildren {
   TrackSearchRoute: typeof TrackSearchRoute
   TrackSideBySideRoute: typeof TrackSideBySideRoute
   TrackIndexRoute: typeof TrackIndexRoute
+  TrackPortalWalkthroughTaskIdRoute: typeof TrackPortalWalkthroughTaskIdRoute
 }
 
 const TrackRouteChildren: TrackRouteChildren = {
@@ -744,6 +765,7 @@ const TrackRouteChildren: TrackRouteChildren = {
   TrackSearchRoute: TrackSearchRoute,
   TrackSideBySideRoute: TrackSideBySideRoute,
   TrackIndexRoute: TrackIndexRoute,
+  TrackPortalWalkthroughTaskIdRoute: TrackPortalWalkthroughTaskIdRoute,
 }
 
 const TrackRouteWithChildren = TrackRoute._addFileChildren(TrackRouteChildren)

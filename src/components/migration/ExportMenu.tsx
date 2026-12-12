@@ -16,7 +16,7 @@ const audiencesFor = (track: ExportInput["track"]): { id: Audience; label: strin
       ? [{ id: "integrator", label: "Platform team" }, { id: "developer", label: "Developer" }]
       : [{ id: "operations", label: "Operations" }, { id: "developer", label: "Developer" }];
 
-export function ExportMenu({ input, title, fileBase }: { input: ExportInput; title: string; fileBase: string }) {
+export function ExportMenu({ input, title, fileBase, includeBlueprint = true }: { input: ExportInput; title: string; fileBase: string; includeBlueprint?: boolean }) {
   const [status, setStatus] = useState("");
   async function copy(a: Audience) {
     try { await navigator.clipboard.writeText(buildPrompt(input, a)); setStatus("Prompt copied"); }
@@ -32,7 +32,7 @@ export function ExportMenu({ input, title, fileBase }: { input: ExportInput; tit
           <DropdownMenuItem onSelect={() => download(`${fileBase}-prompt.md`, buildPrompt(input, input.track === "acquirer" ? "partner" : input.track === "integrator" ? "integrator" : "developer"), "text/markdown")}>Download prompt (Markdown file)</DropdownMenuItem>
           <DropdownMenuSeparator />
           <DropdownMenuItem onSelect={() => download(`${fileBase}-guide.html`, buildHtmlGuide(input, title), "text/html")}>Download web page guide</DropdownMenuItem>
-          <DropdownMenuItem onSelect={() => download(`${fileBase}-blueprint.json`, JSON.stringify(buildBlueprint(input), null, 2), "application/json")}>Download data blueprint</DropdownMenuItem>
+          {includeBlueprint && <DropdownMenuItem onSelect={() => download(`${fileBase}-blueprint.json`, JSON.stringify(buildBlueprint(input), null, 2), "application/json")}>Download data blueprint</DropdownMenuItem>}
         </DropdownMenuContent>
       </DropdownMenu>
       <span role="status" className="text-sm text-accent-foreground">{status}</span>

@@ -53,3 +53,5 @@ use the editor.
 - Side-by-side portal walkthroughs live as typed, sourced data in src/lib/migration/side-by-side.ts; comparison rows link to them by Mapping.id via SideBySideLink, so paths are edited in one place.
 
 - API request crosswalk payloads, semantic status mappings and comparison associations live in src/lib/migration/api-crosswalk.ts; all tracks render the same pure reference data so examples never execute payment requests.
+
+- Task-specific SMB walkthroughs use src/lib/migration/portal-walkthrough.ts and the existing guide/export contract; portal links are verified environment sign-ins, never invented authenticated deep links.
