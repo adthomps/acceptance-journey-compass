@@ -2,6 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { z } from "zod";
 import { Input } from "@/components/ui/input";
 import { MappingGuideLink } from "@/components/migration/MappingGuideLink";
+import { SideBySideLink } from "@/components/migration/SideBySideLink";
 import { EffortBadge } from "@/components/migration/EffortBadge";
 import { mappingsFor } from "@/lib/migration/content";
 import { isTrack, trackLabel } from "@/lib/migration/track";
@@ -71,7 +72,7 @@ function Compare() {
                   <td className="p-3 text-muted-foreground">{areaNames[m.area]}{track !== "merchant" && m.audience === "merchant" && <span className="mt-1 block text-xs text-accent-foreground">For your merchants</span>}</td>
                   <td className="p-3">{m.authnet}</td>
                   <td className="p-3 font-medium">{m.vas}</td>
-                  <td className="p-3 text-muted-foreground">{m.notes}<MappingGuideLink mapping={m} track={track} /></td>
+                  <td className="p-3 text-muted-foreground">{m.notes}<MappingGuideLink mapping={m} track={track} /><SideBySideLink mappingId={m.id} track={track} /></td>
                   <td className="p-3"><EffortBadge effort={m.effort} /></td>
                 </tr>
               ))}

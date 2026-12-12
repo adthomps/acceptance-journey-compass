@@ -37,6 +37,7 @@ import { Route as TrackResourcesRouteImport } from './routes/$track.resources'
 import { Route as TrackRolloutRouteImport } from './routes/$track.rollout'
 import { Route as TrackSavedRouteImport } from './routes/$track.saved'
 import { Route as TrackSearchRouteImport } from './routes/$track.search'
+import { Route as TrackSideBySideRouteImport } from './routes/$track.side-by-side'
 import { Route as PartnerIndexRouteImport } from './routes/partner.index'
 import { Route as PartnerSplatRouteImport } from './routes/partner.$'
 import { Route as TrackGuidesIndexRouteImport } from './routes/$track.guides.index'
@@ -182,6 +183,11 @@ const TrackSearchRoute = TrackSearchRouteImport.update({
   path: '/search',
   getParentRoute: () => TrackRoute,
 } as any)
+const TrackSideBySideRoute = TrackSideBySideRouteImport.update({
+  id: '/side-by-side',
+  path: '/side-by-side',
+  getParentRoute: () => TrackRoute,
+} as any)
 const PartnerIndexRoute = PartnerIndexRouteImport.update({
   id: '/partner/',
   path: '/partner/',
@@ -231,6 +237,7 @@ export interface FileRoutesByFullPath {
   '/$track/rollout': typeof TrackRolloutRoute
   '/$track/saved': typeof TrackSavedRoute
   '/$track/search': typeof TrackSearchRoute
+  '/$track/side-by-side': typeof TrackSideBySideRoute
   '/partner/$': typeof PartnerSplatRoute
   '/$track/': typeof TrackIndexRoute
   '/partner/': typeof PartnerIndexRoute
@@ -263,6 +270,7 @@ export interface FileRoutesByTo {
   '/$track/rollout': typeof TrackRolloutRoute
   '/$track/saved': typeof TrackSavedRoute
   '/$track/search': typeof TrackSearchRoute
+  '/$track/side-by-side': typeof TrackSideBySideRoute
   '/partner/$': typeof PartnerSplatRoute
   '/$track': typeof TrackIndexRoute
   '/partner': typeof PartnerIndexRoute
@@ -298,6 +306,7 @@ export interface FileRoutesById {
   '/$track/rollout': typeof TrackRolloutRoute
   '/$track/saved': typeof TrackSavedRoute
   '/$track/search': typeof TrackSearchRoute
+  '/$track/side-by-side': typeof TrackSideBySideRoute
   '/partner/$': typeof PartnerSplatRoute
   '/$track/': typeof TrackIndexRoute
   '/partner/': typeof PartnerIndexRoute
@@ -334,6 +343,7 @@ export interface FileRouteTypes {
     | '/$track/rollout'
     | '/$track/saved'
     | '/$track/search'
+    | '/$track/side-by-side'
     | '/partner/$'
     | '/$track/'
     | '/partner/'
@@ -366,6 +376,7 @@ export interface FileRouteTypes {
     | '/$track/rollout'
     | '/$track/saved'
     | '/$track/search'
+    | '/$track/side-by-side'
     | '/partner/$'
     | '/$track'
     | '/partner'
@@ -400,6 +411,7 @@ export interface FileRouteTypes {
     | '/$track/rollout'
     | '/$track/saved'
     | '/$track/search'
+    | '/$track/side-by-side'
     | '/partner/$'
     | '/$track/'
     | '/partner/'
@@ -623,6 +635,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof TrackSearchRouteImport
       parentRoute: typeof TrackRoute
     }
+    '/$track/side-by-side': {
+      id: '/$track/side-by-side'
+      path: '/side-by-side'
+      fullPath: '/$track/side-by-side'
+      preLoaderRoute: typeof TrackSideBySideRouteImport
+      parentRoute: typeof TrackRoute
+    }
     '/partner/': {
       id: '/partner/'
       path: '/partner'
@@ -683,6 +702,7 @@ interface TrackRouteChildren {
   TrackRolloutRoute: typeof TrackRolloutRoute
   TrackSavedRoute: typeof TrackSavedRoute
   TrackSearchRoute: typeof TrackSearchRoute
+  TrackSideBySideRoute: typeof TrackSideBySideRoute
   TrackIndexRoute: typeof TrackIndexRoute
 }
 
@@ -701,6 +721,7 @@ const TrackRouteChildren: TrackRouteChildren = {
   TrackRolloutRoute: TrackRolloutRoute,
   TrackSavedRoute: TrackSavedRoute,
   TrackSearchRoute: TrackSearchRoute,
+  TrackSideBySideRoute: TrackSideBySideRoute,
   TrackIndexRoute: TrackIndexRoute,
 }
 

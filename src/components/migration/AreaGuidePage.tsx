@@ -9,6 +9,7 @@ import type { Track } from "@/lib/migration/track";
 import { EffortBadge } from "./EffortBadge";
 import { ExportMenu } from "./ExportMenu";
 import { MappingGuideLink } from "./MappingGuideLink";
+import { SideBySideLink } from "./SideBySideLink";
 
 export function AreaGuidePage({ guide, track }: { guide: AreaGuide; track: Track }) {
   const [done, setDone] = useState<Record<string, boolean>>({});
@@ -52,6 +53,7 @@ export function AreaGuidePage({ guide, track }: { guide: AreaGuide; track: Track
                 <p className="font-medium">{m.vas}</p>
                 <p className="mt-1 text-sm text-muted-foreground">{m.notes}</p>
                 <MappingGuideLink mapping={m} track={track} />
+                <SideBySideLink mappingId={m.id} track={track} />
               </div>
               <EffortBadge effort={m.effort} />
             </div>

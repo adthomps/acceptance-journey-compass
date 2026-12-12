@@ -21,7 +21,7 @@ export interface NavItem { label: string; seg: string }
 export const trackNav: Record<Track, NavItem[]> = {
   merchant: [
     { label: "My move", seg: "my-move" }, { label: "Assess", seg: "assess" }, { label: "Guides", seg: "guides" }, { label: "Portal", seg: "portal" }, { label: "Hosted", seg: "hosted" }, { label: "Carts", seg: "carts" },
-    { label: "Direct integrations", seg: "api" }, { label: "Compare", seg: "compare" }, { label: "Resources", seg: "resources" },
+    { label: "Direct integrations", seg: "api" }, { label: "Compare", seg: "compare" }, { label: "Side by side", seg: "side-by-side" }, { label: "Resources", seg: "resources" },
     { label: "Search", seg: "search" }, { label: "Ask", seg: "ask" }, { label: "Plan builder", seg: "ai-plan" }, { label: "Saved", seg: "saved" },
   ],
   acquirer: [
