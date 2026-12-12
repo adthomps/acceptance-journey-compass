@@ -169,6 +169,8 @@ export const guides: Record<string, AreaGuide> = expandAreaGuides({
       { id: "h5", label: "Test end-to-end in sandbox, including declines and 3-D Secure" },
       { id: "h7", label: "Choose how each link is shared: HTML button code on your site, a plain link in emails or messages, or a QR code" },
       { id: "h8", label: "Replace old Authorize.net payment buttons and links everywhere they appear: site, email templates, printed QR codes" },
+      { id: "h9", label: "Recreate open Authorize.net invoices in Visa Acceptance, then cancel the originals" },
+      { id: "h10", label: "Recreate Simple Checkout buttons and payment links as Pay by Link, then turn off the old ones" },
       { id: "h6", label: "Switch links and buttons on your site; retire old hosted forms" },
     ],
     gotchas: [
@@ -176,7 +178,8 @@ export const guides: Record<string, AreaGuide> = expandAreaGuides({
       "Unified Checkout still needs a small server call to create a capture context.",
       "Pay by Link and payment buttons need no development: HTML button code, a shareable link or a QR code all work.",
       "Printed QR codes and saved email templates still point to Authorize.net until you reprint or edit them.",
-      "Old invoice links stop working once Authorize.net is closed.",
+      "Old invoice links stop working once Authorize.net is closed: recreate each open invoice in Visa Acceptance, then cancel the Authorize.net one.",
+      "Recreate each Simple Checkout button or payment link as a Pay by Link before turning the old one off.",
     ],
   },
   api: {
