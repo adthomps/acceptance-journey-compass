@@ -59,3 +59,12 @@ describe("Authorize.net XML and header changes", () => {
     for (const h of ["v-c-merchant-id", "v-c-date", "digest", "signature"]) expect(vas).toContain(h);
   });
 });
+import { mleMappings, exampleMleRequest } from "@/lib/migration/api-crosswalk";
+describe("message-level encryption", () => {
+  it("wraps requests in encryptedRequest and responses in encryptedResponse", () => {
+    const vas = mleMappings.map(r => r.vas).join(" ");
+    expect(exampleMleRequest).toContain('"encryptedRequest"');
+    expect(vas).toContain("encryptedResponse");
+    expect(vas).toContain("v-c-response-mle-kid");
+  });
+});
