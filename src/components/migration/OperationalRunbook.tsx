@@ -114,7 +114,7 @@ export function OperationalRunbook({ guide, definition }: { guide: HowToGuide; d
 
       <section aria-labelledby="runbook-steps-title">
         <h2 id="runbook-steps-title" className="text-xl font-semibold">2. Work through the phases</h2>
-        <p className="mt-1 text-sm text-muted-foreground">Complete steps in order where possible. Conditional steps can be marked not needed and still leave a clear audit trail for this visit.</p>
+        <p className="mt-1 text-sm text-muted-foreground">Complete steps in order where possible.{definition.conditionalStepIds.length > 0 ? " Conditional steps can be marked not needed and still leave a clear audit trail for this visit." : ""}</p>
         <div className="mt-6 space-y-10">
           {definition.phases.map((phase, phaseIndex) => {
             const progress = runbookPhaseProgress(definition, phase, states);

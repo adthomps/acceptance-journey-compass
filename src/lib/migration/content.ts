@@ -195,7 +195,7 @@ export const guides: Record<string, AreaGuide> = expandAreaGuides({
       { id: "a4", label: "Map createTransactionRequest types to Payments API calls" },
       { id: "a5", label: "Move CIM profiles to Token Management Service" },
       { id: "a6", label: "Subscribe to webhooks and verify signatures server-side" },
-      { id: "a7", label: "Run parallel processing, then cut over with a rollback plan" },
+      { id: "a7", label: "Run parallel processing, then complete the live move and reconciliation" },
     ],
     gotchas: [
       "Response codes and decline reasons differ: update retry, decline messaging and error handling.",

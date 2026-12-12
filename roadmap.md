@@ -1,6 +1,6 @@
 # Roadmap
 
-- [x] Simplify the cutover runbook into learning and rehearsal, then live move and cleanup, with rollback planning before the switch.
+- [x] Keep merchant runbooks forward-only, replacing payment rollback and switch-back instructions with historical access, downloads, statements, and close-out.
 
 - [x] Turn the cutover runbook and stored data playbook into interactive end-to-end tools with readiness, phase, conditional-step, verification, reset, and My move progress.
 

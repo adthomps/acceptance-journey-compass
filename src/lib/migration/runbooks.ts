@@ -22,10 +22,10 @@ const definitions: Record<RunbookId, RunbookDefinition> = {
   cutover: {
     guideId: "cutover",
     label: "Cutover day runbook",
-    conditionalStepIds: ["s7"],
+    conditionalStepIds: [],
     phases: [
-      { id: "learn-rehearse", title: "Learn and rehearse", description: "Practice every payment flow in sandbox, agree the rollback plan and criteria, and rehearse the switch back before live payments move.", stepIds: ["s1", "s2", "s3"] },
-      { id: "live-cleanup", title: "Move live and clean up", description: "Switch and prove live payments, monitor against the rollback criteria, reconcile, support older payments, and close out safely.", stepIds: ["s4", "s5", "s6", "s7", "s8", "s9", "s10", "s11", "s12"] },
+      { id: "learn-rehearse", title: "Learn and rehearse", description: "Practice every payment flow in sandbox, confirm launch owners and support, and prepare historical access before live payments move.", stepIds: ["s1", "s2", "s3"] },
+      { id: "live-cleanup", title: "Move live and clean up", description: "Switch and prove live payments, reconcile, download historical records, and close out safely.", stepIds: ["s4", "s5", "s6", "s7", "s8", "s9", "s10", "s11", "s12"] },
     ],
   },
   "stored-data-plan": {
@@ -35,7 +35,7 @@ const definitions: Record<RunbookId, RunbookDefinition> = {
     phases: [
       { id: "prepare", title: "Discover and prepare", description: "Clean the records, arrange the secure transfer, agree the identifier mapping, and set the freeze.", stepIds: ["s1", "s2", "s3", "s4", "s5"] },
       { id: "import", title: "Import and reconnect", description: "Check the imported records, connect each system to the new tokens, and rebuild subscriptions safely.", stepIds: ["s6", "s7", "s8"] },
-      { id: "dual-run", title: "Dual-run and protect customers", description: "Compare every billing cycle and apply the agreed rollback criteria when a check fails.", stepIds: ["s9", "s10"] },
+      { id: "verify-billing", title: "Verify billing and resolve exceptions", description: "Compare every billing cycle and resolve data or charging issues with the providers before continuing.", stepIds: ["s9", "s10"] },
       { id: "close", title: "Follow up and close out", description: "Help only customers who must act, then confirm that every subscription is active on one system.", stepIds: ["s11", "s12"] },
     ],
   },

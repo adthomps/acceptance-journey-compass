@@ -79,7 +79,7 @@ export function mockPlan(s: Setup): AiPlan {
     steps.push({ guideId: s.track === "acquirer" ? "waves" : "int-rollout", title: "Run a pilot with a few merchants", why: "Prove the move before rolling out.", area: "portfolio", effort: "Medium" });
     steps.push({ guideId: s.track === "acquirer" ? "waves" : "int-rollout", title: `Roll out ${count} merchants in waves`, why: "Waves limit the impact of any issue.", area: "portfolio", effort: "Medium" });
   }
-  steps.push({ guideId: guideFor(s.track, "cutover", "waves", "int-rollout"), title: "Test end to end, then cut over with a rollback plan", why: "Confirms payments, refunds and reports before going live.", area: s.api.length ? "api" : s.hosted.length ? "hosted" : "portal", effort: "Medium" });
+  steps.push({ guideId: guideFor(s.track, "cutover", "waves", "int-rollout"), title: "Test end to end, then complete the live move", why: "Confirms payments, refunds and reports before going live.", area: s.api.length ? "api" : s.hosted.length ? "hosted" : "portal", effort: "Medium" });
   if (!risks.length) risks.push({ level: "Low", risk: "Staff unfamiliar with the new portal.", mitigation: "Train on search, refunds and voids before cutover." });
   const plan: AiPlan = {
     summary: `Mock plan (no AI model) for: ${describeSetup(s).split("\n").slice(1, 3).join("; ")}.`,

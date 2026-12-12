@@ -4,19 +4,21 @@ import { operationalRunbooks, prerequisiteCheckId, runbookForGuide, summarizeRun
 import { resetGuideProgress, resetProgress, runbookChecks, setRunbookCheckDone, setStepDone, setStepNotNeeded, startedGuides, stepStates } from "@/lib/plans/progress";
 
 describe("cutover runbook and stored data playbook", () => {
-  it("cutover runbook covers rollback criteria, dual-run and older refunds", () => {
+  it("keeps the cutover forward-only and retains historical records", () => {
     const text = JSON.stringify(guideById("merchant", "cutover"));
-    expect(text).toMatch(/rollback criteria/i);
-    expect(text).toMatch(/Dual-run period/);
-    expect(text).toMatch(/Refund older Authorize\.net payments/);
+    expect(text).not.toMatch(/roll[ -]?back|switch[ -]?back/i);
+    expect(text).toMatch(/read-only/i);
+    expect(text).toMatch(/historical reports and statements/i);
   });
-  it("stored data playbook covers the mapping file, dual-run and rollback", () => {
-    const g = guideById("merchant", "stored-data-plan")!;
-    const titles = g.steps.map((s) => s.title);
-    expect(titles).toContain("Agree the mapping file");
-    expect(titles).toContain("Run a dual-run period");
-    expect(titles).toContain("Know when to roll back");
-    expect(g.risk).toBeTruthy();
+
+  it("keeps stored data moving forward through the first billing cycles", () => {
+    const guide = guideById("merchant", "stored-data-plan")!;
+    const text = JSON.stringify(guide);
+    expect(text).not.toMatch(/roll[ -]?back|switch[ -]?back|dual-run/i);
+    expect(guide.steps.find((step) => step.id === "s4")?.body).toMatch(/mapping/i);
+    expect(guide.steps.find((step) => step.id === "s9")?.body).toMatch(/one to two full billing cycles/i);
+    expect(guide.steps.find((step) => step.id === "s10")?.body).toMatch(/correct the import or mapping/i);
+    expect(guide.risk).toBeTruthy();
   });
 
   it("assigns every runbook step to exactly one phase", () => {
@@ -32,10 +34,10 @@ describe("cutover runbook and stored data playbook", () => {
     expect(definition.phases.map((phase) => phase.id)).toEqual(["learn-rehearse", "live-cleanup"]);
     expect(definition.phases[0]?.stepIds).toEqual(["s1", "s2", "s3"]);
     expect(definition.phases[1]?.stepIds).toEqual(["s4", "s5", "s6", "s7", "s8", "s9", "s10", "s11", "s12"]);
-    expect(definition.conditionalStepIds).toEqual(["s7"]);
+    expect(definition.conditionalStepIds).toEqual([]);
   });
 
-  it("counts 22 cutover checks and resolves rollback as conditional", () => {
+  it("counts 22 required cutover checks without a conditional rollback", () => {
     const guide = guideById("merchant", "cutover")!;
     const definition = runbookForGuide("cutover")!;
     const initial = summarizeRunbook(guide, definition, {}, {});
@@ -43,9 +45,9 @@ describe("cutover runbook and stored data playbook", () => {
     expect(initial.completed).toBe(0);
     expect(initial.next).toEqual({ kind: "prerequisite", id: "prerequisite-0", label: guide.prerequisites[0] });
 
-    const afterSkip = summarizeRunbook(guide, definition, { s7: "not-needed" }, {});
-    expect(afterSkip.completed).toBe(1);
-    expect(afterSkip.complete).toBe(false);
+    const afterInvalidSkip = summarizeRunbook(guide, definition, { s7: "not-needed" }, {});
+    expect(afterInvalidSkip.completed).toBe(0);
+    expect(afterInvalidSkip.complete).toBe(false);
   });
 
   it("requires readiness, steps, and final verification before completion", () => {
@@ -69,16 +71,16 @@ describe("runbook visit progress", () => {
   beforeEach(() => resetProgress());
 
   it("shares readiness, conditional steps, and reset with My move", () => {
-    setRunbookCheckDone("merchant", "cutover", prerequisiteCheckId(0), true);
-    setStepNotNeeded("merchant", "cutover", "s7", true);
-    expect(runbookChecks("merchant", "cutover")).toEqual({ "prerequisite-0": true });
-    expect(stepStates("merchant", "cutover")["s7"]).toBe("not-needed");
-    expect(startedGuides("merchant")).toEqual([{ guideId: "cutover", done: [] }]);
+    setRunbookCheckDone("merchant", "stored-data-plan", prerequisiteCheckId(0), true);
+    setStepNotNeeded("merchant", "stored-data-plan", "s11", true);
+    expect(runbookChecks("merchant", "stored-data-plan")).toEqual({ "prerequisite-0": true });
+    expect(stepStates("merchant", "stored-data-plan")["s11"]).toBe("not-needed");
+    expect(startedGuides("merchant")).toEqual([{ guideId: "stored-data-plan", done: [] }]);
 
-    setStepDone("merchant", "cutover", "s7", true);
-    expect(stepStates("merchant", "cutover")["s7"]).toBe("done");
-    resetGuideProgress("merchant", "cutover");
+    setStepDone("merchant", "stored-data-plan", "s11", true);
+    expect(stepStates("merchant", "stored-data-plan")["s11"]).toBe("done");
+    resetGuideProgress("merchant", "stored-data-plan");
     expect(startedGuides("merchant")).toEqual([]);
-    expect(runbookChecks("merchant", "cutover")).toEqual({});
+    expect(runbookChecks("merchant", "stored-data-plan")).toEqual({});
   });
 });
