@@ -61,3 +61,37 @@ describe("acquirer Solution registration and merchant onboarding", () => {
     expect(html).toContain(guide.secondaryAction!.url);
   });
 });
+
+describe("acquirer structure and boarding guides", () => {
+  it("phase 2 and 3 guides are sourced walkthroughs", () => {
+    for (const id of ["hierarchy", "keys-model", "boarding"]) {
+      const guide = guideById("acquirer", id)!;
+      expect(guide.steps.length).toBeGreaterThanOrEqual(8);
+      expect(guide.sources!.length).toBeGreaterThanOrEqual(3);
+      expect(guide.risk).toBeTruthy();
+    }
+    expect(acquirerMappingsForPhase("foundation").map((m) => m.guideId)).toEqual(expect.arrayContaining(["hierarchy", "keys-model"]));
+    expect(acquirerMappingsForPhase("boarding").map((m) => m.guideId)).toContain("boarding");
+  });
+
+  it("boards merchant then transacting organizations with the documented fields", () => {
+    const guide = guideById("acquirer", "boarding")!;
+    const merchant = guide.steps.find((s) => s.id === "s5")!.snippet!;
+    const transacting = guide.steps.find((s) => s.id === "s6")!.snippet!;
+    expect(merchant).toContain('"boardingFlow": "ENTERPRISE"');
+    expect(merchant).toContain('"type": "MERCHANT"');
+    expect(merchant).toContain('"configurable": true');
+    expect(transacting).toContain('"type": "TRANSACTING"');
+    expect(transacting).toContain('"configurable": false');
+  });
+
+  it("treats every registration status, including PARTIAL", () => {
+    const step = guideById("acquirer", "boarding")!.steps.find((s) => s.id === "s7")!;
+    for (const status of ["PROCESSING", "SUCCESS", "FAILURE", "PARTIAL"]) expect(step.snippet).toContain(status);
+  });
+
+  it("checks the hierarchy with the organization list query", () => {
+    const step = guideById("acquirer", "hierarchy")!.steps.find((s) => s.id === "s8")!;
+    expect(step.snippet).toContain("GET /oms/v1/organizations?hierarchyQuery=YOUR_PORTFOLIO_ID.descendents.*");
+  });
+});
