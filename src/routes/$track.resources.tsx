@@ -1,4 +1,4 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { ExternalLink } from "lucide-react";
 
 import { resourcesFor } from "@/lib/migration/content";
@@ -78,6 +78,7 @@ function Resources() {
           </section>
         );
       })}
+      <p className="text-sm text-muted-foreground">See what still needs confirmation on the <Link to="/review" className="text-primary hover:underline">content review status</Link> page, or look up terms in the <Link to="/$track/glossary" params={{ track }} className="text-primary hover:underline">glossary</Link>.</p>
     </main>
   );
 }

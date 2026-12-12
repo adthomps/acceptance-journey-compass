@@ -11,3 +11,6 @@
 - [x] Map every merchant guide to an integrator rollout phase, risk, mitigation, and next step.
 - [x] Add an integrator rollout-plan page linked from navigation and the integrator home.
 - [x] Test complete guide coverage, route isolation, links, and the rendered rollout plan.
+- [x] My move hub, shared guide progress, blueprint import, assessment → AI plan prefill.
+- [x] Acquirer rollout plan, search, glossary, content review page, skip link and breadcrumbs.
+- [ ] Per-guide "report a problem" email link: waits on the address to send feedback to.

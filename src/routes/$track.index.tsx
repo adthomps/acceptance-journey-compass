@@ -57,7 +57,8 @@ function Home() {
       </p>
       <div className="mt-8 flex flex-wrap gap-2">
         <Button asChild size="lg"><Link to="/$track/assess" params={{ track }}>Start move assessment</Link></Button>
-        {track === "integrator" && <Button asChild size="lg" variant="outline"><Link to="/$track/rollout" params={{ track }}>Open merchant rollout plan</Link></Button>}
+        {track !== "merchant" && <Button asChild size="lg" variant="outline"><Link to="/$track/rollout" params={{ track }}>{track === "integrator" ? "Open merchant rollout plan" : "Open portfolio rollout plan"}</Link></Button>}
+        <Button asChild size="lg" variant="ghost"><Link to="/$track/my-move" params={{ track }}>My move</Link></Button>
       </div>
       <div className="mt-14 grid gap-px overflow-hidden rounded-lg border border-border bg-border md:grid-cols-2">
         {cards[track].map((c) => (

@@ -30,11 +30,11 @@ describe("integrator merchant rollout plan", () => {
     }
   });
 
-  it("provides a dedicated route and navigation only for integrators", () => {
+  it("provides the rollout route and navigation only for partner tracks", () => {
     const router = createRouter({ routeTree, context: { queryClient: new QueryClient() } });
     expect(router.matchRoutes("/integrator/rollout").at(-1)?.routeId).toBe("/$track/rollout");
     expect(trackNav.integrator.some((item) => item.seg === "rollout")).toBe(true);
     expect(trackNav.merchant.some((item) => item.seg === "rollout")).toBe(false);
-    expect(trackNav.acquirer.some((item) => item.seg === "rollout")).toBe(false);
+    expect(trackNav.acquirer.some((item) => item.seg === "rollout")).toBe(true);
   });
 });

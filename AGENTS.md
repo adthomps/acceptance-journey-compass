@@ -45,3 +45,8 @@ use the editor.
 - AI move plan steps link to how-to guides by guideId in the planner's own track (tested in ai-plan.test.ts).
 - AI move plans: setup schema in src/lib/ai-plan/schema.ts; plan.server.ts is a rule-based mock behind the createAiMovePlan server function (no AI model, per the user) so a model-backed generator can swap in without UI changes.
 - Shopping carts/ISV platforms are a typed `carts` list in content.ts, merchant-only (/merchant/carts, cart answer ignored for partners); their guides are built by cartGuide() in howto.ts so every cart guide shares one shape.
+- Guide step ticks go through src/lib/plans/progress.ts (in-memory per visit, no browser storage) so My move can show progress without an account.
+- Assessment → AI plan prefill is the pure setupFromAnswers() in src/lib/ai-plan/prefill.ts; /ai-plan reuses the /plan answer search params.
+- Blueprint import is the pure parseBlueprint() in src/lib/export/import.ts; it accepts schemaVersion 1–4 and only reopens plans and guides.
+- Acquirer rollout phases live in src/lib/migration/acquirer-rollout.ts; /$track/rollout serves both partner tracks.
+- Track search (src/lib/migration/search.ts) and glossary (glossary.ts) are pure and track-scoped; /review lists unsourced guides and TBD resources.

@@ -125,8 +125,11 @@ function RootComponent() {
   return (
     <QueryClientProvider client={queryClient}>
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
+      <a href="#content" className="sr-only focus:not-sr-only focus:fixed focus:left-2 focus:top-2 focus:z-20 focus:rounded-md focus:bg-primary focus:px-3 focus:py-2 focus:text-primary-foreground">Skip to content</a>
       <SiteHeader />
-      <Outlet />
+      <div id="content" tabIndex={-1} className="outline-hidden">
+        <Outlet />
+      </div>
     </QueryClientProvider>
   );
 }

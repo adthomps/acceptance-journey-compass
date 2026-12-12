@@ -1,13 +1,14 @@
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { Button } from "@/components/ui/button";
 import { guideById } from "@/lib/migration/howto";
+import { acquirerMappingsForPhase, acquirerRolloutPhases } from "@/lib/migration/acquirer-rollout";
 import { integratorRolloutPhases, rolloutMappingsForPhase } from "@/lib/migration/integrator-rollout";
 
 export const Route = createFileRoute("/$track/rollout")({
-  beforeLoad: ({ params }) => { if (params.track !== "integrator") throw notFound(); },
+  beforeLoad: ({ params }) => { if (params.track !== "integrator" && params.track !== "acquirer") throw notFound(); },
   head: () => ({
     meta: [
-      { title: "Integrator merchant rollout plan | Authorize.net to Visa Acceptance" },
+      { title: "Partner rollout plan | Authorize.net to Visa Acceptance" },
       { name: "description", content: "Every merchant guide mapped to a phased integrator rollout with risks, mitigations, next steps and linked technology partner guides." },
       { property: "og:title", content: "Integrator merchant rollout plan" },
       { property: "og:description", content: "A six-phase rollout connecting every merchant move task to the integrator guides, risks and next steps." },
@@ -15,14 +16,79 @@ export const Route = createFileRoute("/$track/rollout")({
       { name: "twitter:card", content: "summary" },
     ],
   }),
-  component: IntegratorRolloutPage,
+  component: RolloutPage,
   notFoundComponent: () => (
     <main className="mx-auto max-w-3xl px-4 py-16 text-center">
       <h1 className="text-2xl font-semibold">Rollout plan not found</h1>
-      <p className="mt-2 text-muted-foreground">This reusable rollout plan is available for technology integrator partners.</p>
+      <p className="mt-2 text-muted-foreground">This reusable rollout plan is available for acquiring and technology integrator partners.</p>
     </main>
   ),
 });
+
+function RolloutPage() {
+  const { track } = Route.useParams();
+  return track === "acquirer" ? <AcquirerRolloutPage /> : <IntegratorRolloutPage />;
+}
+
+function AcquirerRolloutPage() {
+  const count = acquirerRolloutPhases.reduce((n, p) => n + acquirerMappingsForPhase(p.id).length, 0);
+  return (
+    <main className="mx-auto max-w-6xl px-4 py-10">
+      <div className="max-w-3xl">
+        <p className="text-sm text-accent-foreground">Acquiring Partner · Reusable rollout blueprint</p>
+        <h1 className="mt-2 text-3xl font-semibold tracking-tight">Move your portfolio to Visa Acceptance in six phases</h1>
+        <p className="mt-3 text-muted-foreground">Each phase links the partner guide to follow, the main risk, how to reduce it and the next action.</p>
+        <div className="mt-5 flex flex-wrap gap-2">
+          <Button asChild><a href={`#${acquirerRolloutPhases[0].id}`}>Start with phase 1</a></Button>
+          <Button asChild variant="outline"><Link to="/$track/guides" params={{ track: "acquirer" }}>Browse all partner guides</Link></Button>
+        </div>
+        <p className="mt-4 text-sm text-muted-foreground">{acquirerRolloutPhases.length} phases · {count} partner guides mapped</p>
+      </div>
+      <ol className="mt-10 space-y-12">
+        {acquirerRolloutPhases.map((phase) => {
+          const rows = acquirerMappingsForPhase(phase.id);
+          return (
+            <li key={phase.id} id={phase.id} className="scroll-mt-24">
+              <section aria-labelledby={`${phase.id}-title`}>
+                <div className="grid gap-5 border-t-2 border-primary pt-5 md:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
+                  <div>
+                    <p className="text-sm font-medium text-primary">Phase {phase.number}</p>
+                    <h2 id={`${phase.id}-title`} className="mt-1 text-2xl font-semibold">{phase.title}</h2>
+                    <p className="mt-2 text-sm text-muted-foreground">{phase.goal}</p>
+                  </div>
+                  <div>
+                    <h3 className="text-sm font-semibold">Phase next steps</h3>
+                    <ul className="mt-2 list-disc space-y-1 pl-5 text-sm text-muted-foreground">{phase.nextSteps.map((step) => <li key={step}>{step}</li>)}</ul>
+                  </div>
+                </div>
+                {rows.length === 0 ? <p className="mt-4 text-sm text-muted-foreground">No guide for this phase yet: use the phase next steps.</p> : (
+                  <ul className="mt-4 divide-y divide-border">
+                    {rows.map((m) => {
+                      const g = guideById("acquirer", m.guideId);
+                      if (!g) return null;
+                      return (
+                        <li key={m.guideId} className="grid gap-5 py-5 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1.2fr)]">
+                          <div>
+                            <Link to="/$track/guides/$guideId" params={{ track: "acquirer", guideId: g.id }} className="font-medium text-primary hover:underline">{g.title}</Link>
+                            <p className="mt-2 text-sm text-muted-foreground"><span className="font-medium text-foreground">Next:</span> {m.nextStep}</p>
+                          </div>
+                          <div className="text-sm">
+                            <p><span className="font-medium text-destructive">Risk:</span> {m.risk}</p>
+                            <p className="mt-2 text-muted-foreground"><span className="font-medium text-foreground">Mitigate:</span> {m.mitigation}</p>
+                          </div>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                )}
+              </section>
+            </li>
+          );
+        })}
+      </ol>
+    </main>
+  );
+}
 
 function IntegratorRolloutPage() {
   const phaseCount = integratorRolloutPhases.length;

@@ -15,22 +15,22 @@ export const trackAreas: Record<Track, string[]> = {
   integrator: ["integration", "onboarding", "merchants"],
 };
 
-const shared = ["guides", "assess", "plan", "compare", "resources", "ask", "ai-plan", "saved"];
+const shared = ["my-move", "search", "glossary", "guides", "assess", "plan", "compare", "resources", "ask", "ai-plan", "saved"];
 
 export interface NavItem { label: string; seg: string }
 export const trackNav: Record<Track, NavItem[]> = {
   merchant: [
-    { label: "Assess", seg: "assess" }, { label: "Guides", seg: "guides" }, { label: "Portal", seg: "portal" }, { label: "Hosted", seg: "hosted" }, { label: "Carts", seg: "carts" },
+    { label: "My move", seg: "my-move" }, { label: "Assess", seg: "assess" }, { label: "Guides", seg: "guides" }, { label: "Portal", seg: "portal" }, { label: "Hosted", seg: "hosted" }, { label: "Carts", seg: "carts" },
     { label: "APIs", seg: "api" }, { label: "Compare", seg: "compare" }, { label: "Resources", seg: "resources" },
-    { label: "Ask", seg: "ask" }, { label: "AI plan", seg: "ai-plan" }, { label: "Saved", seg: "saved" },
+    { label: "Search", seg: "search" }, { label: "Ask", seg: "ask" }, { label: "AI plan", seg: "ai-plan" }, { label: "Saved", seg: "saved" },
   ],
   acquirer: [
-    { label: "Assess", seg: "assess" }, { label: "Guides", seg: "guides" }, { label: "Portfolio", seg: "portfolio" }, { label: "Your merchants", seg: "merchants" },
-    { label: "Compare", seg: "compare" }, { label: "Resources", seg: "resources" }, { label: "Ask", seg: "ask" }, { label: "AI plan", seg: "ai-plan" }, { label: "Saved", seg: "saved" },
+    { label: "My move", seg: "my-move" }, { label: "Assess", seg: "assess" }, { label: "Guides", seg: "guides" }, { label: "Rollout plan", seg: "rollout" }, { label: "Portfolio", seg: "portfolio" }, { label: "Your merchants", seg: "merchants" },
+    { label: "Compare", seg: "compare" }, { label: "Resources", seg: "resources" }, { label: "Search", seg: "search" }, { label: "Ask", seg: "ask" }, { label: "AI plan", seg: "ai-plan" }, { label: "Saved", seg: "saved" },
   ],
   integrator: [
-    { label: "Assess", seg: "assess" }, { label: "Guides", seg: "guides" }, { label: "Rollout plan", seg: "rollout" }, { label: "Integration", seg: "integration" }, { label: "Onboarding", seg: "onboarding" }, { label: "Your merchants", seg: "merchants" },
-    { label: "Compare", seg: "compare" }, { label: "Resources", seg: "resources" }, { label: "Ask", seg: "ask" }, { label: "AI plan", seg: "ai-plan" }, { label: "Saved", seg: "saved" },
+    { label: "My move", seg: "my-move" }, { label: "Assess", seg: "assess" }, { label: "Guides", seg: "guides" }, { label: "Rollout plan", seg: "rollout" }, { label: "Integration", seg: "integration" }, { label: "Onboarding", seg: "onboarding" }, { label: "Your merchants", seg: "merchants" },
+    { label: "Compare", seg: "compare" }, { label: "Resources", seg: "resources" }, { label: "Search", seg: "search" }, { label: "Ask", seg: "ask" }, { label: "AI plan", seg: "ai-plan" }, { label: "Saved", seg: "saved" },
   ],
 };
 
@@ -38,6 +38,7 @@ export const trackNav: Record<Track, NavItem[]> = {
 export function segmentInOtherTrack(pathname: string, to: Track): string {
   const seg = pathname.split("/").filter(Boolean)[1] ?? "";
   if (seg === "plan") return "assess"; // a plan's answers belong to the track it was made in
+  if (seg === "rollout") return isPartner(to) ? seg : "";
   return shared.includes(seg) || trackAreas[to].includes(seg) ? seg : "";
 }
 

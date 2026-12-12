@@ -13,8 +13,11 @@ import { isTrack } from "@/lib/migration/track";
 import { createAiMovePlan } from "@/lib/ai-plan/plan.functions";
 import type { Setup } from "@/lib/ai-plan/schema";
 import type { AreaId } from "@/lib/migration/types";
+import { answersSearchSchema } from "@/lib/migration/answers";
+import { setupFromAnswers } from "@/lib/ai-plan/prefill";
 
 export const Route = createFileRoute("/$track/ai-plan")({
+  validateSearch: answersSearchSchema,
   head: () => ({ meta: [
     { title: "AI move plan | Authorize.net to Visa Acceptance" },
     { name: "description", content: "Describe your Authorize.net setup and get a prioritized Visa Acceptance move plan with risks and next steps." },
@@ -65,7 +68,9 @@ function toggle<T>(list: T[], v: T): T[] { return list.includes(v) ? list.filter
 function AiPlanPage() {
   const { track: raw } = Route.useParams();
   const track = isTrack(raw) ? raw : "merchant";
-  const [s, setS] = useState<Omit<Setup, "track">>({ arb: "none", arbCount: "", cim: "none", cimCount: "", portal: [], hosted: [], api: [], partner: [], merchants: "", deadline: "", notes: "" });
+  const answers = Route.useSearch();
+  const fromAssessment = !!answers.team;
+  const [s, setS] = useState<Omit<Setup, "track">>(() => { const { track: _t, ...rest } = setupFromAnswers(track, answers); return rest; });
   const run = useServerFn(createAiMovePlan);
   const m = useMutation({ mutationFn: (data: Setup) => run({ data }).then((r) => ({ r, setup: data })) });
 
@@ -79,6 +84,7 @@ function AiPlanPage() {
       <div>
         <h1 className="text-3xl font-semibold">AI move plan</h1>
         <p className="mt-2 max-w-2xl text-muted-foreground">Tell us how you use Authorize.net today. This preview turns it into a prioritized Visa Acceptance move plan with risks and next steps.</p>
+        {fromAssessment && <p role="status" className="mt-3 rounded-md border border-accent/60 p-3 text-sm">Filled in from your Move Assessment. Add counts and details, then create the plan. <Link to="/$track/plan" params={{ track }} search={answers} className="text-primary hover:underline">Back to your phased plan</Link></p>}
       </div>
 
       <form onSubmit={onSubmit} className="space-y-6">

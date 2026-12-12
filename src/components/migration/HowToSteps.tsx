@@ -2,6 +2,8 @@ import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import type { HowToStep } from "@/lib/migration/types";
+import type { Track } from "@/lib/migration/track";
+import { setStepDone, stepsDone, useProgressVersion } from "@/lib/plans/progress";
 
 function CopyButton({ text }: { text: string }) {
   const [state, setState] = useState("Copy");
@@ -12,19 +14,21 @@ function CopyButton({ text }: { text: string }) {
   );
 }
 
-export function HowToSteps({ steps }: { steps: HowToStep[] }) {
-  const [done, setDone] = useState<Record<string, boolean>>({});
+/** Ticks are shared per visit, so "My move" can show where you left off. */
+export function HowToSteps({ steps, track, guideId }: { steps: HowToStep[]; track: Track; guideId: string }) {
+  useProgressVersion();
+  const done = stepsDone(track, guideId);
   const count = steps.filter((s) => done[s.id]).length;
   return (
     <div>
-      <p className="text-sm text-muted-foreground">{count} of {steps.length} steps done</p>
+      <p className="text-sm text-muted-foreground" role="status">{count} of {steps.length} steps done</p>
       <ol className="mt-4 space-y-6">
         {steps.map((s, i) => (
           <li key={s.id} className="grid grid-cols-[auto_minmax(0,1fr)] gap-4">
             <span className="flex h-8 w-8 items-center justify-center rounded-full border border-border text-sm font-medium">{i + 1}</span>
             <div className="min-w-0 space-y-2">
               <div className="flex items-start gap-3">
-                <Checkbox id={`step-${s.id}`} checked={!!done[s.id]} onCheckedChange={(v) => setDone((d) => ({ ...d, [s.id]: v === true }))} className="mt-1" />
+                <Checkbox id={`step-${s.id}`} checked={!!done[s.id]} onCheckedChange={(v) => setStepDone(track, guideId, s.id, v === true)} className="mt-1" />
                 <label htmlFor={`step-${s.id}`} className="font-medium">{s.title}</label>
               </div>
               <p className="text-sm text-muted-foreground">{s.body}</p>

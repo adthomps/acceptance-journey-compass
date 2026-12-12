@@ -42,7 +42,10 @@ function GuidePage() {
   return (
     <main className="mx-auto max-w-3xl space-y-10 px-4 py-10">
       <div>
-        <Link to="/$track/guides" params={{ track }} className="text-sm text-primary hover:underline">← All guides</Link>
+        <nav aria-label="Breadcrumb" className="flex flex-wrap gap-x-2 text-sm text-muted-foreground">
+          <Link to="/$track/my-move" params={{ track }} className="text-primary hover:underline">My move</Link><span aria-hidden="true">/</span>
+          <Link to="/$track/guides" params={{ track }} className="text-primary hover:underline">All guides</Link>
+        </nav>
         <p className="mt-4 text-sm text-accent-foreground">{kindLabel[g.kind]} · about {g.minutes} min</p>
         <h1 className="mt-1 text-3xl font-semibold">{g.title}</h1>
         <p className="mt-2 text-muted-foreground">{g.summary}</p>
@@ -71,7 +74,7 @@ function GuidePage() {
       </section>
       <section>
         <h2 className="mb-2 text-xl font-semibold">Steps</h2>
-        <HowToSteps steps={g.steps} />
+        <HowToSteps steps={g.steps} track={track} guideId={g.id} />
       </section>
       <section>
         <h2 className="text-xl font-semibold">How to confirm it worked</h2>

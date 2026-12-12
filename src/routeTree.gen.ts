@@ -20,6 +20,7 @@ import { Route as PlanRouteImport } from './routes/plan'
 import { Route as PortalRouteImport } from './routes/portal'
 import { Route as PortfolioRouteImport } from './routes/portfolio'
 import { Route as ResourcesRouteImport } from './routes/resources'
+import { Route as ReviewRouteImport } from './routes/review'
 import { Route as SavedRouteImport } from './routes/saved'
 import { Route as TrackIndexRouteImport } from './routes/$track.index'
 import { Route as TrackAreaRouteImport } from './routes/$track.$area'
@@ -28,11 +29,14 @@ import { Route as TrackAskRouteImport } from './routes/$track.ask'
 import { Route as TrackAssessRouteImport } from './routes/$track.assess'
 import { Route as TrackCartsRouteImport } from './routes/$track.carts'
 import { Route as TrackCompareRouteImport } from './routes/$track.compare'
+import { Route as TrackGlossaryRouteImport } from './routes/$track.glossary'
 import { Route as TrackGuidesRouteImport } from './routes/$track.guides'
+import { Route as TrackMyMoveRouteImport } from './routes/$track.my-move'
 import { Route as TrackPlanRouteImport } from './routes/$track.plan'
 import { Route as TrackResourcesRouteImport } from './routes/$track.resources'
 import { Route as TrackRolloutRouteImport } from './routes/$track.rollout'
 import { Route as TrackSavedRouteImport } from './routes/$track.saved'
+import { Route as TrackSearchRouteImport } from './routes/$track.search'
 import { Route as PartnerIndexRouteImport } from './routes/partner.index'
 import { Route as PartnerSplatRouteImport } from './routes/partner.$'
 import { Route as TrackGuidesIndexRouteImport } from './routes/$track.guides.index'
@@ -93,6 +97,11 @@ const ResourcesRoute = ResourcesRouteImport.update({
   path: '/resources',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ReviewRoute = ReviewRouteImport.update({
+  id: '/review',
+  path: '/review',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const SavedRoute = SavedRouteImport.update({
   id: '/saved',
   path: '/saved',
@@ -133,9 +142,19 @@ const TrackCompareRoute = TrackCompareRouteImport.update({
   path: '/compare',
   getParentRoute: () => TrackRoute,
 } as any)
+const TrackGlossaryRoute = TrackGlossaryRouteImport.update({
+  id: '/glossary',
+  path: '/glossary',
+  getParentRoute: () => TrackRoute,
+} as any)
 const TrackGuidesRoute = TrackGuidesRouteImport.update({
   id: '/guides',
   path: '/guides',
+  getParentRoute: () => TrackRoute,
+} as any)
+const TrackMyMoveRoute = TrackMyMoveRouteImport.update({
+  id: '/my-move',
+  path: '/my-move',
   getParentRoute: () => TrackRoute,
 } as any)
 const TrackPlanRoute = TrackPlanRouteImport.update({
@@ -156,6 +175,11 @@ const TrackRolloutRoute = TrackRolloutRouteImport.update({
 const TrackSavedRoute = TrackSavedRouteImport.update({
   id: '/saved',
   path: '/saved',
+  getParentRoute: () => TrackRoute,
+} as any)
+const TrackSearchRoute = TrackSearchRouteImport.update({
+  id: '/search',
+  path: '/search',
   getParentRoute: () => TrackRoute,
 } as any)
 const PartnerIndexRoute = PartnerIndexRouteImport.update({
@@ -191,6 +215,7 @@ export interface FileRoutesByFullPath {
   '/portal': typeof PortalRoute
   '/portfolio': typeof PortfolioRoute
   '/resources': typeof ResourcesRoute
+  '/review': typeof ReviewRoute
   '/saved': typeof SavedRoute
   '/$track/$area': typeof TrackAreaRoute
   '/$track/ai-plan': typeof TrackAiPlanRoute
@@ -198,11 +223,14 @@ export interface FileRoutesByFullPath {
   '/$track/assess': typeof TrackAssessRoute
   '/$track/carts': typeof TrackCartsRoute
   '/$track/compare': typeof TrackCompareRoute
+  '/$track/glossary': typeof TrackGlossaryRoute
   '/$track/guides': typeof TrackGuidesRouteWithChildren
+  '/$track/my-move': typeof TrackMyMoveRoute
   '/$track/plan': typeof TrackPlanRoute
   '/$track/resources': typeof TrackResourcesRoute
   '/$track/rollout': typeof TrackRolloutRoute
   '/$track/saved': typeof TrackSavedRoute
+  '/$track/search': typeof TrackSearchRoute
   '/partner/$': typeof PartnerSplatRoute
   '/$track/': typeof TrackIndexRoute
   '/partner/': typeof PartnerIndexRoute
@@ -220,6 +248,7 @@ export interface FileRoutesByTo {
   '/portal': typeof PortalRoute
   '/portfolio': typeof PortfolioRoute
   '/resources': typeof ResourcesRoute
+  '/review': typeof ReviewRoute
   '/saved': typeof SavedRoute
   '/$track/$area': typeof TrackAreaRoute
   '/$track/ai-plan': typeof TrackAiPlanRoute
@@ -227,10 +256,13 @@ export interface FileRoutesByTo {
   '/$track/assess': typeof TrackAssessRoute
   '/$track/carts': typeof TrackCartsRoute
   '/$track/compare': typeof TrackCompareRoute
+  '/$track/glossary': typeof TrackGlossaryRoute
+  '/$track/my-move': typeof TrackMyMoveRoute
   '/$track/plan': typeof TrackPlanRoute
   '/$track/resources': typeof TrackResourcesRoute
   '/$track/rollout': typeof TrackRolloutRoute
   '/$track/saved': typeof TrackSavedRoute
+  '/$track/search': typeof TrackSearchRoute
   '/partner/$': typeof PartnerSplatRoute
   '/$track': typeof TrackIndexRoute
   '/partner': typeof PartnerIndexRoute
@@ -250,6 +282,7 @@ export interface FileRoutesById {
   '/portal': typeof PortalRoute
   '/portfolio': typeof PortfolioRoute
   '/resources': typeof ResourcesRoute
+  '/review': typeof ReviewRoute
   '/saved': typeof SavedRoute
   '/$track/$area': typeof TrackAreaRoute
   '/$track/ai-plan': typeof TrackAiPlanRoute
@@ -257,11 +290,14 @@ export interface FileRoutesById {
   '/$track/assess': typeof TrackAssessRoute
   '/$track/carts': typeof TrackCartsRoute
   '/$track/compare': typeof TrackCompareRoute
+  '/$track/glossary': typeof TrackGlossaryRoute
   '/$track/guides': typeof TrackGuidesRouteWithChildren
+  '/$track/my-move': typeof TrackMyMoveRoute
   '/$track/plan': typeof TrackPlanRoute
   '/$track/resources': typeof TrackResourcesRoute
   '/$track/rollout': typeof TrackRolloutRoute
   '/$track/saved': typeof TrackSavedRoute
+  '/$track/search': typeof TrackSearchRoute
   '/partner/$': typeof PartnerSplatRoute
   '/$track/': typeof TrackIndexRoute
   '/partner/': typeof PartnerIndexRoute
@@ -282,6 +318,7 @@ export interface FileRouteTypes {
     | '/portal'
     | '/portfolio'
     | '/resources'
+    | '/review'
     | '/saved'
     | '/$track/$area'
     | '/$track/ai-plan'
@@ -289,11 +326,14 @@ export interface FileRouteTypes {
     | '/$track/assess'
     | '/$track/carts'
     | '/$track/compare'
+    | '/$track/glossary'
     | '/$track/guides'
+    | '/$track/my-move'
     | '/$track/plan'
     | '/$track/resources'
     | '/$track/rollout'
     | '/$track/saved'
+    | '/$track/search'
     | '/partner/$'
     | '/$track/'
     | '/partner/'
@@ -311,6 +351,7 @@ export interface FileRouteTypes {
     | '/portal'
     | '/portfolio'
     | '/resources'
+    | '/review'
     | '/saved'
     | '/$track/$area'
     | '/$track/ai-plan'
@@ -318,10 +359,13 @@ export interface FileRouteTypes {
     | '/$track/assess'
     | '/$track/carts'
     | '/$track/compare'
+    | '/$track/glossary'
+    | '/$track/my-move'
     | '/$track/plan'
     | '/$track/resources'
     | '/$track/rollout'
     | '/$track/saved'
+    | '/$track/search'
     | '/partner/$'
     | '/$track'
     | '/partner'
@@ -340,6 +384,7 @@ export interface FileRouteTypes {
     | '/portal'
     | '/portfolio'
     | '/resources'
+    | '/review'
     | '/saved'
     | '/$track/$area'
     | '/$track/ai-plan'
@@ -347,11 +392,14 @@ export interface FileRouteTypes {
     | '/$track/assess'
     | '/$track/carts'
     | '/$track/compare'
+    | '/$track/glossary'
     | '/$track/guides'
+    | '/$track/my-move'
     | '/$track/plan'
     | '/$track/resources'
     | '/$track/rollout'
     | '/$track/saved'
+    | '/$track/search'
     | '/partner/$'
     | '/$track/'
     | '/partner/'
@@ -371,6 +419,7 @@ export interface RootRouteChildren {
   PortalRoute: typeof PortalRoute
   PortfolioRoute: typeof PortfolioRoute
   ResourcesRoute: typeof ResourcesRoute
+  ReviewRoute: typeof ReviewRoute
   SavedRoute: typeof SavedRoute
   PartnerSplatRoute: typeof PartnerSplatRoute
   PartnerIndexRoute: typeof PartnerIndexRoute
@@ -455,6 +504,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ResourcesRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/review': {
+      id: '/review'
+      path: '/review'
+      fullPath: '/review'
+      preLoaderRoute: typeof ReviewRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/saved': {
       id: '/saved'
       path: '/saved'
@@ -511,11 +567,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof TrackCompareRouteImport
       parentRoute: typeof TrackRoute
     }
+    '/$track/glossary': {
+      id: '/$track/glossary'
+      path: '/glossary'
+      fullPath: '/$track/glossary'
+      preLoaderRoute: typeof TrackGlossaryRouteImport
+      parentRoute: typeof TrackRoute
+    }
     '/$track/guides': {
       id: '/$track/guides'
       path: '/guides'
       fullPath: '/$track/guides'
       preLoaderRoute: typeof TrackGuidesRouteImport
+      parentRoute: typeof TrackRoute
+    }
+    '/$track/my-move': {
+      id: '/$track/my-move'
+      path: '/my-move'
+      fullPath: '/$track/my-move'
+      preLoaderRoute: typeof TrackMyMoveRouteImport
       parentRoute: typeof TrackRoute
     }
     '/$track/plan': {
@@ -544,6 +614,13 @@ declare module '@tanstack/react-router' {
       path: '/saved'
       fullPath: '/$track/saved'
       preLoaderRoute: typeof TrackSavedRouteImport
+      parentRoute: typeof TrackRoute
+    }
+    '/$track/search': {
+      id: '/$track/search'
+      path: '/search'
+      fullPath: '/$track/search'
+      preLoaderRoute: typeof TrackSearchRouteImport
       parentRoute: typeof TrackRoute
     }
     '/partner/': {
@@ -598,11 +675,14 @@ interface TrackRouteChildren {
   TrackAssessRoute: typeof TrackAssessRoute
   TrackCartsRoute: typeof TrackCartsRoute
   TrackCompareRoute: typeof TrackCompareRoute
+  TrackGlossaryRoute: typeof TrackGlossaryRoute
   TrackGuidesRoute: typeof TrackGuidesRouteWithChildren
+  TrackMyMoveRoute: typeof TrackMyMoveRoute
   TrackPlanRoute: typeof TrackPlanRoute
   TrackResourcesRoute: typeof TrackResourcesRoute
   TrackRolloutRoute: typeof TrackRolloutRoute
   TrackSavedRoute: typeof TrackSavedRoute
+  TrackSearchRoute: typeof TrackSearchRoute
   TrackIndexRoute: typeof TrackIndexRoute
 }
 
@@ -613,11 +693,14 @@ const TrackRouteChildren: TrackRouteChildren = {
   TrackAssessRoute: TrackAssessRoute,
   TrackCartsRoute: TrackCartsRoute,
   TrackCompareRoute: TrackCompareRoute,
+  TrackGlossaryRoute: TrackGlossaryRoute,
   TrackGuidesRoute: TrackGuidesRouteWithChildren,
+  TrackMyMoveRoute: TrackMyMoveRoute,
   TrackPlanRoute: TrackPlanRoute,
   TrackResourcesRoute: TrackResourcesRoute,
   TrackRolloutRoute: TrackRolloutRoute,
   TrackSavedRoute: TrackSavedRoute,
+  TrackSearchRoute: TrackSearchRoute,
   TrackIndexRoute: TrackIndexRoute,
 }
 
@@ -635,6 +718,7 @@ const rootRouteChildren: RootRouteChildren = {
   PortalRoute: PortalRoute,
   PortfolioRoute: PortfolioRoute,
   ResourcesRoute: ResourcesRoute,
+  ReviewRoute: ReviewRoute,
   SavedRoute: SavedRoute,
   PartnerSplatRoute: PartnerSplatRoute,
   PartnerIndexRoute: PartnerIndexRoute,
