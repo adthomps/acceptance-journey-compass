@@ -2,6 +2,7 @@ import type { Cart, AreaGuide, Audience, Mapping, Resource } from "./types";
 
 export const mappings: Mapping[] = [
   // Portal
+  { id: "account-setup", guideId: "portal-setup", area: "portal", audience: "merchant", authnet: "Merchant Interface account settings and activation", vas: "Visa Acceptance for SMB Portal sandbox and production account setup", notes: "Set up both environments, verify profile and business details, configure currency and users, then run sandbox and controlled live-payment checks.", effort: "Medium" },
   { id: "vt", guideId: "vt-basics", area: "portal", audience: "merchant", authnet: "Merchant Interface > Virtual Terminal", vas: "Visa Acceptance for SMB Portal > Virtual Terminal", notes: "Configure default fields, AVS/CVV rules and receipt settings before go-live.", effort: "Low" },
   { id: "search", guideId: "reports-recon", area: "portal", audience: "merchant", authnet: "Transaction Search / Unsettled Transactions", vas: "Visa Acceptance for SMB Portal > Transaction Management > Search", notes: "Search by request ID instead of Trans ID; old history stays in Authorize.net.", effort: "Low" },
   { id: "reports", guideId: "reports-recon", area: "portal", audience: "merchant", authnet: "Reports (Settlement, Statistics, Batch)", vas: "Visa Acceptance for SMB Portal > Reports (Payment Batch Detail, Transaction Request, Conversion)", notes: "Rebuild scheduled reports; map batch IDs for reconciliation.", effort: "Medium" },

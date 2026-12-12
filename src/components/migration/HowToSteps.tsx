@@ -28,6 +28,13 @@ export function HowToSteps({ steps }: { steps: HowToStep[] }) {
                 <label htmlFor={`step-${s.id}`} className="font-medium">{s.title}</label>
               </div>
               <p className="text-sm text-muted-foreground">{s.body}</p>
+              {s.action && (
+                <Button asChild size="sm" variant="outline" className="w-fit">
+                  <a href={s.action.url} target="_blank" rel="noreferrer">
+                    {s.action.label}<span className="sr-only"> (opens in a new tab)</span>
+                  </a>
+                </Button>
+              )}
               {s.authnetNote && <p className="text-sm"><span className="text-accent-foreground">Authorize.net used to:</span> <span className="text-muted-foreground">{s.authnetNote}</span></p>}
               {s.snippet && (
                 <div className="rounded-lg border border-border bg-card">

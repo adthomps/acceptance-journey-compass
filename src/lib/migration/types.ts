@@ -50,12 +50,19 @@ export interface AreaGuide {
 
 export type GuideKind = "portal" | "lowcode" | "api";
 
+export interface GuideLink {
+  label: string;
+  url: string;
+}
+
 export interface HowToStep {
   id: string;
   title: string;
   body: string;
   snippet?: string;
   authnetNote?: string;
+  /** A real portal page or official documentation that helps complete this step. */
+  action?: GuideLink;
 }
 
 /** A task-based, numbered walkthrough for one track. */
@@ -73,4 +80,10 @@ export interface HowToGuide {
   steps: HowToStep[];
   verify: string[];
   related: string[];
+  /** Main destination for a task-based guide, such as the production portal. */
+  primaryAction?: GuideLink;
+  /** Alternate destination, such as the sandbox portal. */
+  secondaryAction?: GuideLink;
+  /** Official material used to write and verify the guide. */
+  sources?: GuideLink[];
 }

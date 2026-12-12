@@ -3,7 +3,7 @@ import { QueryClient } from "@tanstack/react-query";
 import { createRouter } from "@tanstack/react-router";
 import { routeTree } from "@/routeTree.gen";
 import { guideById, guidesFor, howToGuides } from "@/lib/migration/howto";
-import { buildBlueprint, buildPrompt } from "@/lib/export";
+import { buildBlueprint, buildHtmlGuide, buildPrompt } from "@/lib/export";
 import { searchGuides } from "@/lib/assistant/provider";
 import { segmentInOtherTrack } from "@/lib/migration/track";
 
@@ -40,6 +40,31 @@ describe("step-by-step guides", () => {
     const router = createRouter({ routeTree, context: { queryClient: new QueryClient() } });
     expect(router.matchRoutes("/merchant/guides/pay-by-link").at(-1)?.routeId).toBe("/$track/guides/$guideId");
     expect(router.matchRoutes("/acquirer/guides").at(-1)?.routeId).toBe("/$track/guides/");
+  });
+});
+
+describe("SMB portal sandbox and production account setup", () => {
+  const guide = guideById("merchant", "portal-setup")!;
+  it("opens the real production and sandbox portals", () => {
+    expect(guide.primaryAction?.url).toBe("https://businesscenter.visaacceptance.com/ebc2/");
+    expect(guide.secondaryAction?.url).toBe("https://businesscentertest.visaacceptance.com/ebc2/");
+    expect(guide.steps.find((s) => s.id === "s2")?.action?.url).toBe("https://businesscenter.visaacceptance.com/ebc2/");
+  });
+  it("warns that production payments are real and test cards belong in the sandbox", () => {
+    expect(guide.risk).toContain("Production payments move real money");
+    expect(guide.steps.find((s) => s.id === "s9")?.body).toContain("Never use published sandbox card numbers in production");
+  });
+  it("uses secure external links and retains them in prompt and HTML exports", () => {
+    const links = [...guide.steps.flatMap((s) => s.action ? [s.action] : []), ...(guide.sources ?? [])];
+    expect(links.length).toBeGreaterThan(5);
+    expect(links.every((link) => link.url.startsWith("https://"))).toBe(true);
+    const input = { track: "merchant" as const, areas: [guide.area], howto: guide };
+    const prompt = buildPrompt(input, "operations");
+    expect(prompt).toContain(guide.primaryAction!.url);
+    expect(prompt).toContain(guide.secondaryAction!.url);
+    const html = buildHtmlGuide(input, guide.title);
+    expect(html).toContain("Official sources");
+    expect(html).toContain(guide.secondaryAction!.url);
   });
 });
 

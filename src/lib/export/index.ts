@@ -38,9 +38,13 @@ export function buildPrompt(input: ExportInput, audience: Audience): string {
       "## Risks", ...rec.risks.map((r) => `- ${r}`), "");
   }
   if (input.howto) {
-    out.push(`# Task: ${input.howto.title}`, input.howto.summary, ...(input.howto.risk ? ["", `Risk: ${input.howto.risk}`] : []), "", "## Steps",
-      ...input.howto.steps.map((s, i) => `${i + 1}. ${s.title}: ${s.body}${s.snippet ? `\n\n\`\`\`\n${s.snippet}\n\`\`\`` : ""}`), "",
-      "## Done when", ...input.howto.verify.map((v) => `- ${v}`), "");
+    out.push(`# Task: ${input.howto.title}`, input.howto.summary,
+      ...(input.howto.primaryAction ? ["", `${input.howto.primaryAction.label}: ${input.howto.primaryAction.url}`] : []),
+      ...(input.howto.secondaryAction ? [`${input.howto.secondaryAction.label}: ${input.howto.secondaryAction.url}`] : []),
+      ...(input.howto.risk ? ["", `Risk: ${input.howto.risk}`] : []), "", "## Steps",
+      ...input.howto.steps.map((s, i) => `${i + 1}. ${s.title}: ${s.body}${s.action ? `\n   ${s.action.label}: ${s.action.url}` : ""}${s.snippet ? `\n\n\`\`\`\n${s.snippet}\n\`\`\`` : ""}`), "",
+      "## Done when", ...input.howto.verify.map((v) => `- ${v}`),
+      ...(input.howto.sources?.length ? ["", "## Official sources", ...input.howto.sources.map((s) => `- ${s.label}: ${s.url}`)] : []), "");
   }
   if (input.aiPlan) {
     const { setup, plan } = input.aiPlan;
@@ -106,7 +110,7 @@ export function buildHtmlGuide(input: ExportInput, title: string): string {
   }).join("");
   const summary = rec ? `<section><h2>Recommended path: ${e(rec.path)}</h2><h3>Phases</h3><ol>${rec.phases.map((p) => `<li>${e(p)}</li>`).join("")}</ol><h3>Key risks</h3><ul>${rec.risks.map((r) => `<li>${e(r)}</li>`).join("")}</ul></section>` : "";
   const h = input.howto;
-  const howto = h ? `<section><h2>${e(h.title)}</h2><p>${e(h.summary)}</p><ol>${h.steps.map((s) => `<li><label><input type="checkbox"> <b>${e(s.title)}</b></label><br>${e(s.body)}${s.snippet ? `<pre>${e(s.snippet)}</pre>` : ""}</li>`).join("")}</ol><h3>Done when</h3><ul>${h.verify.map((v) => `<li>${e(v)}</li>`).join("")}</ul></section>` : "";
+  const howto = h ? `<section><h2>${e(h.title)}</h2><p>${e(h.summary)}</p>${[h.primaryAction, h.secondaryAction].filter((a) => a !== undefined).map((a) => `<p><a href="${e(a.url)}">${e(a.label)}</a></p>`).join("")}<ol>${h.steps.map((s) => `<li><label><input type="checkbox"> <b>${e(s.title)}</b></label><br>${e(s.body)}${s.action ? ` <a href="${e(s.action.url)}">${e(s.action.label)}</a>` : ""}${s.snippet ? `<pre>${e(s.snippet)}</pre>` : ""}</li>`).join("")}</ol><h3>Done when</h3><ul>${h.verify.map((v) => `<li>${e(v)}</li>`).join("")}</ul>${h.sources?.length ? `<h3>Official sources</h3><ul>${h.sources.map((s) => `<li><a href="${e(s.url)}">${e(s.label)}</a></li>`).join("")}</ul>` : ""}</section>` : "";
   const ap = input.aiPlan?.plan;
   const aiPlan = ap ? `<section><h2>Prioritized steps</h2><p>${e(ap.summary)}</p><ol>${ap.steps.map((s) => `<li><label><input type="checkbox"> <b>${e(s.title)}</b></label> <small>(${e(s.area)}, ${e(s.effort)} effort)</small><br>${e(s.why)}${guideTasks(input.aiPlan!.setup.track, s.guideId)}</li>`).join("")}</ol><h3>Risks</h3><ul>${ap.risks.map((r) => `<li><b>${e(r.level)} risk:</b> ${e(r.risk)}<br><small>${e(r.mitigation)}</small></li>`).join("")}</ul><h3>Next steps</h3><ul class="check">${ap.nextSteps.map((n) => `<li><label><input type="checkbox"> ${e(n)}</label></li>`).join("")}</ul><h3>Setup provided</h3><pre>${e(describeSetup(input.aiPlan!.setup))}</pre></section>` : "";
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${e(title)}</title>

@@ -1,6 +1,7 @@
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { ExportMenu } from "@/components/migration/ExportMenu";
 import { HowToSteps } from "@/components/migration/HowToSteps";
+import { Button } from "@/components/ui/button";
 import { guideById, kindLabel } from "@/lib/migration/howto";
 import { isTrack } from "@/lib/migration/track";
 
@@ -46,7 +47,23 @@ function GuidePage() {
         <h1 className="mt-1 text-3xl font-semibold">{g.title}</h1>
         <p className="mt-2 text-muted-foreground">{g.summary}</p>
         {g.risk && <p role="note" className="mt-4 rounded-md border border-destructive/50 p-3 text-sm"><span className="font-medium text-destructive">High risk · </span>{g.risk}</p>}
-        <div className="mt-4"><ExportMenu input={{ track, areas: [g.area], howto: g }} title={g.title} fileBase={`${g.id}-guide`} /></div>
+        <div className="mt-4 flex flex-wrap items-center gap-2">
+          {g.primaryAction && (
+            <Button asChild>
+              <a href={g.primaryAction.url} target="_blank" rel="noreferrer">
+                {g.primaryAction.label}<span className="sr-only"> (opens in a new tab)</span>
+              </a>
+            </Button>
+          )}
+          {g.secondaryAction && (
+            <Button asChild variant="outline">
+              <a href={g.secondaryAction.url} target="_blank" rel="noreferrer">
+                {g.secondaryAction.label}<span className="sr-only"> (opens in a new tab)</span>
+              </a>
+            </Button>
+          )}
+          <ExportMenu input={{ track, areas: [g.area], howto: g }} title={g.title} fileBase={`${g.id}-guide`} />
+        </div>
       </div>
       <section>
         <h2 className="text-xl font-semibold">Before you start</h2>
@@ -60,6 +77,19 @@ function GuidePage() {
         <h2 className="text-xl font-semibold">How to confirm it worked</h2>
         <ul className="mt-3 list-disc space-y-1 pl-5 text-sm text-muted-foreground">{g.verify.map((v) => <li key={v}>{v}</li>)}</ul>
       </section>
+      {g.sources?.length ? (
+        <section>
+          <h2 className="text-xl font-semibold">Official Visa Acceptance documentation</h2>
+          <p className="mt-2 text-sm text-muted-foreground">Use these sources with the steps above. Available settings can vary by account, contract and role.</p>
+          <ul className="mt-3 space-y-2">{g.sources.map((source) => (
+            <li key={source.url}>
+              <a href={source.url} target="_blank" rel="noreferrer" className="text-sm text-primary hover:underline">
+                {source.label}<span className="sr-only"> (opens in a new tab)</span>
+              </a>
+            </li>
+          ))}</ul>
+        </section>
+      ) : null}
       {related.length > 0 && (
         <section>
           <h2 className="text-xl font-semibold">Related guides</h2>
@@ -68,7 +98,7 @@ function GuidePage() {
           ))}</ul>
         </section>
       )}
-      <p className="text-xs text-muted-foreground">Drafted from public information. Screen names and menu paths need confirmation against official Visa Acceptance documentation.</p>
+      <p className="text-xs text-muted-foreground">{g.sources?.length ? "Steps and menu paths follow the linked official documentation. Confirm account-specific options with Visa Acceptance before processing live payments." : "Drafted from public information. Screen names and menu paths need confirmation against official Visa Acceptance documentation."}</p>
     </main>
   );
 }
