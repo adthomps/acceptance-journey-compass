@@ -55,7 +55,10 @@ function Home() {
       <p className="mt-4 max-w-2xl text-muted-foreground">
         {{ merchant: "Answer a few questions about what you use today to get your move plan.", acquirer: "Tell us about your portfolio and boarding today to get a wave-based move plan.", integrator: "Tell us how your platform integrates today to get a pilot and rollout plan." }[track]}
       </p>
-      <Button asChild size="lg" className="mt-8"><Link to="/$track/assess" params={{ track }}>Start move assessment</Link></Button>
+      <div className="mt-8 flex flex-wrap gap-2">
+        <Button asChild size="lg"><Link to="/$track/assess" params={{ track }}>Start move assessment</Link></Button>
+        {track === "integrator" && <Button asChild size="lg" variant="outline"><Link to="/$track/rollout" params={{ track }}>Open merchant rollout plan</Link></Button>}
+      </div>
       <div className="mt-14 grid gap-px overflow-hidden rounded-lg border border-border bg-border md:grid-cols-2">
         {cards[track].map((c) => (
           <Link key={c.area} to="/$track/$area" params={{ track, area: c.area }} className="bg-background p-6 hover:bg-card">

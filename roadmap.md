@@ -8,3 +8,6 @@
 - [x] Replace the integrator guide placeholders with complete technology-partner walkthroughs.
 - [x] Add partner-specific Unified Checkout, Pay by Link, and reporting guides.
 - [x] Verify official sources, exports, tests, and every integrator guide in the preview.
+- [x] Map every merchant guide to an integrator rollout phase, risk, mitigation, and next step.
+- [x] Add an integrator rollout-plan page linked from navigation and the integrator home.
+- [x] Test complete guide coverage, route isolation, links, and the rendered rollout plan.

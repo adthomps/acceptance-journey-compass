@@ -31,6 +31,7 @@ import { Route as TrackCompareRouteImport } from './routes/$track.compare'
 import { Route as TrackGuidesRouteImport } from './routes/$track.guides'
 import { Route as TrackPlanRouteImport } from './routes/$track.plan'
 import { Route as TrackResourcesRouteImport } from './routes/$track.resources'
+import { Route as TrackRolloutRouteImport } from './routes/$track.rollout'
 import { Route as TrackSavedRouteImport } from './routes/$track.saved'
 import { Route as PartnerIndexRouteImport } from './routes/partner.index'
 import { Route as PartnerSplatRouteImport } from './routes/partner.$'
@@ -147,6 +148,11 @@ const TrackResourcesRoute = TrackResourcesRouteImport.update({
   path: '/resources',
   getParentRoute: () => TrackRoute,
 } as any)
+const TrackRolloutRoute = TrackRolloutRouteImport.update({
+  id: '/rollout',
+  path: '/rollout',
+  getParentRoute: () => TrackRoute,
+} as any)
 const TrackSavedRoute = TrackSavedRouteImport.update({
   id: '/saved',
   path: '/saved',
@@ -195,6 +201,7 @@ export interface FileRoutesByFullPath {
   '/$track/guides': typeof TrackGuidesRouteWithChildren
   '/$track/plan': typeof TrackPlanRoute
   '/$track/resources': typeof TrackResourcesRoute
+  '/$track/rollout': typeof TrackRolloutRoute
   '/$track/saved': typeof TrackSavedRoute
   '/partner/$': typeof PartnerSplatRoute
   '/$track/': typeof TrackIndexRoute
@@ -222,6 +229,7 @@ export interface FileRoutesByTo {
   '/$track/compare': typeof TrackCompareRoute
   '/$track/plan': typeof TrackPlanRoute
   '/$track/resources': typeof TrackResourcesRoute
+  '/$track/rollout': typeof TrackRolloutRoute
   '/$track/saved': typeof TrackSavedRoute
   '/partner/$': typeof PartnerSplatRoute
   '/$track': typeof TrackIndexRoute
@@ -252,6 +260,7 @@ export interface FileRoutesById {
   '/$track/guides': typeof TrackGuidesRouteWithChildren
   '/$track/plan': typeof TrackPlanRoute
   '/$track/resources': typeof TrackResourcesRoute
+  '/$track/rollout': typeof TrackRolloutRoute
   '/$track/saved': typeof TrackSavedRoute
   '/partner/$': typeof PartnerSplatRoute
   '/$track/': typeof TrackIndexRoute
@@ -283,6 +292,7 @@ export interface FileRouteTypes {
     | '/$track/guides'
     | '/$track/plan'
     | '/$track/resources'
+    | '/$track/rollout'
     | '/$track/saved'
     | '/partner/$'
     | '/$track/'
@@ -310,6 +320,7 @@ export interface FileRouteTypes {
     | '/$track/compare'
     | '/$track/plan'
     | '/$track/resources'
+    | '/$track/rollout'
     | '/$track/saved'
     | '/partner/$'
     | '/$track'
@@ -339,6 +350,7 @@ export interface FileRouteTypes {
     | '/$track/guides'
     | '/$track/plan'
     | '/$track/resources'
+    | '/$track/rollout'
     | '/$track/saved'
     | '/partner/$'
     | '/$track/'
@@ -520,6 +532,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof TrackResourcesRouteImport
       parentRoute: typeof TrackRoute
     }
+    '/$track/rollout': {
+      id: '/$track/rollout'
+      path: '/rollout'
+      fullPath: '/$track/rollout'
+      preLoaderRoute: typeof TrackRolloutRouteImport
+      parentRoute: typeof TrackRoute
+    }
     '/$track/saved': {
       id: '/$track/saved'
       path: '/saved'
@@ -582,6 +601,7 @@ interface TrackRouteChildren {
   TrackGuidesRoute: typeof TrackGuidesRouteWithChildren
   TrackPlanRoute: typeof TrackPlanRoute
   TrackResourcesRoute: typeof TrackResourcesRoute
+  TrackRolloutRoute: typeof TrackRolloutRoute
   TrackSavedRoute: typeof TrackSavedRoute
   TrackIndexRoute: typeof TrackIndexRoute
 }
@@ -596,6 +616,7 @@ const TrackRouteChildren: TrackRouteChildren = {
   TrackGuidesRoute: TrackGuidesRouteWithChildren,
   TrackPlanRoute: TrackPlanRoute,
   TrackResourcesRoute: TrackResourcesRoute,
+  TrackRolloutRoute: TrackRolloutRoute,
   TrackSavedRoute: TrackSavedRoute,
   TrackIndexRoute: TrackIndexRoute,
 }

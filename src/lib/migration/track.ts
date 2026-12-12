@@ -29,7 +29,7 @@ export const trackNav: Record<Track, NavItem[]> = {
     { label: "Compare", seg: "compare" }, { label: "Resources", seg: "resources" }, { label: "Ask", seg: "ask" }, { label: "AI plan", seg: "ai-plan" }, { label: "Saved", seg: "saved" },
   ],
   integrator: [
-    { label: "Assess", seg: "assess" }, { label: "Guides", seg: "guides" }, { label: "Integration", seg: "integration" }, { label: "Onboarding", seg: "onboarding" }, { label: "Your merchants", seg: "merchants" },
+    { label: "Assess", seg: "assess" }, { label: "Guides", seg: "guides" }, { label: "Rollout plan", seg: "rollout" }, { label: "Integration", seg: "integration" }, { label: "Onboarding", seg: "onboarding" }, { label: "Your merchants", seg: "merchants" },
     { label: "Compare", seg: "compare" }, { label: "Resources", seg: "resources" }, { label: "Ask", seg: "ask" }, { label: "AI plan", seg: "ai-plan" }, { label: "Saved", seg: "saved" },
   ],
 };
