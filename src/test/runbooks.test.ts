@@ -27,6 +27,14 @@ describe("cutover runbook and stored data playbook", () => {
     }
   });
 
+  it("keeps all rehearsal work before the live move and cleanup phase", () => {
+    const definition = runbookForGuide("cutover")!;
+    expect(definition.phases.map((phase) => phase.id)).toEqual(["learn-rehearse", "live-cleanup"]);
+    expect(definition.phases[0]?.stepIds).toEqual(["s1", "s2", "s3"]);
+    expect(definition.phases[1]?.stepIds).toEqual(["s4", "s5", "s6", "s7", "s8", "s9", "s10", "s11", "s12"]);
+    expect(definition.conditionalStepIds).toEqual(["s7"]);
+  });
+
   it("counts 22 cutover checks and resolves rollback as conditional", () => {
     const guide = guideById("merchant", "cutover")!;
     const definition = runbookForGuide("cutover")!;

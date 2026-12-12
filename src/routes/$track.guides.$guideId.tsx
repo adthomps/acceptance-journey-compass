@@ -52,7 +52,7 @@ function GuidePage() {
         <p className="mt-4 text-sm text-accent-foreground">{kindLabel[g.kind]}{runbook ? " · Interactive runbook" : ""} · about {g.minutes} minutes</p>
         <h1 className="mt-1 text-3xl font-semibold">{g.title}</h1>
         <p className="mt-2 text-muted-foreground">{g.summary}</p>
-        {g.risk && <p role="note" className="mt-4 rounded-md border border-destructive/50 p-3 text-sm"><span className="font-medium text-destructive">High risk · </span>{g.risk}</p>}
+        {g.risk && <p role="note" className="mt-4 rounded-md border border-destructive/50 p-3 text-sm">{g.risk}</p>}
         <div className="mt-4 flex flex-wrap items-center gap-2">
           {g.primaryAction && (
             <Button asChild>

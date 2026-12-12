@@ -24,11 +24,8 @@ const definitions: Record<RunbookId, RunbookDefinition> = {
     label: "Cutover day runbook",
     conditionalStepIds: ["s7"],
     phases: [
-      { id: "prepare", title: "Prepare and rehearse", description: "Prove the payment flows, agree the decision rules, and make the switch back repeatable.", stepIds: ["s1", "s2", "s3"] },
-      { id: "switch", title: "Switch and prove live payments", description: "Move production traffic, then verify real payments, refunds, receipts, and notifications.", stepIds: ["s4", "s5"] },
-      { id: "stabilize", title: "Stabilize and reconcile", description: "Monitor the agreed signals, use rollback only if needed, and reconcile the first settlement.", stepIds: ["s6", "s7", "s8"] },
-      { id: "dual-run", title: "Run both accounts safely", description: "Keep older payments refundable and disputable while all new payments use Visa Acceptance.", stepIds: ["s9", "s10", "s11"] },
-      { id: "close", title: "Close out", description: "Retire Authorize.net only after every operational close-out condition is met.", stepIds: ["s12"] },
+      { id: "learn-rehearse", title: "Learn and rehearse", description: "Practice every payment flow in sandbox, agree the rollback plan and criteria, and rehearse the switch back before live payments move.", stepIds: ["s1", "s2", "s3"] },
+      { id: "live-cleanup", title: "Move live and clean up", description: "Switch and prove live payments, monitor against the rollback criteria, reconcile, support older payments, and close out safely.", stepIds: ["s4", "s5", "s6", "s7", "s8", "s9", "s10", "s11", "s12"] },
     ],
   },
   "stored-data-plan": {

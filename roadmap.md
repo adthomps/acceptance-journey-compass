@@ -1,5 +1,7 @@
 # Roadmap
 
+- [x] Simplify the cutover runbook into learning and rehearsal, then live move and cleanup, with rollback planning before the switch.
+
 - [x] Turn the cutover runbook and stored data playbook into interactive end-to-end tools with readiness, phase, conditional-step, verification, reset, and My move progress.
 
 - [x] Finish the SMB Portal account guide with shared sandbox and production steps.
