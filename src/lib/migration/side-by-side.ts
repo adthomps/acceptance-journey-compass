@@ -22,7 +22,7 @@ export interface SideBySideTask {
 }
 
 const ANET = "https://support.authorize.net/knowledgebase/article/";
-const SMB = "https://developer.visaacceptance.com/docs/anetvap/en-us/smb-partner/merchant-boarding/all/na/";
+const SMB = "https://docs.visaacceptance.com/smb/experience/";
 
 export const sideBySideTasks: SideBySideTask[] = [
   {
@@ -37,7 +37,7 @@ export const sideBySideTasks: SideBySideTask[] = [
     vas: {
       path: "Payment Center > Transactions > Take a Payment",
       steps: ["Sign in to the Visa Acceptance for SMB Portal (use the sandbox portal to practise).", "From the main navigation, choose Payment Center.", "Click Transactions, then Take a Payment.", "Enter the amount and card details.", "Click Charge."],
-      source: { label: "Visa Acceptance for SMB: Get started with Payment Center", url: "https://docs.visaacceptance.com/experience/merchant/payments/payments-vassmb/get-started-payments-vassmb/" },
+      source: { label: "Visa Acceptance for SMB: Get started with Payment Center", url: "https://docs.visaacceptance.com/smb/experience/merchant/payments/payments-vassmb/get-started-payments-vassmb/" },
     },
     watch: "Authorize.net form field settings (Account > Account and API Settings > Accept Payment Form Fields) do not carry over; check which fields your staff need before go-live.",
   },
@@ -52,8 +52,8 @@ export const sideBySideTasks: SideBySideTask[] = [
     },
     vas: {
       path: "Payment Center > Transactions",
-      steps: ["Sign in to the Visa Acceptance for SMB Portal.", "Choose Payment Center, then the Transactions tab.", "Set the date range.", "Search by customer name, card number or amount, or filter by source (such as invoice, recurring or Pay by Link), type and status.", "Click the transaction to open its details."],
-      source: { label: "Visa Acceptance for SMB: Transaction summary and filters", url: "https://developer.visaacceptance.com/docs/anetvap/en-us/smb-merchant/user/all/na/vas-smb-olh-merchant/payment-center-intro/payment-center-trx-filters.html" },
+      steps: ["Sign in to the Visa Acceptance for SMB Portal.", "Choose Payment Center, then the Transactions tab.", "Set the date range.", "Search by customer name, date, transaction identifier, amount or card last four digits; combine date range, source, type and status filters.", "Click the transaction to open its details."],
+      source: { label: "Visa Acceptance for SMB: Transaction summary and filters", url: "https://docs.visaacceptance.com/smb/experience/merchant/payments/payments-vassmb/transactions-payments-vassmb/" },
     },
     watch: "Authorize.net transaction identifiers do not exist in Visa Acceptance; keep the Authorize.net account readable to look up history from before the switch.",
   },
@@ -69,7 +69,7 @@ export const sideBySideTasks: SideBySideTask[] = [
     vas: {
       path: "Payment Center > Transactions > transaction > Refund",
       steps: ["Sign in to the Visa Acceptance for SMB Portal.", "Choose Payment Center, then Transactions.", "Find and open the settled transaction.", "Click Refund in the transaction details.", "Choose a full or partial amount and confirm."],
-      source: { label: "Visa Acceptance for SMB: Refund transactions", url: `${SMB}vas-smb-payment-center-user-guide/vas-smb-transactions-overview/vas-smb-refunding-transactions.html` },
+      source: { label: "Visa Acceptance for SMB: Refund transactions", url: `${SMB}merchant/payments/payments-vassmb/transactions-payments-vassmb/#refund-transactions` },
     },
     watch: "A payment taken in Authorize.net must be refunded in Authorize.net. Authorize.net only refunds payments settled in the last 180 days, so keep that account open after the switch.",
   },
@@ -85,7 +85,7 @@ export const sideBySideTasks: SideBySideTask[] = [
     vas: {
       path: "Payment Center > Transactions > pending transaction > Void",
       steps: ["Sign in to the Visa Acceptance for SMB Portal.", "Choose Payment Center, then Transactions.", "Find and open the pending transaction.", "Click Void in the transaction details.", "Confirm the void."],
-      source: { label: "Visa Acceptance for SMB: Void transactions", url: `${SMB}vas-smb-payment-center-user-guide/vas-smb-transactions-overview/vas-smb-voiding-transactions.html` },
+      source: { label: "Visa Acceptance for SMB: Void transactions", url: `${SMB}merchant/payments/payments-vassmb/transactions-payments-vassmb/#void-transactions` },
     },
     watch: "Both systems only void before settlement; after that, issue a refund. Batch cut-off times may differ, so confirm yours.",
   },
@@ -101,7 +101,7 @@ export const sideBySideTasks: SideBySideTask[] = [
     vas: {
       path: "Reports > Create report",
       steps: ["Sign in to the Visa Acceptance for SMB Portal.", "Click Reports.", "Click Create report, choose the report type and enter a unique name.", "Choose one-time, daily, weekly or monthly (custom ranges up to 31 days, last 12 months only).", "Choose comma-separated values (CSV) or extensible markup language (XML), click Generate report, then download it when it finishes processing."],
-      source: { label: "Visa Acceptance for SMB: Get started with reports", url: "https://docs.visaacceptance.com/experience/merchant/reporting-txn-details/reporting-vassmb/get-started-reports-vassmb/" },
+      source: { label: "Visa Acceptance for SMB: Get started with reports", url: "https://docs.visaacceptance.com/smb/experience/merchant/reporting-txn-details/reporting-vassmb/get-started-reports-vassmb/" },
     },
     watch: "Reports are generated, not instant: set up recurring daily reports before the switch so the first day can be reconciled. Authorize.net keeps about three years of history, so download what you need to keep.",
   },
@@ -116,8 +116,8 @@ export const sideBySideTasks: SideBySideTask[] = [
     },
     vas: {
       path: "Settings > User management > Users > Add user",
-      steps: ["Sign in to the Visa Acceptance for SMB Portal.", "Click Settings, then the User management card under System Administration.", "On the Users tab, click Add user.", "Enter a unique login username, email address and phone number.", "Choose a role (View role permissions shows what it allows) and save."],
-      source: { label: "Visa Acceptance for SMB: User management", url: "https://docs.visaacceptance.com/experience/merchant/get-started/manage-accts-vassmb/user-management-manage-accts-vassmb/" },
+      steps: ["Sign in to the Visa Acceptance for SMB Portal.", "Click Settings, then the User management card under System Administration.", "On the Users tab, click Add user.", "Enter first name, last name, a unique username and email address, and phone number.", "Choose Select a role, review View role permissions, then click Add user."],
+      source: { label: "Visa Acceptance for SMB: User management", url: "https://docs.visaacceptance.com/smb/experience/merchant/get-started/manage-accts-vassmb/user-management-manage-accts-vassmb/" },
     },
     watch: "Authorize.net roles and individual permission ticks do not map one to one; check each role's permissions before inviting staff.",
   },
@@ -133,7 +133,7 @@ export const sideBySideTasks: SideBySideTask[] = [
     vas: {
       path: "Customers > Add customer",
       steps: ["Sign in to the Visa Acceptance for SMB Portal.", "Click Customers in the left navigation.", "Click Add customer and enter the required fields, card and billing address.", "Choose the shipping address option.", "Click Save customer."],
-      source: { label: "Visa Acceptance for SMB: Get started with customers", url: "https://docs.visaacceptance.com/experience/merchant/payments/payments-customer-vassmb/get-started-customers-vassmb/" },
+      source: { label: "Visa Acceptance for SMB: Get started with customers", url: "https://docs.visaacceptance.com/smb/experience/merchant/payments/payments-customer-vassmb/get-started-customers-vassmb/" },
     },
     watch: "This is for new customers only. Existing saved cards cannot be retyped; they move through a secure provider-to-provider transfer (see the stored data guide).",
   },
@@ -149,7 +149,7 @@ export const sideBySideTasks: SideBySideTask[] = [
     vas: {
       path: "Payment Center > Subscriptions > Create Subscription",
       steps: ["Sign in to the Visa Acceptance for SMB Portal.", "Choose Payment Center, then Subscriptions.", "Click Create Subscription and choose or create a customer.", "Enter the subscription name and choose an active plan (or create one).", "Choose the start date, review and save."],
-      source: { label: "Visa Acceptance for SMB: Create subscriptions", url: `${SMB}vas-smb-payment-center-user-guide/vas-smb-subscriptions-overview/vas-smb-creating-subscriptions.html` },
+      source: { label: "Visa Acceptance for SMB: Create subscriptions", url: `${SMB}merchant/payments/payments-vassmb/subscriptions-payments-vassmb/#create-subscriptions` },
     },
     watch: "Visa Acceptance needs a plan and a saved customer first; Automated Recurring Billing (ARB) subscriptions stood alone. Cancel the Authorize.net subscription only after the new one is set, so nobody is charged twice.",
   },
@@ -164,8 +164,8 @@ export const sideBySideTasks: SideBySideTask[] = [
     },
     vas: {
       path: "Payment Center > Invoices > Create Invoice",
-      steps: ["Sign in to the Visa Acceptance for SMB Portal.", "Choose Payment Center, then Invoices.", "Click Create Invoice and enter the customer name and email.", "Enter the invoice number, description, currency and due date.", "Add the price or items, then send."],
-      source: { label: "Visa Acceptance for SMB: Create single item invoices", url: `${SMB}vas-smb-payment-center-user-guide/vas-smb-invoices-overview/vas-smb-creating-invoices-overview/vas-smb-creating-single-item-invoices.html` },
+      steps: ["Sign in to the Visa Acceptance for SMB Portal.", "Choose Payment Center, then Invoices.", "Click Create Invoice and enter the customer name and email.", "Enter the invoice number, description, currency and due date.", "Choose Single and enter the price, or Itemized and add line items; save as draft or send immediately."],
+      source: { label: "Visa Acceptance for SMB: Create single item invoices", url: `${SMB}merchant/payments/payments-vassmb/invoices-payments-vassmb/#create-single-item-invoices` },
     },
     watch: "Open Authorize.net invoices stay payable there; recreate unpaid ones in Visa Acceptance with the same invoice number, then cancel the old one.",
   },

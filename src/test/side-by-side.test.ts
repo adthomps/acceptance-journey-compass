@@ -7,7 +7,7 @@ describe("side-by-side portal tasks", () => {
     expect(sideBySideTasks.length).toBeGreaterThanOrEqual(8);
     for (const t of sideBySideTasks) {
       expect(t.authnet.source.url).toMatch(/authorize\.net/);
-      expect(t.vas.source.url).toMatch(/visaacceptance\.com/);
+      expect(t.vas.source.url).toMatch(/^https:\/\/docs\.visaacceptance\.com\/smb\/experience\//);
       expect(t.authnet.steps.length).toBeGreaterThan(2);
       expect(t.vas.steps.length).toBeGreaterThan(2);
     }

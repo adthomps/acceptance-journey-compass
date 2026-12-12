@@ -16,12 +16,15 @@ const coreGuides: HowToGuide[] = [
     prerequisites: [`Admin access to the ${P}`, "A list of current Authorize.net users and what they do"],
     steps: [
       { id: "s1", title: "List who needs access", body: "Export or note every Authorize.net user, their role and whether they still need access.", authnetNote: "Authorize.net used Account Owner, Account Administrator and custom roles." },
-      { id: "s2", title: "Create roles", body: `In the ${P}, open account management and create roles such as Admin, Payments, Refunds and Reports only.` },
-      { id: "s3", title: "Invite users", body: "Invite each person by email and assign one role. Avoid shared logins." },
+      { id: "s2", title: "Review roles and permissions", body: `In the ${P}, choose Settings > User management, then Roles and Permissions. Review the available roles and select the least access each person needs; roles and permissions depend on your account configuration.` },
+      { id: "s3", title: "Invite users", body: "Choose Settings > User management > Users > Add user. Enter first name, last name, a unique username and email address, and phone number. Choose Select a role, review View role permissions, then click Add user. Avoid shared logins." },
       { id: "s4", title: "Turn on two-step sign-in", body: "Require two-step sign-in for every user, starting with admins." },
     ],
     verify: ["Each user can sign in and sees only the menus their role allows", "No shared or unused logins remain"],
     related: ["vt-basics", "reports-recon"],
+    sources: [
+      { label: "Visa Acceptance for SMB: User management", url: "https://docs.visaacceptance.com/smb/experience/merchant/get-started/manage-accts-vassmb/user-management-manage-accts-vassmb/" },
+    ],
   },
   {
     id: "vt-basics", track: "merchant", kind: "portal", area: "portal", minutes: 15,
@@ -31,14 +34,17 @@ const coreGuides: HowToGuide[] = [
     steps: [
       { id: "s1", title: "Set default fields", body: "Choose which fields staff must fill in (invoice number, customer email) and turn on address and security-code checks." },
       { id: "s1b", title: "Set receipts", body: "Add your business name, contact details and return policy to customer receipt emails, and choose who gets a copy.", authnetNote: "Authorize.net set receipts under Settings > Email Receipts." },
-      { id: "s2", title: "Run a test sale", body: "Open the Virtual Terminal, enter a test card and amount, and submit. Note the request ID shown." , authnetNote: "Authorize.net showed a Transaction ID; Visa Acceptance uses a request ID instead." },
-      { id: "s3", title: "Void before settlement", body: "Find the sale the same day and void it so it never settles." },
-      { id: "s4", title: "Refund after settlement", body: "For a settled sale, open it and issue a full or partial refund." },
+      { id: "s2", title: "Run a test sale", body: "In the sandbox, choose Payment Center > Transactions > Take a Payment. Choose Quick payment (non-itemized), enter currency, amount, test card details and billing address, then click Charge. Record the transaction identifier shown." , authnetNote: "Authorize.net displayed a Transaction ID; the SMB portal also displays a transaction identifier. Keep each system’s identifier separate." },
+      { id: "s3", title: "Void before settlement", body: "Choose Payment Center > Transactions, open the pending transaction, click Void, and confirm. This is available only before settlement." },
+      { id: "s4", title: "Refund after settlement", body: "Choose Payment Center > Transactions, open the settled transaction, click Refund, choose a full or partial amount, and confirm." },
       { id: "s5", title: "Save a customer for repeat orders (optional)", body: "If staff re-charge regular customers, save the card as a customer token at the end of the sale instead of re-keying it next time." },
-      { id: "s6", title: "Train staff on the new IDs", body: "Show staff where the request ID appears and use it when looking up, refunding or discussing a payment with support." },
+      { id: "s6", title: "Train staff on the new IDs", body: "Show staff where the transaction identifier appears in Payment Center and use it when looking up, refunding or discussing a payment with support." },
     ],
     verify: ["The sale, void and refund all appear in transaction search", "The customer receipt arrives"],
     related: ["reports-recon", "users-roles"],
+    sources: [
+      { label: "Visa Acceptance for SMB: Take, refund and void payments", url: "https://docs.visaacceptance.com/smb/experience/merchant/payments/payments-vassmb/transactions-payments-vassmb/" },
+    ],
   },
   {
     id: "reports-recon", track: "merchant", kind: "portal", area: "portal", minutes: 30,
@@ -46,15 +52,19 @@ const coreGuides: HowToGuide[] = [
     summary: "Search transactions and rebuild the settlement reports your finance team relies on.",
     prerequisites: ["A user with Reports permission", "Your current Authorize.net report list"],
     steps: [
-      { id: "s1", title: "Search a transaction", body: "Use transaction search by date, amount, card last four or request ID." },
+      { id: "s1", title: "Search a transaction", body: "Choose Payment Center > Transactions. Search by customer name, date, transaction identifier, amount or card last four digits. Combine date range, source, type and status filters, then open the matching transaction." },
       { id: "s2", title: "Match your old reports", body: "For each Authorize.net report, pick the closest Visa Acceptance report (payment batch detail, transaction request)." },
       { id: "s2b", title: "Map batch and settlement IDs", body: "Note how your accounting tool matched Authorize.net batch IDs; match deposits to the Payment Batch Detail report instead.", authnetNote: "Authorize.net grouped settlements by batch ID in the Settled Transactions view." },
-      { id: "s3", title: "Schedule exports", body: "Subscribe to the reports you need daily and choose CSV for your accounting tool." },
+      { id: "s3", title: "Schedule exports", body: "Choose Reports > Create report, select Report type and enter a report name. Choose Daily, Weekly, Monthly or One-time, configure the time range, choose CSV or XML, then click Generate report. Wait for processing before downloading." },
       { id: "s4", title: "Reconcile one full cycle", body: "Compare report totals with your bank deposits for at least one settlement cycle." },
       { id: "s5", title: "Keep the old history", body: "Download Authorize.net reports and transaction history you must keep for refunds, disputes and audits before closing that account; it does not move." },
     ],
     verify: ["Report totals match bank deposits", "Finance receives the scheduled files"],
     related: ["vt-basics"],
+    sources: [
+      { label: "Visa Acceptance for SMB: Search transactions", url: "https://docs.visaacceptance.com/smb/experience/merchant/payments/payments-vassmb/transactions-payments-vassmb/" },
+      { label: "Visa Acceptance for SMB: Create reports", url: "https://docs.visaacceptance.com/smb/experience/merchant/reporting-txn-details/reporting-vassmb/get-started-reports-vassmb/" },
+    ],
   },
   {
     id: "fraud-rules", track: "merchant", kind: "portal", area: "portal", minutes: 45,
@@ -78,10 +88,10 @@ const coreGuides: HowToGuide[] = [
     prerequisites: [`Access to the ${P}`, "Pay by Link enabled on your account", "For the API option: sandbox keys (see the sandbox guide)"],
     steps: [
       { id: "s1", title: "Choose the link type", body: "Fixed price for a product, deposit or invoice amount; customer-set amount for donations or open balances. Fixed-price links can carry line items, tax and discounts.", authnetNote: "Replaces Authorize.net payment buttons, Simple Checkout and emailed payment form links." },
-      { id: "s2", title: "Create the link in the portal", body: "Open Pay by Link, enter the product name, price and currency (or allow the customer to set the amount), choose whether to ask for phone and shipping, and save." },
+      { id: "s2", title: "Create the link in the portal", body: "Choose Payment Center > Pay by Link > Create Payment Link. Choose Fixed-Price or Donation, enter the item name, description, amount or minimum amount, and currency. Configure optional phone and shipping collection, then create the link." },
       { id: "s3", title: "Or create it by API", body: "From your server, post the link details. purchaseNumber must be unique per link; the response holds the shareable URL in purchaseInformation.paymentLink.", snippet: `POST https://apitest.cybersource.com/ipl/v2/payment-links\n{\n  "processingInformation": { "linkType": "PURCHASE" },\n  "purchaseInformation": { "purchaseNumber": "YOUR-UNIQUE-LINK-NUMBER" },\n  "orderInformation": {\n    "amountDetails": { "totalAmount": "60.00", "currency": "USD" },\n    "lineItems": [{ "productName": "YOUR-PRODUCT", "unitPrice": "60.00" }]\n  }\n}` },
       { id: "s4", title: "Share as a link", body: "Paste the link into emails, texts, chat messages or invoices." },
-      { id: "s5", title: "Share as a QR code", body: "Download the QR code for counters, flyers, menus or printed invoices." },
+      { id: "s5", title: "Share as a QR code", body: "Create a QR code from the copied payment link for counters, flyers, menus or printed invoices. Check that it opens the same link on a phone; the SMB guide confirms QR sharing but does not specify a portal download button." },
       { id: "s6", title: "Add a button to your site", body: "Paste the button code into your website builder's HTML block.", snippet: `<a href="https://YOUR-PAY-BY-LINK-URL" style="display:inline-block;padding:12px 20px;border-radius:6px;background:#1a56db;color:#fff;text-decoration:none">Pay now</a>` },
       { id: "s7", title: "List every live Authorize.net link and button", body: "Record each Simple Checkout button, payment form link and emailed payment link: what it sells, the amount or whether the customer sets it, and everywhere it appears (web pages, email templates, chat replies, printed QR codes).", authnetNote: "These keep taking payments on Authorize.net until you remove them, and fail once that account closes." },
       { id: "s8", title: "Recreate each one as a Pay by Link", body: "Create a matching Pay by Link for each row, with the same product name, price or customer-set amount, and the same fields collected. Note the new link next to the old one in your list." },
@@ -90,6 +100,9 @@ const coreGuides: HowToGuide[] = [
     ],
     verify: ["A test payment through the link shows in transaction search", "The QR code opens the same page on a phone", "No page, email template or printed item still points to Authorize.net"],
     related: ["replace-button", "invoicing-setup", "unified-checkout"],
+    sources: [
+      { label: "Visa Acceptance for SMB: Create, share and deactivate Pay by Link", url: "https://docs.visaacceptance.com/smb/experience/merchant/payments/payments-vassmb/pay-by-link-payments-vassmb/" },
+    ],
   },
   {
     id: "replace-button", track: "merchant", kind: "lowcode", area: "hosted", minutes: 20,
@@ -114,10 +127,10 @@ const coreGuides: HowToGuide[] = [
     steps: [
       { id: "s1", title: "Brand the invoice", body: "Upload your logo and set colors, business details and footer text." },
       { id: "s2", title: "Set reminders", body: "Choose when unpaid invoices get reminder emails." },
-      { id: "s3", title: "Send a test invoice", body: "Send one to yourself and pay it with a test card." },
+      { id: "s3", title: "Send a test invoice", body: "In the sandbox, choose Payment Center > Invoices > Create Invoice. Enter your customer name and email, invoice basics and price or line items, then send it to yourself and pay with a sandbox test card." },
       { id: "s4", title: "Export every open Authorize.net invoice", body: "List each unpaid or partly paid invoice: invoice number, customer name and email, line items, amount due, due date, and the date it was sent. Save the list as your recreate-and-cancel worksheet.", authnetNote: "Authorize.net invoice payment links stop working once that account closes, so open invoices cannot simply run out on their own." },
       { id: "s5", title: "Decide per invoice: let it finish or move it", body: "Invoices due before your cutover date can stay on Authorize.net while it is still open. Anything due later, or still unpaid at the freeze date, is recreated in Visa Acceptance." },
-      { id: "s6", title: "Recreate the invoice in Visa Acceptance", body: "In the Visa Acceptance for SMB Portal, create a new invoice with the same customer, line items, amount due and due date. Put the old Authorize.net invoice number in the description or reference so finance can match them." },
+      { id: "s6", title: "Recreate the invoice in Visa Acceptance", body: "Choose Payment Center > Invoices > Create Invoice. Enter the customer name and email, a unique invoice number, description, currency and due date. Choose Single or Itemized and recreate only the remaining balance due. Keep the old Authorize.net invoice number in your worksheet or description so finance can match them; save as draft or send immediately." },
       { id: "s7", title: "Cancel the Authorize.net invoice", body: "Right after the new invoice is sent, cancel the old one in the Authorize.net Merchant Interface so the customer cannot pay twice. Record the old and new invoice numbers side by side in your worksheet.", authnetNote: "Do this one invoice at a time: recreate, send, then cancel, never cancel first." },
       { id: "s8", title: "Tell the customer", body: "Send a short note with the new invoice: the previous invoice link no longer works, and this replaces it. Support should know to point any late payers to the new link." },
       { id: "s9", title: "Reconcile and close out", body: "Before closing Authorize.net, confirm every row in the worksheet is either paid on Authorize.net or recreated and cancelled, and check no payment landed on both." },
@@ -125,6 +138,9 @@ const coreGuides: HowToGuide[] = [
     risk: "Medium risk: open invoices carry money owed. Cancelling before recreating loses the request; recreating without cancelling lets a customer pay twice.",
     verify: ["The test invoice arrives branded and can be paid", "A reminder is sent on schedule", "Every open Authorize.net invoice is paid, or recreated in Visa Acceptance and cancelled in Authorize.net", "No customer paid the same invoice on both systems"],
     related: ["pay-by-link", "recurring-move"],
+    sources: [
+      { label: "Visa Acceptance for SMB: Create, send and cancel invoices", url: "https://docs.visaacceptance.com/smb/experience/merchant/payments/payments-vassmb/invoices-payments-vassmb/" },
+    ],
   },
   {
     id: "recurring-move", track: "merchant", kind: "lowcode", area: "hosted", minutes: 240,
@@ -138,12 +154,15 @@ const coreGuides: HowToGuide[] = [
       { id: "s3", title: "Design plans", body: "Group subscriptions by amount, currency and interval (for example 29.99 USD monthly). Create one plan per group; one-off amounts can use a plan with an amount override.", authnetNote: "ARB had no plans: every subscription stood alone, so this grouping is new work." },
       { id: "s4", title: "Map the schedule fields", body: "Interval unit and length → billing period; totalOccurrences → number of billing cycles (9999 means no end); trial occurrences and amount → a trial period; next charge date → subscription start date." },
       { id: "s5", title: "Freeze Authorize.net", body: "Pick a window with as few charges due as possible, suspend ARB subscriptions (portal or ARBUpdateSubscriptionRequest), and stop creating new ones." },
-      { id: "s6", title: "Create subscriptions", body: "Create each subscription on the new customer token with the plan and the next charge date as its start. Use the portal for a few, the API for many.", snippet: `POST /rbs/v1/subscriptions\n{\n  "subscriptionInformation": { "planId": "PLAN_ID", "name": "Gold monthly", "startDate": "2027-01-15" },\n  "paymentInformation": { "customer": { "id": "NEW_TMS_CUSTOMER_ID" } }\n}` },
+      { id: "s6", title: "Create subscriptions", body: "Create each subscription on the new customer token with the plan and the next charge date as its start. In the portal, choose Payment Center > Subscriptions > Create Subscription, choose or create a customer, select an active plan and start date, then review and save. Use the API for larger batches.", snippet: `POST /rbs/v1/subscriptions\n{\n  "subscriptionInformation": { "planId": "PLAN_ID", "name": "Gold monthly", "startDate": "2027-01-15" },\n  "paymentInformation": { "customer": { "id": "NEW_TMS_CUSTOMER_ID" } }\n}` },
       { id: "s7", title: "Reconcile and cancel the old ones", body: "Compare counts, amounts and next charge dates on both sides, then cancel the Authorize.net subscriptions." },
       { id: "s8", title: "Watch the first cycle", body: "Check every charge in the first billing cycle for duplicates, misses and declines; have a refund plan ready." },
     ],
     verify: ["Subscription counts, amounts and next charge dates match on both sides", "No customer is charged twice or missed in the first cycle", "All Authorize.net subscriptions are cancelled"],
     related: ["stored-data-plan", "cim-tokens", "arb-api"],
+    sources: [
+      { label: "Visa Acceptance for SMB: Create and manage subscriptions", url: "https://docs.visaacceptance.com/smb/experience/merchant/payments/payments-vassmb/subscriptions-payments-vassmb/" },
+    ],
   },
 
   {
@@ -234,6 +253,9 @@ const coreGuides: HowToGuide[] = [
     ],
     verify: ["Every active profile has a new token in the mapping", "A test charge on moved tokens succeeds", "No system still sends CIM profile IDs"],
     related: ["stored-data-plan", "recurring-move", "rest-payment"],
+    sources: [
+      { label: "Visa Acceptance for SMB: Add customers and payment methods", url: "https://docs.visaacceptance.com/smb/experience/merchant/payments/payments-customer-vassmb/get-started-customers-vassmb/" },
+    ],
   },
 
   {
@@ -818,44 +840,44 @@ const coreGuides: HowToGuide[] = [
       {
         id: "s3", title: "Verify your profile and time zone",
         body: "Go to Settings > My profile. Verify your email address and mobile number, set a strong unique password, and choose your business time zone. The time zone affects transaction times, reports, scheduled payments and notifications; changed contact details remain unverified until you complete the verification code step.",
-        action: { label: "Open the My Profile instructions", url: "https://docs.visaacceptance.com/experience/merchant/get-started/manage-accts-vassmb/my-profile-manage-accts-vassmb/" },
+        action: { label: "Open the My Profile instructions", url: "https://docs.visaacceptance.com/smb/experience/merchant/get-started/manage-accts-vassmb/my-profile-manage-accts-vassmb/" },
       },
       {
         id: "s4", title: "Complete your business details and branding",
         body: "Go to Settings > My business. Check the business name, phone number with country code, email address and website. Upload your logo as GIF, PNG, SVG or JPEG, no larger than 2 MB. These details can appear on receipts, invoices and customer communications.",
         authnetNote: "Authorize.net kept business details under Account > Settings > Business Information.",
-        action: { label: "Open the My Business instructions", url: "https://docs.visaacceptance.com/experience/merchant/get-started/manage-accts-vassmb/my-business-manage-accts-vassmb/" },
+        action: { label: "Open the My Business instructions", url: "https://docs.visaacceptance.com/smb/experience/merchant/get-started/manage-accts-vassmb/my-business-manage-accts-vassmb/" },
       },
       {
         id: "s5", title: "Set the default currency",
         body: "Go to Settings > Payments. Choose the default currency used for amounts in dashboards and reports, then save. USD and CAD are listed in the current SMB settings guide; other supported currencies can still be used for individual transactions, with conversion rates where applicable.",
-        action: { label: "Open Payment Settings instructions", url: "https://docs.visaacceptance.com/experience/merchant/get-started/manage-accts-vassmb/payment-settings-manage-accts-vassmb/" },
+        action: { label: "Open Payment Settings instructions", url: "https://docs.visaacceptance.com/smb/experience/merchant/get-started/manage-accts-vassmb/payment-settings-manage-accts-vassmb/" },
       },
       {
         id: "s6", title: "Confirm the payment tools your team needs",
         body: "Open Payment Center and check the tabs for Transactions, Invoices, Pay by Link and Subscriptions. Use Transactions > Take a Payment for Virtual Terminal-style phone or counter payments. If a contracted tool is absent, ask your administrator or Visa Acceptance to check product enablement and permissions.",
-        action: { label: "Open the Payment Center guide", url: "https://docs.visaacceptance.com/experience/merchant/payments/payments-vassmb/get-started-payments-vassmb/" },
+        action: { label: "Open the Payment Center guide", url: "https://docs.visaacceptance.com/smb/experience/merchant/payments/payments-vassmb/get-started-payments-vassmb/" },
       },
       {
         id: "s7", title: "Set up each user with the least access needed",
         body: "Go to Settings > User management. Review Roles & Permissions first, then add each person with an individual email and an appropriate role. Current documentation lists Owner, Admin and Limit roles, but available roles and permissions vary by account. Disable users for temporary access removal; delete only when permanent removal is intended.",
         authnetNote: "Authorize.net used Account Owner, Account Administrator and custom roles.",
-        action: { label: "Open User Management instructions", url: "https://docs.visaacceptance.com/experience/merchant/get-started/manage-accts-vassmb/user-management-manage-accts-vassmb/" },
+        action: { label: "Open User Management instructions", url: "https://docs.visaacceptance.com/smb/experience/merchant/get-started/manage-accts-vassmb/user-management-manage-accts-vassmb/" },
       },
       {
         id: "s8", title: "Create environment-specific API keys only if you need them",
         body: "If a website or back-office system will call the APIs, go to Settings > Integrations in the sandbox first and create a sandbox REST key. Repeat in production only when you are ready to go live. Never reuse a key across environments. Choose Shared Secret or Certificate with your developer, store each secret or .p12 private key in an approved secrets manager, and never put it in browser code. Current documentation states that keys expire after three years; record each expiry and rotation owner. Portal-only teams can skip this step.",
-        action: { label: "Open Integrations instructions", url: "https://docs.visaacceptance.com/experience/merchant/get-started/manage-accts-vassmb/integrations-manage-accts-vassmb/" },
+        action: { label: "Open Integrations instructions", url: "https://docs.visaacceptance.com/smb/experience/merchant/get-started/manage-accts-vassmb/integrations-manage-accts-vassmb/" },
       },
       {
         id: "s9", title: "Run one approved live payment",
         body: "Only after production activation and a sandbox rehearsal, open Payment Center > Transactions > Take a Payment. Enter the approved small amount and real card details, then choose Charge. Never use published sandbox card numbers in production. Record the request ID and confirm that the transaction has the expected status.",
-        action: { label: "Open transaction instructions", url: "https://docs.visaacceptance.com/experience/merchant/payments/payments-vassmb/transactions-payments-vassmb/" },
+        action: { label: "Open transaction instructions", url: "https://docs.visaacceptance.com/smb/experience/merchant/payments/payments-vassmb/transactions-payments-vassmb/" },
       },
       {
         id: "s10", title: "Complete the live-payment check",
         body: "Void the check transaction while it is still pending, or refund it after settlement, according to your agreed plan. Confirm the original transaction and void or refund in Transactions, check the customer receipt and business details, and include the activity in your reconciliation. Do not close Authorize.net access needed for historical lookups or refunds of older sales.",
-        action: { label: "Review void and refund behavior", url: "https://docs.visaacceptance.com/experience/merchant/payments/payments-vassmb/transactions-payments-vassmb/" },
+        action: { label: "Review void and refund behavior", url: "https://docs.visaacceptance.com/smb/experience/merchant/payments/payments-vassmb/transactions-payments-vassmb/" },
       },
       {
         id: "s11", title: "Hand over and finish the cutover",
@@ -872,13 +894,13 @@ const coreGuides: HowToGuide[] = [
     ],
     related: ["users-roles", "vt-basics", "reports-recon", "fraud-rules"],
     sources: [
-      { label: "Getting started with account settings", url: "https://docs.visaacceptance.com/experience/merchant/get-started/manage-accts-vassmb/get-started-manage-accts-vassmb/" },
-      { label: "My Profile", url: "https://docs.visaacceptance.com/experience/merchant/get-started/manage-accts-vassmb/my-profile-manage-accts-vassmb/" },
-      { label: "My Business", url: "https://docs.visaacceptance.com/experience/merchant/get-started/manage-accts-vassmb/my-business-manage-accts-vassmb/" },
-      { label: "Payment Settings", url: "https://docs.visaacceptance.com/experience/merchant/get-started/manage-accts-vassmb/payment-settings-manage-accts-vassmb/" },
-      { label: "User Management", url: "https://docs.visaacceptance.com/experience/merchant/get-started/manage-accts-vassmb/user-management-manage-accts-vassmb/" },
-      { label: "Integrations", url: "https://docs.visaacceptance.com/experience/merchant/get-started/manage-accts-vassmb/integrations-manage-accts-vassmb/" },
-      { label: "Payment Center", url: "https://docs.visaacceptance.com/experience/merchant/payments/payments-vassmb/overview-payments-vassmb/" },
+      { label: "Getting started with account settings", url: "https://docs.visaacceptance.com/smb/experience/merchant/get-started/manage-accts-vassmb/get-started-manage-accts-vassmb/" },
+      { label: "My Profile", url: "https://docs.visaacceptance.com/smb/experience/merchant/get-started/manage-accts-vassmb/my-profile-manage-accts-vassmb/" },
+      { label: "My Business", url: "https://docs.visaacceptance.com/smb/experience/merchant/get-started/manage-accts-vassmb/my-business-manage-accts-vassmb/" },
+      { label: "Payment Settings", url: "https://docs.visaacceptance.com/smb/experience/merchant/get-started/manage-accts-vassmb/payment-settings-manage-accts-vassmb/" },
+      { label: "User Management", url: "https://docs.visaacceptance.com/smb/experience/merchant/get-started/manage-accts-vassmb/user-management-manage-accts-vassmb/" },
+      { label: "Integrations", url: "https://docs.visaacceptance.com/smb/experience/merchant/get-started/manage-accts-vassmb/integrations-manage-accts-vassmb/" },
+      { label: "Payment Center", url: "https://docs.visaacceptance.com/smb/experience/merchant/payments/payments-vassmb/overview-payments-vassmb/" },
       { label: "Production activation (go live)", url: "https://support.visaacceptance.com/knowledgebase/knowledgearticle/?code=000002034" },
     ],
   },

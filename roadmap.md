@@ -18,3 +18,5 @@
 - [x] Build the acquiring partner Solution registration and per-merchant onboarding guide, link it to rollout phase 1, and verify sources, exports, tests, and preview.
 - [x] Spell out abbreviations across guides, plans, comparisons, page copy, and exports while preserving code and official names.
 - [x] Write sourced acquiring partner phase 2 (hierarchy, roles, credentials) and phase 3 (boarding) guides.
+
+- [x] Align SMB portal references and task instructions with the canonical SMB documentation hub; verify sources, tests and preview.
