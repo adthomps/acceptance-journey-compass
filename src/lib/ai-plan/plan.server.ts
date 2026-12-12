@@ -1,3 +1,4 @@
+import { cartById } from "@/lib/migration/content";
 import { describeSetup, type AiPlan, type AiPlanResult, type PlanRisk, type PlanStep, type Setup } from "./schema";
 
 /**
@@ -60,6 +61,11 @@ export function mockPlan(s: Setup): AiPlan {
   if (s.hosted.includes("payment-button") || s.hosted.includes("payment-links")) {
     steps.push({ guideId: guideFor(s.track, "replace-button"), title: "Recreate payment buttons and links with Pay by Link", why: "No code needed: share links, QR codes or HTML button code.", area: "hosted", effort: "Low" });
     risks.push({ level: "Medium", risk: "Old buttons, links and printed QR codes keep pointing to Authorize.net.", mitigation: "List every place they appear and replace them before closing Authorize.net." });
+  }
+  const cart = s.track === "merchant" && s.cart ? cartById(s.cart) : undefined;
+  if (cart) {
+    steps.push({ guideId: cart.guideId, title: `Switch ${cart.name} to its Visa Acceptance payment option`, why: cart.desc, area: "hosted", effort: cart.id === "adobe-commerce" || cart.id === "salesforce" ? "High" : "Medium" });
+    risks.push({ level: "Medium", risk: `Saved cards and renewals inside ${cart.name} keep using Authorize.net.`, mitigation: "Move saved cards through the provider export before removing the old plugin." });
   }
   const legacy = s.api.filter((a) => a === "aim" || a === "soap");
   if (legacy.length) {

@@ -1,4 +1,4 @@
-import type { AreaGuide, Audience, Mapping, Resource } from "./types";
+import type { Cart, AreaGuide, Audience, Mapping, Resource } from "./types";
 
 export const mappings: Mapping[] = [
   // Portal
@@ -28,6 +28,11 @@ export const mappings: Mapping[] = [
   { id: "invoicing", guideId: "invoicing-setup", area: "hosted", audience: "merchant", authnet: "Invoicing (Merchant Interface)", vas: "Invoicing (Visa Acceptance for SMB Portal + Invoicing API)", notes: "Recreate templates, branding and reminder schedule.", effort: "Low" },
   { id: "paylink", guideId: "pay-by-link", area: "hosted", audience: "merchant", authnet: "Payment links via invoice/hosted form", vas: "Pay by Link", notes: "No code needed: create fixed or variable amount links in the Visa Acceptance for SMB Portal, then share them as a URL (site, email, text or chat), a QR code (counter, flyer, invoice) or a button on your site.", effort: "Low" },
   { id: "simple-checkout", guideId: "replace-button", area: "hosted", audience: "merchant", authnet: "Authorize.net Payment Button / Simple Checkout", vas: "Pay by Link button, or Unified Checkout for a full checkout", notes: "Pick by effort: paste HTML button code onto your site, use a link or QR code with no code at all, or move to Unified Checkout when you need a cart and wallets (needs a small server call).", effort: "Low" },
+  { id: "cart-shopify", guideId: "cart-shopify", area: "hosted", audience: "merchant", authnet: "Shopify: Authorize.net as a third-party payment provider", vas: "Visa Acceptance payment option for Shopify (confirm with Visa Acceptance)", notes: "Swap the payment provider in Shopify settings; saved cards stay with the old provider unless moved.", effort: "Low" },
+  { id: "cart-woocommerce", guideId: "cart-woocommerce", area: "hosted", audience: "merchant", authnet: "WooCommerce Authorize.net gateway plugin", vas: "Visa Acceptance plugin for WooCommerce (confirm with Visa Acceptance)", notes: "Install the new plugin, test in sandbox mode, then disable the old gateway; check WooCommerce Subscriptions renewals.", effort: "Medium" },
+  { id: "cart-opencart", guideId: "cart-opencart", area: "hosted", audience: "merchant", authnet: "OpenCart Authorize.net (AIM/SIM) payment extension", vas: "Visa Acceptance extension for OpenCart (confirm with Visa Acceptance)", notes: "Older OpenCart extensions often use AIM or SIM: replace the extension rather than reconfigure it.", effort: "Medium" },
+  { id: "cart-adobe-commerce", guideId: "cart-adobe-commerce", area: "hosted", audience: "merchant", authnet: "Adobe Commerce (Magento) Authorize.net module", vas: "Visa Acceptance module for Adobe Commerce (confirm with Visa Acceptance)", notes: "Install with Composer on staging first; vaulted cards and admin orders need retesting.", effort: "High" },
+  { id: "cart-salesforce", guideId: "cart-salesforce", area: "hosted", audience: "merchant", authnet: "Salesforce Commerce Cloud Authorize.net cartridge or adapter", vas: "Visa Acceptance cartridge for Salesforce Commerce Cloud (confirm with Visa Acceptance)", notes: "Add the cartridge to the site path, configure site preferences per site, and test on a sandbox instance.", effort: "High" },
   { id: "arb-portal", guideId: "recurring-move", area: "portal", audience: "merchant", authnet: "Merchant Interface > Recurring Billing (ARB subscriptions created by hand)", vas: "Visa Acceptance for SMB Portal > Recurring Billing (plans and subscriptions)", notes: "High risk: each ARB subscription is standalone, but Visa Acceptance groups them under plans. Group by amount and interval, then recreate on moved card tokens during a freeze window.", effort: "High" },
   { id: "cim-portal", guideId: "stored-data-plan", area: "portal", audience: "merchant", authnet: "Merchant Interface > Customer Information Manager (saved customers and cards)", vas: "Visa Acceptance for SMB Portal > Customers (Token Management Service)", notes: "High risk: saved cards cannot be copied or re-keyed. They move only through a secure provider-to-provider export and import, which needs weeks of lead time.", effort: "High" },
   { id: "arb", guideId: "recurring-move", area: "hosted", audience: "merchant", authnet: "Automated Recurring Billing (ARB)", vas: "Recurring Billing / Subscriptions (Plans + Subscriptions API)", notes: "Move schedules with token move; avoid double-charging at cutover.", effort: "High" },
@@ -254,3 +259,14 @@ export function mappingsFor(track: Audience): Mapping[] {
   if (track === "merchant") return mappings.filter((m) => m.audience === "merchant");
   return [...mappings.filter((m) => m.audience === track), ...mappings.filter((m) => m.audience === "merchant")];
 }
+
+/** Shopping carts and ISV platforms with their own move guide (merchant path only); "other" is the general path. */
+export const carts: Cart[] = [
+  { id: "shopify", name: "Shopify", desc: "Change the payment provider in your Shopify store settings.", guideId: "cart-shopify" },
+  { id: "woocommerce", name: "WooCommerce", desc: "Replace the Authorize.net gateway plugin in WordPress.", guideId: "cart-woocommerce" },
+  { id: "opencart", name: "OpenCart", desc: "Replace the Authorize.net payment extension.", guideId: "cart-opencart" },
+  { id: "adobe-commerce", name: "Adobe Commerce (Magento)", desc: "Swap the Authorize.net module for the Visa Acceptance module.", guideId: "cart-adobe-commerce" },
+  { id: "salesforce", name: "Salesforce Commerce Cloud", desc: "Swap the Authorize.net cartridge for the Visa Acceptance cartridge.", guideId: "cart-salesforce" },
+  { id: "other", name: "Other cart or platform", desc: "Check for a Visa Acceptance plugin, ask your provider, or use Pay by Link or Unified Checkout.", guideId: "cart-other" },
+];
+export const cartById = (id: string): Cart | undefined => carts.find((c) => c.id === id);

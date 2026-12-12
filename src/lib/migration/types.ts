@@ -1,6 +1,9 @@
 export type Effort = "Low" | "Medium" | "High";
 export type AreaId = "portal" | "portfolio" | "integration" | "onboarding" | "hosted" | "api";
 export type Audience = "merchant" | "acquirer" | "integrator";
+/** Shopping cart or ISV platform a merchant takes payments through; "other" covers everything else. */
+export type CartId = "shopify" | "woocommerce" | "opencart" | "adobe-commerce" | "salesforce" | "other";
+export interface Cart { id: CartId; name: string; desc: string; guideId: string }
 
 export interface Mapping {
   id: string;

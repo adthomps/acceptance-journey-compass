@@ -5,7 +5,7 @@ import { memoryPlanStore } from "@/lib/plans/store";
 import { ExportMenu } from "@/components/migration/ExportMenu";
 import { EffortBadge } from "@/components/migration/EffortBadge";
 import { answersSearchSchema } from "@/lib/migration/answers";
-import { guides } from "@/lib/migration/content";
+import { cartById, guides } from "@/lib/migration/content";
 import { recommendForTrack, type Boarding, type CredentialModel, type IntegrationType, type Team, type Usage } from "@/lib/migration/recommend";
 import { areaSegment, isTrack, trackLabel } from "@/lib/migration/track";
 
@@ -46,8 +46,10 @@ function Plan() {
     ...(track === "acquirer" && ["manual", "api", "both"].includes(s.boarding ?? "") ? { boarding: s.boarding as Boarding } : {}),
     ...(track === "integrator" && ["api", "hosted", "plugin"].includes(s.integration ?? "") ? { integration: s.integration as IntegrationType } : {}),
     ...(track === "integrator" && ["per-merchant", "partner"].includes(s.credentials ?? "") ? { credentials: s.credentials as CredentialModel } : {}),
+    ...(track === "merchant" && s.cart && cartById(s.cart) ? { cart: cartById(s.cart)!.id } : {}),
   };
   const r = recommendForTrack(track, answers);
+  const cart = "cart" in answers && answers.cart ? cartById(answers.cart) : undefined;
 
   return (
     <main className="mx-auto max-w-4xl space-y-10 px-4 py-10">
@@ -77,6 +79,13 @@ function Plan() {
           ))}
         </div>
       </section>
+
+      {cart && (
+        <section>
+          <h2 className="mb-3 text-xl font-semibold">Your shopping cart</h2>
+          <p className="text-muted-foreground">{cart.desc} <Link to="/$track/guides/$guideId" params={{ track, guideId: cart.guideId }} className="text-primary hover:underline">Open the {cart.name} guide</Link></p>
+        </section>
+      )}
 
       <section>
         <h2 className="mb-3 text-xl font-semibold">Phases</h2>

@@ -6,6 +6,8 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
+import { carts } from "@/lib/migration/content";
+import type { CartId } from "@/lib/migration/types";
 import type { Boarding, CredentialModel, IntegrationType, Team, Usage } from "@/lib/migration/recommend";
 
 export const Route = createFileRoute("/$track/assess")({
@@ -48,6 +50,7 @@ function Assess() {
   const [team, setTeam] = useState<Team>("none");
   const [merchants, setMerchants] = useState("");
   const [cards, setCards] = useState(false);
+  const [cart, setCart] = useState<CartId | "none">("none");
 
   const toggle = (u: Usage, on: boolean) => setUsage((x) => (on ? [...x, u] : x.filter((y) => y !== u)));
 
@@ -63,6 +66,7 @@ function Assess() {
         ...(partner && n > 0 ? { merchants: n } : {}),
         ...(acquirer ? { boarding } : {}),
         ...(integrator ? { integration, credentials } : {}),
+        ...(!partner && cart !== "none" ? { cart } : {}),
       },
     });
   };
@@ -115,6 +119,18 @@ function Assess() {
           </div>
         ))}
       </section>
+
+      {!partner && (
+        <section className="space-y-3">
+          <h2 className="font-semibold">Which shopping cart or platform do you take payments through?</h2>
+          <RadioGroup value={cart} onValueChange={(v) => setCart(v as CartId | "none")} className="grid gap-2 sm:grid-cols-2">
+            <div className="flex items-center gap-2"><RadioGroupItem value="none" id="cart-none" /><Label htmlFor="cart-none">No cart or platform</Label></div>
+            {carts.map((c) => (
+              <div key={c.id} className="flex items-center gap-2"><RadioGroupItem value={c.id} id={`cart-${c.id}`} /><Label htmlFor={`cart-${c.id}`}>{c.name}</Label></div>
+            ))}
+          </RadioGroup>
+        </section>
+      )}
 
       <section className="space-y-3">
         <h2 className="font-semibold">{partner ? "3." : "2."} What development help do you have?</h2>

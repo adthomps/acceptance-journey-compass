@@ -15,6 +15,8 @@ export const setupSchema = z.object({
     "acq-boarding-manual", "acq-boarding-api", "acq-reseller-portal", "acq-pricing", "acq-support", "acq-reporting",
     "int-per-merchant-keys", "int-solution-id", "int-plugin", "int-onboarding", "int-webhooks", "int-merchant-comms",
   ])).max(12),
+  /** Merchant only: shopping cart or platform payments run through. */
+  cart: z.enum(["shopify", "woocommerce", "opencart", "adobe-commerce", "salesforce", "other"]).optional(),
   merchants: z.string().max(40),
   deadline: z.string().max(80),
   notes: z.string().max(2000),
@@ -40,6 +42,7 @@ export function describeSetup(s: Setup): string {
     `Hosted integrations used: ${s.hosted.length ? s.hosted.join(", ") : "none listed"}`,
     `API / direct integrations used: ${s.api.length ? s.api.join(", ") : "none listed"}`,
   ];
+  if (s.track === "merchant" && s.cart) lines.push(`Shopping cart or platform: ${s.cart}`);
   if (s.track !== "merchant" && s.partner.length) lines.push(`Partner work: ${s.partner.join(", ")}`);
   if (s.track !== "merchant" && s.merchants) lines.push(`Merchants in portfolio: ${s.merchants}`);
   if (s.deadline) lines.push(`Target date: ${s.deadline}`);

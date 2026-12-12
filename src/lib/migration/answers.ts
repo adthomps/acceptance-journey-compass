@@ -8,5 +8,6 @@ export const answersSearchSchema = z.object({
   boarding: z.string().optional(),
   integration: z.string().optional(),
   credentials: z.string().optional(),
+  cart: z.string().optional(),
   cards: z.boolean().optional().catch(undefined),
 });

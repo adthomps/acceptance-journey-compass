@@ -26,6 +26,7 @@ import { Route as TrackAreaRouteImport } from './routes/$track.$area'
 import { Route as TrackAiPlanRouteImport } from './routes/$track.ai-plan'
 import { Route as TrackAskRouteImport } from './routes/$track.ask'
 import { Route as TrackAssessRouteImport } from './routes/$track.assess'
+import { Route as TrackCartsRouteImport } from './routes/$track.carts'
 import { Route as TrackCompareRouteImport } from './routes/$track.compare'
 import { Route as TrackGuidesRouteImport } from './routes/$track.guides'
 import { Route as TrackPlanRouteImport } from './routes/$track.plan'
@@ -121,6 +122,11 @@ const TrackAssessRoute = TrackAssessRouteImport.update({
   path: '/assess',
   getParentRoute: () => TrackRoute,
 } as any)
+const TrackCartsRoute = TrackCartsRouteImport.update({
+  id: '/carts',
+  path: '/carts',
+  getParentRoute: () => TrackRoute,
+} as any)
 const TrackCompareRoute = TrackCompareRouteImport.update({
   id: '/compare',
   path: '/compare',
@@ -184,6 +190,7 @@ export interface FileRoutesByFullPath {
   '/$track/ai-plan': typeof TrackAiPlanRoute
   '/$track/ask': typeof TrackAskRoute
   '/$track/assess': typeof TrackAssessRoute
+  '/$track/carts': typeof TrackCartsRoute
   '/$track/compare': typeof TrackCompareRoute
   '/$track/guides': typeof TrackGuidesRouteWithChildren
   '/$track/plan': typeof TrackPlanRoute
@@ -211,6 +218,7 @@ export interface FileRoutesByTo {
   '/$track/ai-plan': typeof TrackAiPlanRoute
   '/$track/ask': typeof TrackAskRoute
   '/$track/assess': typeof TrackAssessRoute
+  '/$track/carts': typeof TrackCartsRoute
   '/$track/compare': typeof TrackCompareRoute
   '/$track/plan': typeof TrackPlanRoute
   '/$track/resources': typeof TrackResourcesRoute
@@ -239,6 +247,7 @@ export interface FileRoutesById {
   '/$track/ai-plan': typeof TrackAiPlanRoute
   '/$track/ask': typeof TrackAskRoute
   '/$track/assess': typeof TrackAssessRoute
+  '/$track/carts': typeof TrackCartsRoute
   '/$track/compare': typeof TrackCompareRoute
   '/$track/guides': typeof TrackGuidesRouteWithChildren
   '/$track/plan': typeof TrackPlanRoute
@@ -269,6 +278,7 @@ export interface FileRouteTypes {
     | '/$track/ai-plan'
     | '/$track/ask'
     | '/$track/assess'
+    | '/$track/carts'
     | '/$track/compare'
     | '/$track/guides'
     | '/$track/plan'
@@ -296,6 +306,7 @@ export interface FileRouteTypes {
     | '/$track/ai-plan'
     | '/$track/ask'
     | '/$track/assess'
+    | '/$track/carts'
     | '/$track/compare'
     | '/$track/plan'
     | '/$track/resources'
@@ -323,6 +334,7 @@ export interface FileRouteTypes {
     | '/$track/ai-plan'
     | '/$track/ask'
     | '/$track/assess'
+    | '/$track/carts'
     | '/$track/compare'
     | '/$track/guides'
     | '/$track/plan'
@@ -473,6 +485,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof TrackAssessRouteImport
       parentRoute: typeof TrackRoute
     }
+    '/$track/carts': {
+      id: '/$track/carts'
+      path: '/carts'
+      fullPath: '/$track/carts'
+      preLoaderRoute: typeof TrackCartsRouteImport
+      parentRoute: typeof TrackRoute
+    }
     '/$track/compare': {
       id: '/$track/compare'
       path: '/compare'
@@ -558,6 +577,7 @@ interface TrackRouteChildren {
   TrackAiPlanRoute: typeof TrackAiPlanRoute
   TrackAskRoute: typeof TrackAskRoute
   TrackAssessRoute: typeof TrackAssessRoute
+  TrackCartsRoute: typeof TrackCartsRoute
   TrackCompareRoute: typeof TrackCompareRoute
   TrackGuidesRoute: typeof TrackGuidesRouteWithChildren
   TrackPlanRoute: typeof TrackPlanRoute
@@ -571,6 +591,7 @@ const TrackRouteChildren: TrackRouteChildren = {
   TrackAiPlanRoute: TrackAiPlanRoute,
   TrackAskRoute: TrackAskRoute,
   TrackAssessRoute: TrackAssessRoute,
+  TrackCartsRoute: TrackCartsRoute,
   TrackCompareRoute: TrackCompareRoute,
   TrackGuidesRoute: TrackGuidesRouteWithChildren,
   TrackPlanRoute: TrackPlanRoute,

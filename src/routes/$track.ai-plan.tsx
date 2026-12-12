@@ -1,5 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { guideById } from "@/lib/migration/howto";
+import { carts } from "@/lib/migration/content";
 import { useServerFn } from "@tanstack/react-start";
 import { useMutation } from "@tanstack/react-query";
 import { useState, type FormEvent } from "react";
@@ -112,6 +113,14 @@ function AiPlanPage() {
             <label key={o.v} className="flex items-center gap-2 text-sm"><input type="checkbox" className="accent-primary" checked={s.hosted.includes(o.v)} onChange={() => setS({ ...s, hosted: toggle(s.hosted, o.v) })} />{o.label}</label>
           ))}</div>
         </fieldset>
+        {track === "merchant" && (
+          <label className="block space-y-1 text-sm"><span className="font-medium">Shopping cart or platform</span>
+            <select className="block w-full rounded-md border border-input bg-background px-3 py-2" value={s.cart ?? "none"} onChange={(e) => { const { cart: _c, ...rest } = s; setS(e.target.value === "none" ? rest : { ...rest, cart: e.target.value as NonNullable<Setup["cart"]> }); }}>
+              <option value="none">No cart or platform</option>
+              {carts.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
+            </select>
+          </label>
+        )}
         <fieldset className="space-y-2">
           <legend className="font-medium">{track === "integrator" ? "API / direct integrations your software uses" : track === "acquirer" ? "API / direct integrations your merchants use" : "API / direct integrations you use"}</legend>
           <p className="text-xs text-muted-foreground">Code on your own servers or pages that calls Authorize.net directly.</p>

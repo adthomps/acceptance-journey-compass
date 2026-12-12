@@ -20,7 +20,7 @@ const shared = ["guides", "assess", "plan", "compare", "resources", "ask", "ai-p
 export interface NavItem { label: string; seg: string }
 export const trackNav: Record<Track, NavItem[]> = {
   merchant: [
-    { label: "Assess", seg: "assess" }, { label: "Guides", seg: "guides" }, { label: "Portal", seg: "portal" }, { label: "Hosted", seg: "hosted" },
+    { label: "Assess", seg: "assess" }, { label: "Guides", seg: "guides" }, { label: "Portal", seg: "portal" }, { label: "Hosted", seg: "hosted" }, { label: "Carts", seg: "carts" },
     { label: "APIs", seg: "api" }, { label: "Compare", seg: "compare" }, { label: "Resources", seg: "resources" },
     { label: "Ask", seg: "ask" }, { label: "AI plan", seg: "ai-plan" }, { label: "Saved", seg: "saved" },
   ],

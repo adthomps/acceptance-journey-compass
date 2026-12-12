@@ -1,5 +1,6 @@
 import type { Track } from "./track";
-import type { AreaId, Effort } from "./types";
+import { cartById } from "./content";
+import type { AreaId, CartId, Effort } from "./types";
 
 export type Role = "merchant" | "partner";
 export type Team = "none" | "light" | "full";
@@ -17,6 +18,8 @@ export interface Answers {
   boarding?: Boarding;
   integration?: IntegrationType;
   credentials?: CredentialModel;
+  /** Merchant only: the shopping cart or platform payments run through. */
+  cart?: CartId;
 }
 
 export interface Recommendation {
@@ -62,6 +65,9 @@ export function recommend(a: Answers): Recommendation {
   if (apiUse) risks.push("Response codes and webhook payloads differ; retest error handling.");
   risks.push("Reconcile reports for at least one full settlement cycle after cutover.");
 
+  const cart = a.role === "merchant" && a.cart ? cartById(a.cart) : undefined;
+  if (cart && !areas.some((x) => x.id === "hosted")) areas.push({ id: "hosted", effort: "Low" });
+  if (cart) risks.push(`Saved cards and subscriptions inside ${cart.name} stay with Authorize.net until moved: plan the export before switching the cart.`);
   const ids = areas.map((x) => x.id);
   const path = ids.map((i) => label[i]).join(" + ");
 
@@ -70,6 +76,7 @@ export function recommend(a: Answers): Recommendation {
     "Set up: sandbox accounts, keys, users and roles",
     ...(ids.includes("portfolio") ? ["Pilot: board and migrate a small merchant group"] : []),
     ...(storedData ? ["Stored data move: request the card export early, import it, map old profile IDs to new tokens, then rebuild subscriptions"] : []),
+    ...(cart ? [`Cart: switch ${cart.name} to its Visa Acceptance payment option (see the ${cart.name} guide)`] : []),
     "Build & test: configure products and run sandbox tests",
     "Parallel run: process live traffic on both for a limited window",
     "Cut over: switch traffic, migrate tokens and schedules, monitor",
@@ -89,7 +96,7 @@ export function recommendForTrack(track: Track, a: Omit<Answers, "role">): Recom
   }
   const n = a.merchants ?? 0;
   if (track === "integrator") {
-    const { boarding: _b, ...rest } = a;
+    const { boarding: _b, cart: _ct, ...rest } = a;
     const r = recommend({ ...rest, usage: rest.usage.filter((u) => u !== "boarding"), role: "merchant" });
     r.areas.unshift({ id: "integration", effort: a.integration === "plugin" || n >= 100 ? "High" : "Medium" }, { id: "onboarding", effort: n >= 100 ? "High" : "Medium" });
     r.areas = r.areas.filter((x) => x.id !== "portal");
@@ -100,7 +107,8 @@ export function recommendForTrack(track: Track, a: Omit<Answers, "role">): Recom
     r.risks.splice(1, 0, "Every request must carry the right merchant: test routing so no merchant is charged on another's account.");
     return r;
   }
-  const r = recommend({ ...a, role: "partner" });
+  const { cart: _ct, ...pa } = a;
+  const r = recommend({ ...pa, role: "partner" });
   const pilot = r.phases.findIndex((p) => p.startsWith("Pilot"));
   r.phases.splice(pilot + 1, 0, `Waves: re-board the rest of the portfolio in ${waveSize(n)}`);
   if (a.boarding !== "api") r.risks.splice(1, 0, "Manual boarding does not scale: plan Merchant Boarding API automation before the big waves.");

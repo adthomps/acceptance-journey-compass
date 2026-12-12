@@ -6,7 +6,7 @@ const P = "Visa Acceptance for SMB Portal";
 
 export const kindLabel: Record<GuideKind, string> = { portal: "Portal (no code)", lowcode: "Low code", api: "API (developer)" };
 
-export const howToGuides: HowToGuide[] = [
+const coreGuides: HowToGuide[] = [
   // Merchant: portal
   {
     id: "users-roles", track: "merchant", kind: "portal", area: "portal", minutes: 20,
@@ -584,6 +584,57 @@ export const howToGuides: HowToGuide[] = [
     related: ["reports-recon", "rest-payment"],
   },
 ];
+
+interface CartSpec { id: string; name: string; minutes: number; find: string; oldName: string; install: string; settings: string; stored: string; staging: string; remove: string }
+
+/** Shared shape for cart guides; platform names and menus still need confirmation by Visa Acceptance. */
+function cartGuide(c: CartSpec): HowToGuide {
+  return {
+    id: `cart-${c.id}`, track: "merchant", kind: "lowcode", area: "hosted", minutes: c.minutes,
+    title: `Move ${c.name} from Authorize.net to Visa Acceptance`,
+    summary: `Switch your ${c.name} store's payments from the Authorize.net ${c.oldName} to the Visa Acceptance option. Plugin and menu names: confirm with Visa Acceptance.`,
+    risk: "Saved cards and subscriptions inside the cart do not move by themselves: plan the saved card export before switching.",
+    prerequisites: [`Admin access to ${c.name}`, "A Visa Acceptance merchant account and sandbox keys", c.staging],
+    steps: [
+      { id: "s1", title: "Record your current setup", body: `${c.find} Note the capture mode (authorize only or authorize and capture), card types, address and security-code checks and any wallets.`, authnetNote: `Authorize.net settings lived in the ${c.oldName} and in the Merchant Interface.` },
+      { id: "s2", title: "Get Visa Acceptance credentials", body: "In the Visa Acceptance for SMB Portal, create sandbox REST keys (key ID and shared secret) and note your merchant ID. Create live keys later, at switch-over." },
+      { id: "s3", title: "Install the Visa Acceptance option", body: c.install },
+      { id: "s4", title: "Match your settings", body: `${c.settings} Use the same capture mode, card types and checks you recorded in step 1.` },
+      { id: "s5", title: "Plan saved cards and subscriptions", body: c.stored },
+      { id: "s6", title: "Place a test order and refund", body: "In sandbox mode, place an order with a test card, then refund it from the store admin. Confirm both show in the Visa Acceptance for SMB Portal." },
+      { id: "s7", title: "Switch to live", body: "Enter live keys, turn off sandbox mode and place one small real order. Refund it once it appears in the portal." },
+      { id: "s8", title: "Remove the old Authorize.net option", body: c.remove },
+    ],
+    verify: ["A live order and refund appear in the Visa Acceptance for SMB Portal", "Customers no longer see Authorize.net at checkout", "Order statuses update in the store after payment"],
+    related: ["stored-data-plan", "cutover"],
+  };
+}
+
+const cartGuides: HowToGuide[] = [
+  cartGuide({ id: "shopify", name: "Shopify", minutes: 45, oldName: "third-party payment provider", find: "In Shopify admin, open Settings > Payments and note how Authorize.net is connected.", staging: "A test order plan (Shopify does not offer a separate staging store on most plans)", install: "In Settings > Payments, add the Visa Acceptance payment option from the Shopify App Store or provider list and connect it to your Visa Acceptance account.", settings: "Set the payment capture method under Settings > Payments.", stored: "Shopify-stored customer cards and subscription apps may be tied to the old provider. Ask your subscription app and both providers how cards move, and start the saved card export early.", remove: "Deactivate Authorize.net in Settings > Payments once a full day of live orders settles." }),
+  cartGuide({ id: "woocommerce", name: "WooCommerce", minutes: 60, oldName: "gateway plugin", find: "In WordPress, open WooCommerce > Settings > Payments and the Authorize.net plugin settings.", staging: "A staging copy of the WordPress site", install: "On staging, install and activate the Visa Acceptance plugin for WooCommerce, then enter your sandbox merchant ID and keys under WooCommerce > Settings > Payments.", settings: "Turn on the payment methods you want (cards, wallets) and the transaction type.", stored: "If you use WooCommerce Subscriptions or saved cards, renewals keep charging through Authorize.net tokens. Move the cards through the provider export, then update each subscription's payment method before disabling the old plugin.", remove: "Disable, then delete the Authorize.net plugin after the first renewal cycle runs on Visa Acceptance." }),
+  cartGuide({ id: "opencart", name: "OpenCart", minutes: 60, oldName: "payment extension", find: "In OpenCart admin, open Extensions > Extensions > Payments and note the Authorize.net extension (often AIM or SIM) and its settings.", staging: "A staging copy of the OpenCart store", install: "On staging, upload and install the Visa Acceptance extension under Extensions > Installer, then enable it in Extensions > Payments with your sandbox keys.", settings: "Set the order status for approved and declined payments, and the geo zone and sort order.", stored: "OpenCart extensions rarely store cards, but check for any recurring products. If you have them, plan the saved card export and recreate the schedules.", remove: "Disable and uninstall the Authorize.net extension, and remove any leftover AIM or SIM files." }),
+  cartGuide({ id: "adobe-commerce", name: "Adobe Commerce (Magento)", minutes: 180, oldName: "payment module", find: "In the admin, open Stores > Configuration > Sales > Payment Methods and note the Authorize.net module settings.", staging: "A staging environment and a developer who can run Composer", install: "On staging, install the Visa Acceptance module with Composer, run setup:upgrade and clear the cache, then enter your sandbox keys under Payment Methods.", settings: "Set payment action, card types, vault (saved cards) and any wallets.", stored: "Vaulted cards from the Authorize.net module cannot be read by the new module. Move them through the provider export and map old profile IDs to new tokens, and retest admin orders that charge saved cards.", remove: "Disable the Authorize.net method, then remove the module with Composer after one settlement cycle." }),
+  cartGuide({ id: "salesforce", name: "Salesforce Commerce Cloud", minutes: 240, oldName: "cartridge or adapter", find: "In Business Manager, note the Authorize.net cartridge on the site's cartridge path and its site preferences.", staging: "A sandbox instance and a developer for cartridge deployment", install: "Upload the Visa Acceptance cartridge, add it to the cartridge path, import its metadata and set your sandbox keys in site preferences.", settings: "Configure payment methods and processors in Merchant Tools > Ordering > Payment Methods for each site.", stored: "Saved payment instruments on customer profiles belong to Authorize.net. Move them through the provider export and update the stored tokens, site by site.", remove: "Remove the Authorize.net cartridge from the cartridge path and disable its payment processor." }),
+  {
+    id: "cart-other", track: "merchant", kind: "lowcode", area: "hosted", minutes: 30,
+    title: "Move another cart or platform to Visa Acceptance",
+    summary: "For carts and platforms without their own guide here: find out whether a Visa Acceptance option exists, or fall back to Pay by Link or Unified Checkout.",
+    prerequisites: ["The name and version of your cart or platform", "Who supports it: you, a developer or the platform company"],
+    steps: [
+      { id: "s1", title: "Identify how payments connect", body: "Find the Authorize.net plugin, extension or setting in your cart, and whether it uses a hosted form or sends cards from your server.", authnetNote: "Older carts often used AIM or SIM, which need replacing, not reconfiguring." },
+      { id: "s2", title: "Look for a Visa Acceptance option", body: "Check your cart's app or plugin store for Visa Acceptance or Cybersource. If one exists, follow its install steps with sandbox keys." },
+      { id: "s3", title: "Ask your provider or developer", body: "If none exists, ask the cart company or your developer whether Visa Acceptance support is planned and when." },
+      { id: "s4", title: "Choose a fallback", body: "No plugin: use Pay by Link for a no-code payment link or button, or have a developer add Unified Checkout." },
+      { id: "s5", title: "Plan saved cards and subscriptions", body: "If the cart stores cards or renews orders, request the saved card export early." },
+      { id: "s6", title: "Test, switch and remove the old option", body: "Place a test order and refund, switch to live keys, then turn off Authorize.net in the cart." },
+    ],
+    verify: ["A live order and refund appear in the Visa Acceptance for SMB Portal", "Authorize.net no longer appears at checkout"],
+    related: ["pay-by-link", "unified-checkout", "stored-data-plan"],
+  },
+];
+
+export const howToGuides: HowToGuide[] = [...coreGuides, ...cartGuides];
 
 export function guidesFor(track: Audience, kind?: GuideKind): HowToGuide[] {
   return howToGuides.filter((g) => g.track === track && (!kind || g.kind === kind));
