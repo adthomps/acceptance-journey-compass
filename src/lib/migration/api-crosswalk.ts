@@ -65,8 +65,46 @@ export const crosswalkSources: GuideLink[] = [
   { label: "Authorize.net response codes", url: "https://developer.authorize.net/api/reference/responseCodes.html" },
   { label: "Visa Acceptance for SMB: integration, authorization, capture and refund", url: "https://docs.visaacceptance.com/smb/experience/merchant/get-started/rest-sdk/sdk-integration/" },
   { label: "Visa Acceptance for SMB: Transaction Search", url: "https://docs.visaacceptance.com/smb/experience/merchant/reporting-txn-details/transaction-search/api/transaction-search-txn-search/" },
+  { label: "Authorize.net API reference: JSON and XML request formats", url: "https://developer.authorize.net/api/reference/index.html" },
+  { label: "Visa Acceptance: REST API authentication (HTTP Signature and JSON Web Token)", url: "https://developer.cybersource.com/docs/cybs/en-us/platform/developer/all/rest/rest-getting-started/restgs-http-message-intro.html" },
   { label: "Official payment response model and status values", url: "https://github.com/CyberSource/cybersource-rest-client-java/blob/master/src/main/java/Model/PtsV2PaymentsPost201Response.java" },
 ];
+const escapeXml = (v: string) => v.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+/** Authorize.net accepts the same request as XML; element order matters in both formats, so keys keep the schema order. */
+export function toAuthnetXml(payload: object): string {
+  const render = (key: string, value: unknown, depth: number, root = false): string => {
+    const pad = "  ".repeat(depth);
+    const open = root ? `<${key} xmlns="AnetApi/xml/v1/schema/AnetApiSchema.xsd">` : `<${key}>`;
+    if (value !== null && typeof value === "object") return `${pad}${open}\n${Object.entries(value).map(([k, v]) => render(k, v, depth + 1)).join("\n")}\n${pad}</${key}>`;
+    return `${pad}${open}${escapeXml(String(value))}</${key}>`;
+  };
+  return `<?xml version="1.0" encoding="utf-8"?>\n${Object.entries(payload).map(([k, v]) => render(k, v, 0, true)).join("\n")}`;
+}
+export interface AuthHeaderRow { topic: string; authnet: string; vas: string; action: string }
+/** How credentials and headers change. Visa Acceptance signing values are computed per request by the official SDK. */
+export const authHeaderMappings: AuthHeaderRow[] = [
+  { topic: "Where credentials go", authnet: "Inside the request body: merchantAuthentication.name (API Login ID) and transactionKey", vas: "In HTTP headers only; the body carries no credentials", action: "Remove merchantAuthentication from payloads and move credentials to server-side secret storage." },
+  { topic: "Credential type", authnet: "API Login ID + Transaction Key", vas: "HTTP Signature: merchant ID + REST shared secret key ID + shared secret; or JSON Web Token signed with a P12 certificate", action: "Create new keys in each Visa Acceptance environment. Authorize.net keys cannot be reused." },
+  { topic: "Endpoint", authnet: "One endpoint for every call: https://apitest.authorize.net/xml/v1/request.api (production https://api.authorize.net/xml/v1/request.api); the root element names the operation", vas: "Resource paths per operation on https://apitest.visaacceptance.com (production https://api.visaacceptance.com)", action: "Route each operation to its own method and path instead of switching on the root element." },
+  { topic: "Content-Type", authnet: "application/json or text/xml", vas: "application/json;charset=utf-8", action: "XML integrations must move to JSON; there is no XML request option." },
+  { topic: "Merchant header", authnet: "None (merchant identified by the body credentials)", vas: "v-c-merchant-id: YOUR_MERCHANT_ID", action: "Send the transacting merchant ID; partners send each merchant's ID, never a shared default." },
+  { topic: "Date header", authnet: "None", vas: "v-c-date: current time in RFC 7231 format (for example Sat, 12 Dec 2026 19:55:00 GMT)", action: "Keep server clocks synchronised; stale dates are rejected." },
+  { topic: "Host header", authnet: "Set by the HTTP client", vas: "host: apitest.visaacceptance.com (signed, so it must match the target)", action: "Sign with the same host you call." },
+  { topic: "Body digest", authnet: "None", vas: "digest: SHA-256=BASE64_OF_SHA256_OF_BODY (POST, PUT and PATCH)", action: "Hash the exact bytes you send; reformatting the body after signing breaks the signature." },
+  { topic: "Signature", authnet: "None", vas: 'signature: keyid="KEY_ID", algorithm="HmacSHA256", headers="host v-c-date request-target digest v-c-merchant-id", signature="BASE64_HMAC"', action: "Let the official SDK build it; never sign in the browser." },
+  { topic: "JSON Web Token option", authnet: "Not applicable", vas: "Authorization: Bearer SIGNED_JWT (P12 certificate, body digest inside the token)", action: "Pick HTTP Signature or JSON Web Token per integration and document it." },
+  { topic: "Response quirks", authnet: "JSON responses may start with a byte order mark; HTTP 200 even when messages.resultCode is Error", vas: "Status in the HTTP code and body status; v-c-correlation-id response header for support", action: "Remove byte-order-mark handling; log the correlation ID, never the signature or secret." },
+];
+export const exampleVasHeaders = [
+  "POST /pts/v2/payments HTTP/1.1",
+  "host: apitest.visaacceptance.com",
+  "content-type: application/json;charset=utf-8",
+  "v-c-merchant-id: YOUR_MERCHANT_ID",
+  "v-c-date: Sat, 12 Dec 2026 19:55:00 GMT",
+  "digest: SHA-256=BASE64_OF_SHA256_OF_BODY",
+  'signature: keyid="YOUR_KEY_ID", algorithm="HmacSHA256", headers="host v-c-date request-target digest v-c-merchant-id", signature="BASE64_HMAC"',
+].join("\n");
+export const exampleAuthnetHeaders = ["POST /xml/v1/request.api HTTP/1.1", "host: apitest.authorize.net", "content-type: application/json", "", "(credentials travel in merchantAuthentication inside the body)"].join("\n");
 export function crosswalkForMapping(mappingId: string): ApiCrosswalkTask | undefined { return apiCrosswalkTasks.find(task => task.mappingIds.includes(mappingId)); }
 export function filterCrosswalk(query: string): ApiCrosswalkTask[] {
   const term = query.trim().toLowerCase();

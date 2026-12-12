@@ -45,3 +45,17 @@ describe("payment crosswalk", () => {
     }
   });
 });
+
+import { authHeaderMappings, toAuthnetXml } from "@/lib/migration/api-crosswalk";
+describe("Authorize.net XML and header changes", () => {
+  it("renders the same request as namespaced, escaped XML in field order", () => {
+    const xml = toAuthnetXml({ createTransactionRequest: { merchantAuthentication: { name: "A&B" }, refId: "R1" } });
+    expect(xml).toContain('<createTransactionRequest xmlns="AnetApi/xml/v1/schema/AnetApiSchema.xsd">');
+    expect(xml).toContain("<name>A&amp;B</name>");
+    expect(xml.indexOf("<merchantAuthentication>")).toBeLessThan(xml.indexOf("<refId>"));
+  });
+  it("moves credentials from the body to signed headers", () => {
+    const vas = authHeaderMappings.map(r => r.vas).join(" ");
+    for (const h of ["v-c-merchant-id", "v-c-date", "digest", "signature"]) expect(vas).toContain(h);
+  });
+});
