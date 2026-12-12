@@ -1,3 +1,4 @@
+import { smbHelp } from "./smb-help";
 // Side-by-side portal walkthroughs: the same everyday task in the Authorize.net Merchant Interface
 // (New Experience 2.0) and in the Visa Acceptance for SMB Portal. Every path is copied from the
 // official help page listed in its `source`; edit data here, never in the page.
@@ -117,7 +118,7 @@ export const sideBySideTasks: SideBySideTask[] = [
     vas: {
       path: "Settings > User management > Users > Add user",
       steps: ["Sign in to the Visa Acceptance for SMB Portal.", "Click Settings, then the User management card under System Administration.", "On the Users tab, click Add user.", "Enter first name, last name, a unique username and email address, and phone number.", "Choose Select a role, review View role permissions, then click Add user."],
-      source: { label: "Visa Acceptance for SMB: User management", url: "https://docs.visaacceptance.com/smb/experience/merchant/get-started/manage-accts-vassmb/user-management-manage-accts-vassmb/" },
+      source: { label: "Visa Acceptance for SMB: User management", url: smbHelp.userManagement },
     },
     watch: "Authorize.net roles and individual permission ticks do not map one to one; check each role's permissions before inviting staff.",
   },
@@ -133,7 +134,7 @@ export const sideBySideTasks: SideBySideTask[] = [
     vas: {
       path: "Customers > Add customer",
       steps: ["Sign in to the Visa Acceptance for SMB Portal.", "Click Customers in the left navigation.", "Click Add customer and enter the required fields, card and billing address.", "Choose the shipping address option.", "Click Save customer."],
-      source: { label: "Visa Acceptance for SMB: Get started with customers", url: "https://docs.visaacceptance.com/smb/experience/merchant/payments/payments-customer-vassmb/get-started-customers-vassmb/" },
+      source: { label: "Visa Acceptance for SMB: Customers overview", url: smbHelp.customers },
     },
     watch: "This is for new customers only. Existing saved cards cannot be retyped; they move through a secure provider-to-provider transfer (see the stored data guide).",
   },
@@ -149,7 +150,7 @@ export const sideBySideTasks: SideBySideTask[] = [
     vas: {
       path: "Payment Center > Subscriptions > Create Subscription",
       steps: ["Sign in to the Visa Acceptance for SMB Portal.", "Choose Payment Center, then Subscriptions.", "Click Create Subscription and choose or create a customer.", "Enter the subscription name and choose an active plan (or create one).", "Choose the start date, review and save."],
-      source: { label: "Visa Acceptance for SMB: Create subscriptions", url: `${SMB}merchant/payments/payments-vassmb/subscriptions-payments-vassmb/#create-subscriptions` },
+      source: { label: "Visa Acceptance for SMB: Create subscriptions", url: `${smbHelp.subscriptions}#create-subscriptions` },
     },
     watch: "Visa Acceptance needs a plan and a saved customer first; Automated Recurring Billing (ARB) subscriptions stood alone. Cancel the Authorize.net subscription only after the new one is set, so nobody is charged twice.",
   },
@@ -165,7 +166,7 @@ export const sideBySideTasks: SideBySideTask[] = [
     vas: {
       path: "Payment Center > Invoices > Create Invoice",
       steps: ["Sign in to the Visa Acceptance for SMB Portal.", "Choose Payment Center, then Invoices.", "Click Create Invoice and enter the customer name and email.", "Enter the invoice number, description, currency and due date.", "Choose Single and enter the price, or Itemized and add line items; save as draft or send immediately."],
-      source: { label: "Visa Acceptance for SMB: Create single item invoices", url: `${SMB}merchant/payments/payments-vassmb/invoices-payments-vassmb/#create-single-item-invoices` },
+      source: { label: "Visa Acceptance for SMB: Create single item invoices", url: `${smbHelp.invoices}#create-single-item-invoices` },
     },
     watch: "Open Authorize.net invoices stay payable there; recreate unpaid ones in Visa Acceptance with the same invoice number, then cancel the old one.",
   },

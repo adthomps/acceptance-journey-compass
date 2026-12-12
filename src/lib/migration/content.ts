@@ -1,3 +1,4 @@
+import { smbHelp } from "./smb-help";
 import type { Cart, AreaGuide, Audience, Mapping, Resource } from "./types";
 import { expandAreaGuides, expandCarts, expandMappings, expandResources } from "./terminology";
 
@@ -249,6 +250,12 @@ export const resources: Resource[] = expandResources([
   // Merchant
   { title: "Visa Acceptance for SMB Portal guide (virtual terminal, search, reports, users)", url: DOCS_HUB, desc: "Day-to-day operation guides for the merchant portal.", audience: "merchant" },
   { title: "Hosted payment setup (Unified Checkout, Pay by Link, Invoicing)", url: DOCS_HUB, desc: "Start in the documentation hub: payment guides sit under payments.", audience: "merchant" },
+  { title: "Pay by Link", url: smbHelp.payByLink, desc: "Create, share and deactivate payment links.", audience: "merchant" },
+  { title: "Subscriptions (replaces Automated Recurring Billing)", url: smbHelp.subscriptions, desc: "Create and manage recurring payments.", audience: "merchant" },
+  { title: "Invoicing", url: smbHelp.invoices, desc: "Create, send and cancel invoices.", audience: "merchant" },
+  { title: "Saved customers (replaces Customer Information Manager)", url: smbHelp.customers, desc: "Customer profiles and saved payment methods.", audience: "merchant" },
+  { title: "Account billing", url: smbHelp.accountBilling, desc: "Your Visa Acceptance account billing and statements.", audience: "merchant" },
+  { title: "User and administrator management", url: smbHelp.userManagement, desc: "Add users, assign roles and manage administrators.", audience: "merchant" },
   // Partner / Portfolio
   { title: "Visa Acceptance for SMB Portal (partner access)", desc: "To be determined — partner portal enrolment and role setup not yet confirmed.", audience: "acquirer" },
   { title: "Merchant Boarding API", url: DOCS_HUB, desc: "Boarding and acquirer onboarding material sits in the documentation hub; a dedicated boarding reference is still to be confirmed.", audience: "acquirer" },

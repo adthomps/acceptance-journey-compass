@@ -55,3 +55,4 @@ use the editor.
 - API request crosswalk payloads, semantic status mappings and comparison associations live in src/lib/migration/api-crosswalk.ts; all tracks render the same pure reference data so examples never execute payment requests.
 
 - Task-specific SMB walkthroughs use src/lib/migration/portal-walkthrough.ts and the existing guide/export contract; portal links are verified environment sign-ins, never invented authenticated deep links.
+- Official SMB help links per topic (Pay by Link, subscriptions, invoices, customers, account billing, user management) live only in src/lib/migration/smb-help.ts; content files import smbHelp so links never drift.

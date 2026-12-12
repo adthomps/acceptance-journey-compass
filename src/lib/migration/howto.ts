@@ -1,3 +1,4 @@
+import { smbHelp } from "./smb-help";
 // Step-by-step walkthroughs, drafted from public information. Portal menu paths
 // and screen names still need confirmation by Visa Acceptance.
 import type { Audience, GuideKind, HowToGuide, HowToStep } from "./types";
@@ -23,7 +24,7 @@ const coreGuides: HowToGuide[] = [
     verify: ["Each user can sign in and sees only the menus their role allows", "No shared or unused logins remain"],
     related: ["vt-basics", "reports-recon"],
     sources: [
-      { label: "Visa Acceptance for SMB: User management", url: "https://docs.visaacceptance.com/smb/experience/merchant/get-started/manage-accts-vassmb/user-management-manage-accts-vassmb/" },
+      { label: "Visa Acceptance for SMB: User management", url: smbHelp.userManagement },
     ],
   },
   {
@@ -101,7 +102,7 @@ const coreGuides: HowToGuide[] = [
     verify: ["A test payment through the link shows in transaction search", "The QR code opens the same page on a phone", "No page, email template or printed item still points to Authorize.net"],
     related: ["replace-button", "invoicing-setup", "unified-checkout"],
     sources: [
-      { label: "Visa Acceptance for SMB: Create, share and deactivate Pay by Link", url: "https://docs.visaacceptance.com/smb/experience/merchant/payments/payments-vassmb/pay-by-link-payments-vassmb/" },
+      { label: "Visa Acceptance for SMB: Create, share and deactivate Pay by Link", url: smbHelp.payByLink },
     ],
   },
   {
@@ -139,7 +140,7 @@ const coreGuides: HowToGuide[] = [
     verify: ["The test invoice arrives branded and can be paid", "A reminder is sent on schedule", "Every open Authorize.net invoice is paid, or recreated in Visa Acceptance and cancelled in Authorize.net", "No customer paid the same invoice on both systems"],
     related: ["pay-by-link", "recurring-move"],
     sources: [
-      { label: "Visa Acceptance for SMB: Create, send and cancel invoices", url: "https://docs.visaacceptance.com/smb/experience/merchant/payments/payments-vassmb/invoices-payments-vassmb/" },
+      { label: "Visa Acceptance for SMB: Create, send and cancel invoices", url: smbHelp.invoices },
     ],
   },
   {
@@ -161,7 +162,7 @@ const coreGuides: HowToGuide[] = [
     verify: ["Subscription counts, amounts and next charge dates match on both sides", "No customer is charged twice or missed in the first cycle", "All Authorize.net subscriptions are cancelled"],
     related: ["stored-data-plan", "cim-tokens", "arb-api"],
     sources: [
-      { label: "Visa Acceptance for SMB: Create and manage subscriptions", url: "https://docs.visaacceptance.com/smb/experience/merchant/payments/payments-vassmb/subscriptions-payments-vassmb/" },
+      { label: "Visa Acceptance for SMB: Create and manage subscriptions", url: smbHelp.subscriptions },
     ],
   },
 
@@ -254,7 +255,7 @@ const coreGuides: HowToGuide[] = [
     verify: ["Every active profile has a new token in the mapping", "A test charge on moved tokens succeeds", "No system still sends CIM profile IDs"],
     related: ["stored-data-plan", "recurring-move", "rest-payment"],
     sources: [
-      { label: "Visa Acceptance for SMB: Add customers and payment methods", url: "https://docs.visaacceptance.com/smb/experience/merchant/payments/payments-customer-vassmb/get-started-customers-vassmb/" },
+      { label: "Visa Acceptance for SMB: Add customers and payment methods", url: smbHelp.customers },
     ],
   },
 
@@ -862,7 +863,7 @@ const coreGuides: HowToGuide[] = [
         id: "s7", title: "Set up each user with the least access needed",
         body: "Go to Settings > User management. Review Roles & Permissions first, then add each person with an individual email and an appropriate role. Current documentation lists Owner, Admin and Limit roles, but available roles and permissions vary by account. Disable users for temporary access removal; delete only when permanent removal is intended.",
         authnetNote: "Authorize.net used Account Owner, Account Administrator and custom roles.",
-        action: { label: "Open User Management instructions", url: "https://docs.visaacceptance.com/smb/experience/merchant/get-started/manage-accts-vassmb/user-management-manage-accts-vassmb/" },
+        action: { label: "Open User Management instructions", url: smbHelp.userManagement },
       },
       {
         id: "s8", title: "Create environment-specific API keys only if you need them",
@@ -898,7 +899,8 @@ const coreGuides: HowToGuide[] = [
       { label: "My Profile", url: "https://docs.visaacceptance.com/smb/experience/merchant/get-started/manage-accts-vassmb/my-profile-manage-accts-vassmb/" },
       { label: "My Business", url: "https://docs.visaacceptance.com/smb/experience/merchant/get-started/manage-accts-vassmb/my-business-manage-accts-vassmb/" },
       { label: "Payment Settings", url: "https://docs.visaacceptance.com/smb/experience/merchant/get-started/manage-accts-vassmb/payment-settings-manage-accts-vassmb/" },
-      { label: "User Management", url: "https://docs.visaacceptance.com/smb/experience/merchant/get-started/manage-accts-vassmb/user-management-manage-accts-vassmb/" },
+      { label: "User Management", url: smbHelp.userManagement },
+      { label: "Account billing", url: smbHelp.accountBilling },
       { label: "Integrations", url: "https://docs.visaacceptance.com/smb/experience/merchant/get-started/manage-accts-vassmb/integrations-manage-accts-vassmb/" },
       { label: "Payment Center", url: "https://docs.visaacceptance.com/smb/experience/merchant/payments/payments-vassmb/overview-payments-vassmb/" },
       { label: "Production activation (go live)", url: "https://support.visaacceptance.com/knowledgebase/knowledgearticle/?code=000002034" },
