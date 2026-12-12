@@ -1,8 +1,10 @@
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { ExportMenu } from "@/components/migration/ExportMenu";
 import { HowToSteps } from "@/components/migration/HowToSteps";
+import { OperationalRunbook } from "@/components/migration/OperationalRunbook";
 import { Button } from "@/components/ui/button";
 import { guideById, kindLabel } from "@/lib/migration/howto";
+import { runbookForGuide } from "@/lib/migration/runbooks";
 import { isTrack } from "@/lib/migration/track";
 
 export const Route = createFileRoute("/$track/guides/$guideId")({
@@ -38,6 +40,7 @@ function GuidePage() {
   const track = isTrack(raw) ? raw : "merchant";
   const g = guideById(track, guideId);
   if (!g) return null;
+  const runbook = runbookForGuide(g.id);
   const related = g.related.map((id) => guideById(track, id)).filter((x) => x !== undefined);
   return (
     <main className="mx-auto max-w-3xl space-y-10 px-4 py-10">
@@ -46,7 +49,7 @@ function GuidePage() {
           <Link to="/$track/my-move" params={{ track }} className="text-primary hover:underline">My move</Link><span aria-hidden="true">/</span>
           <Link to="/$track/guides" params={{ track }} className="text-primary hover:underline">All guides</Link>
         </nav>
-        <p className="mt-4 text-sm text-accent-foreground">{kindLabel[g.kind]} · about {g.minutes} minutes</p>
+        <p className="mt-4 text-sm text-accent-foreground">{kindLabel[g.kind]}{runbook ? " · Interactive runbook" : ""} · about {g.minutes} minutes</p>
         <h1 className="mt-1 text-3xl font-semibold">{g.title}</h1>
         <p className="mt-2 text-muted-foreground">{g.summary}</p>
         {g.risk && <p role="note" className="mt-4 rounded-md border border-destructive/50 p-3 text-sm"><span className="font-medium text-destructive">High risk · </span>{g.risk}</p>}
@@ -68,18 +71,22 @@ function GuidePage() {
           <ExportMenu input={{ track, areas: [g.area], howto: g }} title={g.title} fileBase={`${g.id}-guide`} />
         </div>
       </div>
-      <section>
-        <h2 className="text-xl font-semibold">Before you start</h2>
-        <ul className="mt-3 list-disc space-y-1 pl-5 text-sm text-muted-foreground">{g.prerequisites.map((p) => <li key={p}>{p}</li>)}</ul>
-      </section>
-      <section>
-        <h2 className="mb-2 text-xl font-semibold">Steps</h2>
-        <HowToSteps steps={g.steps} track={track} guideId={g.id} />
-      </section>
-      <section>
-        <h2 className="text-xl font-semibold">How to confirm it worked</h2>
-        <ul className="mt-3 list-disc space-y-1 pl-5 text-sm text-muted-foreground">{g.verify.map((v) => <li key={v}>{v}</li>)}</ul>
-      </section>
+      {runbook ? <OperationalRunbook guide={g} definition={runbook} /> : (
+        <>
+          <section>
+            <h2 className="text-xl font-semibold">Before you start</h2>
+            <ul className="mt-3 list-disc space-y-1 pl-5 text-sm text-muted-foreground">{g.prerequisites.map((p) => <li key={p}>{p}</li>)}</ul>
+          </section>
+          <section>
+            <h2 className="mb-2 text-xl font-semibold">Steps</h2>
+            <HowToSteps steps={g.steps} track={track} guideId={g.id} />
+          </section>
+          <section>
+            <h2 className="text-xl font-semibold">How to confirm it worked</h2>
+            <ul className="mt-3 list-disc space-y-1 pl-5 text-sm text-muted-foreground">{g.verify.map((v) => <li key={v}>{v}</li>)}</ul>
+          </section>
+        </>
+      )}
       {g.sources?.length ? (
         <section>
           <h2 className="text-xl font-semibold">Official Visa Acceptance documentation</h2>

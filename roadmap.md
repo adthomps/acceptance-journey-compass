@@ -1,5 +1,7 @@
 # Roadmap
 
+- [x] Turn the cutover runbook and stored data playbook into interactive end-to-end tools with readiness, phase, conditional-step, verification, reset, and My move progress.
+
 - [x] Finish the SMB Portal account guide with shared sandbox and production steps.
 - [x] Verify guide links, completion checks, exports, tests, and the preview.
 - [x] Confirm official Visa Acceptance plugin names and menu paths for Shopify, WooCommerce, OpenCart, Adobe Commerce, and Salesforce.
