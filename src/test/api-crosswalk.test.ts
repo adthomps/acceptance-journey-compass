@@ -68,3 +68,9 @@ describe("message-level encryption", () => {
     expect(vas).toContain("v-c-response-mle-kid");
   });
 });
+import { guideById } from "@/lib/migration/howto";
+describe("message-level encryption setup guide", () => {
+  it("exists in every track with sources", () => {
+    for (const t of ["merchant", "acquirer", "integrator"] as const) expect(guideById(t, "mle-setup")?.sources?.length).toBeGreaterThan(0);
+  });
+});

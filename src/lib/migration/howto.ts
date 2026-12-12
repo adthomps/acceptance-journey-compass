@@ -1148,7 +1148,40 @@ const cartGuides: HowToGuide[] = [
   },
 ];
 
-export const howToGuides: HowToGuide[] = expandGuides([...coreGuides, ...cartGuides]);
+
+const mleSources = [
+  { label: "Enable message-level encryption (P12 certificate)", url: "https://developer.cybersource.com/docs/cybs/en-us/platform/developer/all/rest/rest-getting-started/restgs-jwt-message-intro/restgs-mle-intro.html" },
+  { label: "Set up message-level encryption (step 4C)", url: "https://developer.cybersource.com/docs/cybs/en-us/platform/developer/all/rest/rest-getting-started/restgs-jwt-message-intro/restgs-mle-intro/restgs-mle-overview.html" },
+  { label: "Enable message-level encryption (shared secret key pair)", url: "https://developer.cybersource.com/docs/cybs/en-us/platform/developer/all/rest/rest-getting-started/restgs-jwt-shared-secret-intro/restgs-mle-shared-secret-intro.html" },
+  { label: "Cybersource REST client software development kits (GitHub)", url: "https://github.com/CyberSource" },
+];
+/** One message-level encryption guide shape for every track; partners add per-merchant key notes. */
+function mleGuide(track: "merchant" | "acquirer" | "integrator"): HowToGuide {
+  const partner = track !== "merchant";
+  return {
+    id: "mle-setup", track, kind: "api", area: track === "merchant" ? "api" : track === "acquirer" ? "portfolio" : "integration", minutes: 180,
+    title: "Set up MLE",
+    summary: "Enroll the certificates, manage the keys and turn on request and response encryption with the Cybersource developer kits.",
+    risk: "Private keys decrypt payment responses. Keep them on your server only, never in the browser, source code or logs.",
+    prerequisites: ["Sandbox account and access to Payment Configuration → Key Management", "A working plain JSON payment request (see the request crosswalk)", "A server-side secret store"],
+    steps: [
+      { id: "s1", title: "Confirm where encryption is needed", body: "Check which APIs your account requires or allows encryption on. Get each request working unencrypted in sandbox first, so encryption problems are not confused with field problems.", authnetNote: "Authorize.net had no body encryption; requests relied only on the secure connection." },
+      { id: "s2", title: "Switch to JSON Web Token sign-in", body: "Encryption works with JSON Web Token messaging, not HTTP Signature. Create or upload a P12 certificate (or a shared secret key pair) in Key Management and extract its private key." + (partner ? " Decide whether you use a portfolio meta key or one key per merchant; every key in the set must come from the same account." : "") },
+      { id: "s3", title: "Create the response encryption key", body: "In Key Management, create or upload a REST – API Response MLE key. It must be created by the same portfolio or merchant account as your signing key. Note its key ID." },
+      { id: "s4", title: "Get the Visa Acceptance request certificate", body: "Download the Visa Acceptance public certificate used to encrypt requests. Keep the signing certificate, the request certificate and your response key as three separate items." },
+      { id: "s5", title: "Store keys safely", body: "Put private keys and passwords in your server's secret store, separately for sandbox and production. Record expiry dates and who can rotate them; set a reminder before each certificate expires.", snippet: "VAS_P12_PATH=/secure/keys/signing.p12\nVAS_P12_PASSWORD=(secret)\nVAS_RESPONSE_MLE_KEY_PATH=/secure/keys/response-mle.pem\nVAS_RESPONSE_MLE_KID=YOUR_RESPONSE_KEY_ID" },
+      { id: "s6", title: "Turn on encryption in the developer kit", body: "The official Cybersource REST client kits (Java, Node.js, Python, PHP, .NET, Ruby) encrypt requests and decrypt responses for you. Turn it on globally or per operation instead of writing your own encryption.", snippet: "// Node.js style configuration (names vary slightly per language)\nconst config = {\n  authenticationType: \"jwt\",\n  runEnvironment: \"apitest.cybersource.com\",\n  merchantID: process.env.VAS_MERCHANT_ID,\n  keyAlias: process.env.VAS_MERCHANT_ID,\n  keyFileName: \"signing\",\n  keysDirectory: \"/secure/keys\",\n  keyPass: process.env.VAS_P12_PASSWORD,\n  useMLEGlobally: true,\n  // or turn it on per operation: mapToControlMLEonAPI: { createPayment: true }\n};" },
+      { id: "s7", title: "Know what the kit sends", body: "Behind the switch, the body becomes { \"encryptedRequest\": \"COMPACT_JWE\" }, the token carries v-c-response-mle-kid and a digest of the encrypted body, and the reply arrives as { \"encryptedResponse\": \"COMPACT_JWE\" }. Use this to read logs, not to rebuild it by hand." },
+      { id: "s8", title: "Test in sandbox", body: "Send an authorization and a void with encryption on. Confirm the decrypted response shows the expected status and that logs contain no keys or decrypted card data." },
+      { id: "s9", title: "Repeat for production", body: "Create production keys separately; sandbox keys never work live. Follow the current token construction rules, which must be supported by March 2027." + (partner ? " Roll keys out merchant by merchant and track which merchants are on encryption." : "") },
+    ],
+    verify: ["An encrypted sandbox request returns a decrypted, expected status", "Private keys live only in the server secret store", "Certificate expiry dates are recorded with a renewal reminder", "Production uses its own keys"],
+    related: track === "merchant" ? ["sandbox-keys", "rest-payment"] : track === "integrator" ? ["int-credentials", "int-payments"] : ["keys-model"],
+    sources: mleSources,
+  };
+}
+
+export const howToGuides: HowToGuide[] = expandGuides([...coreGuides, ...cartGuides, mleGuide("merchant"), mleGuide("acquirer"), mleGuide("integrator")]);
 
 export function guidesFor(track: Audience, kind?: GuideKind): HowToGuide[] {
   return howToGuides.filter((g) => g.track === track && (!kind || g.kind === kind));

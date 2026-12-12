@@ -32,6 +32,7 @@ import { Route as TrackCartsRouteImport } from './routes/$track.carts'
 import { Route as TrackCompareRouteImport } from './routes/$track.compare'
 import { Route as TrackGlossaryRouteImport } from './routes/$track.glossary'
 import { Route as TrackGuidesRouteImport } from './routes/$track.guides'
+import { Route as TrackMleSetupRouteImport } from './routes/$track.mle-setup'
 import { Route as TrackMyMoveRouteImport } from './routes/$track.my-move'
 import { Route as TrackPlanRouteImport } from './routes/$track.plan'
 import { Route as TrackResourcesRouteImport } from './routes/$track.resources'
@@ -160,6 +161,11 @@ const TrackGuidesRoute = TrackGuidesRouteImport.update({
   path: '/guides',
   getParentRoute: () => TrackRoute,
 } as any)
+const TrackMleSetupRoute = TrackMleSetupRouteImport.update({
+  id: '/mle-setup',
+  path: '/mle-setup',
+  getParentRoute: () => TrackRoute,
+} as any)
 const TrackMyMoveRoute = TrackMyMoveRouteImport.update({
   id: '/my-move',
   path: '/my-move',
@@ -245,6 +251,7 @@ export interface FileRoutesByFullPath {
   '/$track/compare': typeof TrackCompareRoute
   '/$track/glossary': typeof TrackGlossaryRoute
   '/$track/guides': typeof TrackGuidesRouteWithChildren
+  '/$track/mle-setup': typeof TrackMleSetupRoute
   '/$track/my-move': typeof TrackMyMoveRoute
   '/$track/plan': typeof TrackPlanRoute
   '/$track/resources': typeof TrackResourcesRoute
@@ -280,6 +287,7 @@ export interface FileRoutesByTo {
   '/$track/carts': typeof TrackCartsRoute
   '/$track/compare': typeof TrackCompareRoute
   '/$track/glossary': typeof TrackGlossaryRoute
+  '/$track/mle-setup': typeof TrackMleSetupRoute
   '/$track/my-move': typeof TrackMyMoveRoute
   '/$track/plan': typeof TrackPlanRoute
   '/$track/resources': typeof TrackResourcesRoute
@@ -318,6 +326,7 @@ export interface FileRoutesById {
   '/$track/compare': typeof TrackCompareRoute
   '/$track/glossary': typeof TrackGlossaryRoute
   '/$track/guides': typeof TrackGuidesRouteWithChildren
+  '/$track/mle-setup': typeof TrackMleSetupRoute
   '/$track/my-move': typeof TrackMyMoveRoute
   '/$track/plan': typeof TrackPlanRoute
   '/$track/resources': typeof TrackResourcesRoute
@@ -357,6 +366,7 @@ export interface FileRouteTypes {
     | '/$track/compare'
     | '/$track/glossary'
     | '/$track/guides'
+    | '/$track/mle-setup'
     | '/$track/my-move'
     | '/$track/plan'
     | '/$track/resources'
@@ -392,6 +402,7 @@ export interface FileRouteTypes {
     | '/$track/carts'
     | '/$track/compare'
     | '/$track/glossary'
+    | '/$track/mle-setup'
     | '/$track/my-move'
     | '/$track/plan'
     | '/$track/resources'
@@ -429,6 +440,7 @@ export interface FileRouteTypes {
     | '/$track/compare'
     | '/$track/glossary'
     | '/$track/guides'
+    | '/$track/mle-setup'
     | '/$track/my-move'
     | '/$track/plan'
     | '/$track/resources'
@@ -625,6 +637,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof TrackGuidesRouteImport
       parentRoute: typeof TrackRoute
     }
+    '/$track/mle-setup': {
+      id: '/$track/mle-setup'
+      path: '/mle-setup'
+      fullPath: '/$track/mle-setup'
+      preLoaderRoute: typeof TrackMleSetupRouteImport
+      parentRoute: typeof TrackRoute
+    }
     '/$track/my-move': {
       id: '/$track/my-move'
       path: '/my-move'
@@ -736,6 +755,7 @@ interface TrackRouteChildren {
   TrackCompareRoute: typeof TrackCompareRoute
   TrackGlossaryRoute: typeof TrackGlossaryRoute
   TrackGuidesRoute: typeof TrackGuidesRouteWithChildren
+  TrackMleSetupRoute: typeof TrackMleSetupRoute
   TrackMyMoveRoute: typeof TrackMyMoveRoute
   TrackPlanRoute: typeof TrackPlanRoute
   TrackResourcesRoute: typeof TrackResourcesRoute
@@ -757,6 +777,7 @@ const TrackRouteChildren: TrackRouteChildren = {
   TrackCompareRoute: TrackCompareRoute,
   TrackGlossaryRoute: TrackGlossaryRoute,
   TrackGuidesRoute: TrackGuidesRouteWithChildren,
+  TrackMleSetupRoute: TrackMleSetupRoute,
   TrackMyMoveRoute: TrackMyMoveRoute,
   TrackPlanRoute: TrackPlanRoute,
   TrackResourcesRoute: TrackResourcesRoute,

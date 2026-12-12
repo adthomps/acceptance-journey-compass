@@ -82,6 +82,7 @@ export const integratorRolloutMappings: IntegratorRolloutMapping[] = [
   { merchantGuideId: "stored-data-plan", integratorGuideId: "int-stored-data", phase: "discover", risk: "Provider export lead times and ARB freeze windows become the critical path too late.", mitigation: "Start CIM/ARB discovery first and schedule those merchants separately from simple payment-only moves.", nextStep: "Count saved profiles, cards and subscriptions per merchant and identify every system holding their old IDs." },
 
   // 02 — Foundation
+  { merchantGuideId: "mle-setup", integratorGuideId: "mle-setup", phase: "foundation", risk: "Encryption keys from different accounts, or keys shared across merchants, break decryption or expose responses.", mitigation: "Create signing and response encryption keys in the same account per environment and keep them in the server secret store.", nextStep: "Turn on encryption in the developer kit for one sandbox merchant and confirm a decrypted authorization." },
   { merchantGuideId: "sandbox-keys", integratorGuideId: "int-credentials", phase: "foundation", risk: "Partner organization, credential owner and transacting merchant IDs are confused, routing payments incorrectly.", mitigation: "Keep the three values in distinct server-side fields and test two merchants plus a cross-merchant rejection case.", nextStep: "Register the test Solution and complete OAuth 2.0 or partner-solution-key setup with separate environment credentials." },
 
   // 03 — Build and package
