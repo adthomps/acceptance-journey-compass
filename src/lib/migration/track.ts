@@ -34,6 +34,21 @@ export const trackNav: Record<Track, NavItem[]> = {
   ],
 };
 
+export type NavLayout = "desktop" | "mobile";
+const primaryNavSegments: Record<NavLayout, string[]> = {
+  desktop: ["my-move", "assess", "guides", "compare", "resources", "search"],
+  mobile: ["my-move", "guides", "search"],
+};
+
+/** Split visible links from the More menu without dropping any track destination. */
+export function navigationForTrack(track: Track, layout: NavLayout): { primary: NavItem[]; overflow: NavItem[] } {
+  const primarySegments = primaryNavSegments[layout];
+  return {
+    primary: trackNav[track].filter((item) => primarySegments.includes(item.seg)),
+    overflow: trackNav[track].filter((item) => !primarySegments.includes(item.seg)),
+  };
+}
+
 /** First path segment after the track to open when switching to `to`; "" means that track's home. */
 export function segmentInOtherTrack(pathname: string, to: Track): string {
   const seg = pathname.split("/").filter(Boolean)[1] ?? "";

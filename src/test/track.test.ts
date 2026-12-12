@@ -4,7 +4,7 @@ import { createRouter } from "@tanstack/react-router";
 import { routeTree } from "@/routeTree.gen";
 import { mappingsFor } from "@/lib/migration/content";
 import { recommendForTrack } from "@/lib/migration/recommend";
-import { areaSegment, segmentInOtherTrack } from "@/lib/migration/track";
+import { areaSegment, navigationForTrack, segmentInOtherTrack, trackNav, tracks } from "@/lib/migration/track";
 
 describe("track switching", () => {
   it("keeps shared pages when switching", () => {
@@ -43,6 +43,23 @@ describe("plans per track", () => {
     const r = recommendForTrack("acquirer", { usage: [], team: "full", merchants: 600, boarding: "manual", storedCards: false });
     expect(r.phases.join(" ")).toMatch(/waves of about 50/);
     expect(r.risks.join(" ")).toMatch(/Manual boarding/);
+  });
+});
+
+describe("track navigation", () => {
+  it("keeps every destination exactly once across visible links and the More menu", () => {
+    for (const track of tracks) {
+      for (const layout of ["desktop", "mobile"] as const) {
+        const { primary, overflow } = navigationForTrack(track, layout);
+        expect([...primary, ...overflow].map((item) => item.seg).sort()).toEqual(trackNav[track].map((item) => item.seg).sort());
+      }
+    }
+  });
+
+  it("shows only the key destinations on small screens", () => {
+    for (const track of tracks) {
+      expect(navigationForTrack(track, "mobile").primary.map((item) => item.seg)).toEqual(["my-move", "guides", "search"]);
+    }
   });
 });
 

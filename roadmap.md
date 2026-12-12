@@ -13,4 +13,5 @@
 - [x] Test complete guide coverage, route isolation, links, and the rendered rollout plan.
 - [x] My move hub, shared guide progress, blueprint import, assessment → AI plan prefill.
 - [x] Acquirer rollout plan, search, glossary, content review page, skip link and breadcrumbs.
-- [ ] Per-guide "report a problem" email link: waits on the address to send feedback to.
+- [x] Hide the per-guide "report a problem" link for now.
+- [x] Simplify crowded navigation with core links, a More menu, and a compact mobile menu.
