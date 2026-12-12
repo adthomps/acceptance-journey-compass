@@ -74,3 +74,13 @@ describe("message-level encryption setup guide", () => {
     for (const t of ["merchant", "acquirer", "integrator"] as const) expect(guideById(t, "mle-setup")?.sources?.length).toBeGreaterThan(0);
   });
 });
+import { mleFieldTrace } from "@/lib/migration/api-crosswalk";
+describe("encryption field trace", () => {
+  it("keeps every crosswalk field and routes the transaction ID to the encrypted response", () => {
+    const task = apiCrosswalkTasks.find(t => t.id === "sale")!;
+    const rows = mleFieldTrace(task);
+    for (const f of task.fields) expect(rows.some(r => r.vasField === f.to)).toBe(true);
+    expect(rows.find(r => r.vasField === "id")?.direction).toBe("response");
+    expect(rows.find(r => r.vasField === "orderInformation.amountDetails.totalAmount")?.encryptedAt).toContain("encryptedRequest");
+  });
+});

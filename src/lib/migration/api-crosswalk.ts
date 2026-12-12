@@ -123,3 +123,15 @@ export const mleMappings: AuthHeaderRow[] = [
 export const exampleMleRequest = ["POST /pts/v2/payments HTTP/1.1", "host: apitest.visaacceptance.com", "content-type: application/json;charset=utf-8", "authorization: Bearer SIGNED_JWT_WITH_DIGEST_AND_V_C_RESPONSE_MLE_KID", "", '{ "encryptedRequest": "eyJhbGciOiJSU0EtT0FFUC0yNTYi...COMPACT_JWE" }'].join("\n");
 export const exampleMleResponse = ['{ "encryptedResponse": "eyJhbGciOiJSU0EtT0FFUC0yNTYi...COMPACT_JWE" }', "", "// after decrypting with your Response MLE private key:", '{ "id": "VAS_AUTHORIZATION_ID", "status": "AUTHORIZED" }'].join("\n");
 crosswalkSources.push({ label: "Visa Acceptance: enable message-level encryption (MLE)", url: "https://developer.cybersource.com/docs/cybs/en-us/platform/developer/all/rest/rest-getting-started/restgs-jwt-message-intro/restgs-mle-intro.html" });
+export interface MleFieldTrace { authnetJson: string; authnetXml: string; vasField: string; encryptedAt: string; direction: "request" | "response" }
+const toXmlPath = (path: string) => path.split(" / ").map(p => p.split(".").map(seg => `<${seg}>`).join("")).join(" / ");
+/** Pure trace of each crosswalk field through encryption: same plain JSON field names, sealed inside the encrypted body. */
+export function mleFieldTrace(task: ApiCrosswalkTask): MleFieldTrace[] {
+  const rows: MleFieldTrace[] = [{ authnetJson: "merchantAuthentication.name / transactionKey", authnetXml: "<merchantAuthentication><name> / <transactionKey>", vasField: "(removed from body)", encryptedAt: "Authorization: Bearer token header (signed, not encrypted); v-c-response-mle-kid names your response key", direction: "request" }];
+  for (const f of task.fields) {
+    const response = f.from.startsWith("transactionResponse") || f.to === "id" || f.to === "status";
+    rows.push({ authnetJson: f.from, authnetXml: toXmlPath(f.from), vasField: f.to, encryptedAt: response ? `encryptedResponse → decrypt with your response key → ${f.to}` : `encryptedRequest → decrypt (Visa Acceptance side) → ${f.to}`, direction: response ? "response" : "request" });
+  }
+  rows.push({ authnetJson: "messages.resultCode", authnetXml: "<messages><resultCode>", vasField: "status", encryptedAt: "encryptedResponse → decrypt → status (HTTP status code stays readable)", direction: "response" });
+  return rows;
+}

@@ -3,7 +3,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { Copy, Check } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { authHeaderMappings, mleMappings, exampleMleRequest, exampleMleResponse, exampleAuthnetHeaders, exampleVasHeaders, toAuthnetXml, crosswalkSources, errorCodeMappings, filterCrosswalk, responseExamples, statusMappings, transportMappings } from "@/lib/migration/api-crosswalk";
+import { authHeaderMappings, mleMappings, mleFieldTrace, apiCrosswalkTasks, exampleMleRequest, exampleMleResponse, exampleAuthnetHeaders, exampleVasHeaders, toAuthnetXml, crosswalkSources, errorCodeMappings, filterCrosswalk, responseExamples, statusMappings, transportMappings } from "@/lib/migration/api-crosswalk";
 import { isTrack, trackLabel } from "@/lib/migration/track";
 
 export const Route = createFileRoute("/$track/api-crosswalk")({
@@ -50,6 +50,7 @@ function ApiCrosswalk() {
     </section>
     <section id="mle" className="scroll-mt-36 space-y-4 border-t border-border pt-6"><h2 className="text-xl font-semibold">Message-level encryption (MLE)</h2><p className="max-w-3xl text-sm text-muted-foreground">Authorize.net has no equivalent. On Visa Acceptance, some APIs and accounts encrypt the whole JSON body, so the payloads above travel inside an encrypted wrapper and the response comes back encrypted. Map fields in plain JSON first, then turn on encryption. Placeholder values only.</p>
       <div className="grid gap-6 md:grid-cols-2"><Payload label="Encrypted request" endpoint="JSON Web Token authentication with an encrypted body" raw={exampleMleRequest} /><Payload label="Encrypted response" endpoint="Decrypt before reading status" raw={exampleMleResponse} /></div>
+      <MleTrace track={track} />
       <div className="overflow-x-auto"><table className="w-full min-w-[760px] text-left text-sm"><thead className="text-muted-foreground"><tr><th className="p-3">Topic</th><th className="p-3">Authorize.net</th><th className="p-3">Visa Acceptance</th><th className="p-3">What to change</th></tr></thead><tbody>{mleMappings.map(row => <tr key={row.topic} className="border-t border-border align-top"><td className="p-3 font-medium">{row.topic}</td><td className="break-words p-3 font-mono text-xs">{row.authnet}</td><td className="break-words p-3 font-mono text-xs">{row.vas}</td><td className="p-3">{row.action}</td></tr>)}</tbody></table></div>
     </section>
     <section id="statuses" className="scroll-mt-36 space-y-4 border-t border-border pt-6"><h2 className="text-xl font-semibold">Transaction status mappings</h2><p className="text-sm text-muted-foreground">Read Authorize.net messages.resultCode separately from transactionResponse.responseCode. Visa Acceptance status, errorInformation and processorInformation also describe different layers. Preserve the original response for support without logging secrets or card details.</p>
@@ -61,4 +62,17 @@ function ApiCrosswalk() {
     <section id="transport" className="scroll-mt-36 space-y-4 border-t border-border pt-6"><h2 className="text-xl font-semibold">Hypertext Transfer Protocol (HTTP) and retry handling</h2><p className="text-sm text-muted-foreground">General transport guidance, not a promise that every endpoint returns every code. Authorize.net can return transaction errors inside a successful HTTP response too.</p><dl className="divide-y divide-border">{transportMappings.map(row => <div key={row.code} className="grid gap-2 py-3 sm:grid-cols-[140px_1fr]"><dt className="font-mono text-sm text-primary">{row.code}</dt><dd className="text-sm">{row.meaning}</dd></div>)}</dl></section>
     <section id="sources" className="scroll-mt-36 space-y-3 border-t border-border pt-6"><h2 className="text-xl font-semibold">Official references</h2><ul className="space-y-2">{crosswalkSources.map(source => <li key={source.url}><a href={source.url} target="_blank" rel="noreferrer" className="text-sm text-primary underline">{source.label}</a></li>)}</ul><p className="text-sm text-muted-foreground">Use the SMB documentation hub for the current workflow. Confirm endpoint-specific validation and processor behavior in your sandbox before production; this crosswalk is not an exhaustive error-code dictionary.</p></section>
   </main>;
+}
+
+function MleTrace({ track }: { track: string }) {
+  const [taskId, setTaskId] = useState(apiCrosswalkTasks[0]?.id ?? "");
+  const task = apiCrosswalkTasks.find(t => t.id === taskId) ?? apiCrosswalkTasks[0];
+  if (!task) return null;
+  return <div className="space-y-3">
+    <h3 className="text-lg font-semibold">Where each crosswalk field goes when encrypted</h3>
+    <p className="max-w-3xl text-sm text-muted-foreground">Field names do not change with encryption. Build the same plain JSON shown in the crosswalk above, then the developer kit seals it inside encryptedRequest; the reply fields come back inside encryptedResponse. Pick a request to trace.</p>
+    <div className="flex flex-wrap gap-2" role="group" aria-label="Request to trace">{apiCrosswalkTasks.map(t => <Button key={t.id} size="sm" variant={t.id === task.id ? "default" : "outline"} aria-pressed={t.id === task.id} onClick={() => setTaskId(t.id)}>{t.title}</Button>)}</div>
+    <div className="overflow-x-auto"><table className="w-full min-w-[900px] text-left text-sm"><thead className="text-muted-foreground"><tr><th className="p-3">Authorize.net JSON</th><th className="p-3">Authorize.net XML</th><th className="p-3">Visa Acceptance plain JSON</th><th className="p-3">With encryption on</th></tr></thead><tbody>{mleFieldTrace(task).map(row => <tr key={row.authnetJson + row.vasField} className="border-t border-border align-top"><td className="break-words p-3 font-mono text-xs">{row.authnetJson}</td><td className="break-words p-3 font-mono text-xs">{row.authnetXml}</td><td className="break-words p-3 font-mono text-xs">{row.vasField}</td><td className="p-3"><span className="mr-2 rounded bg-accent px-1.5 py-0.5 text-xs">{row.direction === "request" ? "Request" : "Response"}</span>{row.encryptedAt}</td></tr>)}</tbody></table></div>
+    <p className="text-sm"><Link to="/$track/guides/$guideId" params={{ track, guideId: "mle-setup" }} className="text-primary underline">Set up message-level encryption step by step</Link> <a href={`#${task.id}`} className="ml-4 text-primary underline">Back to the plain {task.title.toLowerCase()} example</a></p>
+  </div>;
 }
