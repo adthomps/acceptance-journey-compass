@@ -24,8 +24,8 @@ const definitions: Record<RunbookId, RunbookDefinition> = {
     label: "Cutover day runbook",
     conditionalStepIds: [],
     phases: [
-      { id: "learn-rehearse", title: "Learn and rehearse", description: "Practice every payment flow in sandbox, confirm launch owners and support, and prepare historical access before live payments move.", stepIds: ["s1", "s2", "s3"] },
-      { id: "live-cleanup", title: "Move live and clean up", description: "Switch and prove live payments, reconcile, download historical records, and close out safely.", stepIds: ["s4", "s5", "s6", "s7", "s8", "s9", "s10", "s11", "s12"] },
+      { id: "learn-rehearse", title: "Learn and rehearse", description: "Practice in sandbox, decide who will check the move (you or someone helping you), and prepare historical access.", stepIds: ["s1", "s2", "s3"] },
+      { id: "live-cleanup", title: "Move live and clean up", description: "Submit a small live charge and cancel or void it, check your payments and deposits, download historical records, and close out.", stepIds: ["s4", "s5", "s6", "s7", "s8", "s9", "s10", "s11", "s12"] },
     ],
   },
   "stored-data-plan": {

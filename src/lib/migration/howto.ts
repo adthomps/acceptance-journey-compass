@@ -49,7 +49,7 @@ const coreGuides: HowToGuide[] = [
   {
     id: "reports-recon", track: "merchant", kind: "portal", area: "portal", minutes: 30,
     title: "Find a transaction and export reports for reconciliation",
-    summary: "Search transactions and rebuild the settlement reports your finance team relies on.",
+    summary: "Search transactions and recreate the reports you use to match payments to bank deposits.",
     prerequisites: ["A user with Reports permission", "Your current Authorize.net report list"],
     steps: [
       { id: "s1", title: "Search a transaction", body: "Choose Payment Center > Transactions. Search by customer name, date, transaction identifier, amount or card last four digits. Combine date range, source, type and status filters, then open the matching transaction." },
@@ -59,7 +59,7 @@ const coreGuides: HowToGuide[] = [
       { id: "s4", title: "Reconcile one full cycle", body: "Compare report totals with your bank deposits for at least one settlement cycle." },
       { id: "s5", title: "Keep the old history", body: "Download Authorize.net reports and transaction history you must keep for refunds, disputes and audits before closing that account; it does not move." },
     ],
-    verify: ["Report totals match bank deposits", "Finance receives the scheduled files"],
+    verify: ["Report totals match bank deposits", "You or the person handling your bookkeeping can access the scheduled files"],
     related: ["vt-basics"],
     sources: [
       { label: "Visa Acceptance for SMB: Search transactions", url: "https://docs.visaacceptance.com/smb/experience/merchant/payments/payments-vassmb/transactions-payments-vassmb/" },
@@ -147,7 +147,7 @@ const coreGuides: HowToGuide[] = [
     title: "Move Automated Recurring Billing (ARB) subscriptions to plans and subscriptions",
     summary: "Rebuild Automated Recurring Billing schedules as Visa Acceptance plans and subscriptions, whether you set them up in the portal or by API.",
     risk: "High risk and difficulty: subscriptions depend on saved cards moving first, ARB has no plans to copy, and a cutover without a freeze window can charge customers twice or not at all.",
-    prerequisites: ["Saved cards already moved (see the saved cards guide) and the old-to-new token mapping file", "An export of every active ARB subscription", "A cutover date agreed with finance and support"],
+    prerequisites: ["Saved cards already moved (see the saved cards guide) and the old-to-new token mapping file", "An export of every active ARB subscription", "A move date that works for you and anyone helping you"],
     steps: [
       { id: "s1", title: "Export every active subscription", body: "From the Merchant Interface subscription report or the ARB API (ARBGetSubscriptionListRequest), record: subscription ID, customer profile, amount, interval, start date, total and remaining occurrences, trial amount and occurrences, next charge date and status.", authnetNote: "ARB subscriptions can be on a CIM profile or carry their own card; both need a token on the new side." },
       { id: "s2", title: "Clean the list", body: "Remove expired, suspended and cancelled subscriptions you will not move; fix ones with expired cards or past failed payments before cutover." },
@@ -170,7 +170,7 @@ const coreGuides: HowToGuide[] = [
     title: "Stored data move playbook: Customer Information Manager (CIM) saved cards and Automated Recurring Billing (ARB) subscriptions",
     summary: "Plan, run and check the secure move of saved customers, saved cards and subscriptions, then confirm the first billing cycles on Visa Acceptance.",
     risk: "High risk: saved cards cannot be copied or typed in again, and a subscription cutover without a freeze window can charge customers twice or not at all. Start this first; the secure card export alone can take weeks.",
-    prerequisites: ["Someone who knows how saved cards and subscriptions are used today", "Contacts at both Authorize.net and Visa Acceptance", "A Visa Acceptance account with Token Management Service and Recurring Billing turned on", "Finance and support owners for the freeze window"],
+    prerequisites: ["Someone who knows how saved cards and subscriptions are used today", "Contacts at both Authorize.net and Visa Acceptance", "A Visa Acceptance account with Token Management Service and Recurring Billing turned on", "You or someone helping you can check payments and answer customer questions during the freeze window"],
     steps: [
       { id: "s1", title: "Take stock of stored data", body: "Count saved customers, saved cards, saved addresses and active subscriptions. Note where each is created: staff in the Merchant Interface, your website or software through the API, or both. List every system that stores Authorize.net customer or subscription IDs (customer database, shop, billing tools).", authnetNote: "A subscription can sit on a saved customer profile or carry its own card; both need a token on the new side." },
       { id: "s2", title: "Clean before you move", body: "Remove expired cards, duplicate customers and cancelled or suspended subscriptions you will not move. Fewer records means a smaller export, a faster check and fewer surprises." },
@@ -674,23 +674,23 @@ const coreGuides: HowToGuide[] = [
     id: "cutover", track: "merchant", kind: "portal", area: "portal", minutes: 180,
     title: "Cutover day runbook: learn, move live payments and close out",
     summary: "Learn and rehearse in sandbox, move all new payments to Visa Acceptance, then reconcile, download historical records and complete the close-out work.",
-    risk: "High risk: this is the moment live money moves. Complete the rehearsal and confirm the launch owner and support contacts before the day.",
-    prerequisites: ["Every other move step finished and tested in sandbox", "Stored data moved and checked (see the stored data move playbook), if you use saved cards or subscriptions", "A cutover date agreed with finance and support, outside your busiest hours", "A named launch owner and a contact at Visa Acceptance for the day"],
+    risk: "Live payments charge real cards. Practice in sandbox first and keep your Visa Acceptance support contact handy.",
+    prerequisites: ["Every other move step finished and tested in sandbox", "Stored data moved and checked (see the stored data move playbook), if you use saved cards or subscriptions", "A move date outside your busiest hours", "You or someone helping you can check the move, with a Visa Acceptance support contact available"],
     steps: [
-      { id: "s1", title: "Learn and rehearse every payment flow", body: "In sandbox, run a sale, a void, a full and a partial refund, a decline, a 3-D Secure check, each wallet you use, and (if used) a saved card and subscription charge. Confirm each appears in transaction search and reports with the details finance needs." },
-      { id: "s2", title: "Confirm launch ownership and support", body: "Name the launch owner, payment support contacts and finance owner. Agree who watches payments, receipts, notifications and reports, how to escalate questions, and who records the launch checks and any follow-up actions." },
-      { id: "s3", title: "Prepare historical access and downloads", body: "Keep Authorize.net sign-in available read-only for historical transactions, reports and statements. Identify the downloads finance and support need, choose a secure place to store them, and confirm that no one uses the old account for new payments." },
-      { id: "s4", title: "Cutover hour: switch to live keys", body: "Swap sandbox keys and links for production ones, then switch checkout, payment links and staff portal use to Visa Acceptance. Stop creating new charges on Authorize.net and keep it read-only for historical information." },
-      { id: "s5", title: "Cutover hour: prove it with real money", body: "Run one small real payment on each payment type you use, find it in transaction search, then refund it. Check a customer receipt and any notification your systems rely on." },
-      { id: "s6", title: "First day: watch closely", body: "Check approval rate, declines, errors and duplicate charges every 30 to 60 minutes. Record each check with the time and who looked, and give any question or exception to the named launch owner for follow-up." },
-      { id: "s7", title: "Complete the first-day handover", body: "The launch owner confirms that payments, receipts, notifications and reports are working, hands daily monitoring to the operations team, and records any open actions with an owner and due date." },
-      { id: "s8", title: "Next morning: reconcile settlement", body: "Match the first day's Visa Acceptance batch to your orders and the deposit in your bank account. Assign any gap for immediate reconciliation and resolution with the support and finance owners." },
+      { id: "s1", title: "Learn and rehearse every payment flow", body: "In sandbox, submit a charge, find it in Transactions, then cancel it using Void before settlement. Check the receipt and any payment notification you use. Practice refunds, declines, wallets, saved cards or subscriptions only where you use them." },
+      { id: "s2", title: "Decide who will check the move", body: "You can handle these checks yourself or ask someone to help. Decide who will check payments, receipts and reports, keep a short list of follow-up actions, and know how to contact Visa Acceptance if you need help." },
+      { id: "s3", title: "Prepare historical access and downloads", body: "Keep Authorize.net sign-in available read-only for historical transactions, reports and statements. Identify the downloads you need for bookkeeping and customer questions, choose a secure place to store them, and stop using the old account for new payments." },
+      { id: "s4", title: "Move to live payments", body: "Swap sandbox keys and links for production ones, then move checkout, payment links and portal use to Visa Acceptance. Stop creating new charges on Authorize.net and keep it read-only for historical information." },
+      { id: "s5", title: "Submit a small charge, then cancel or void it", body: "For each payment type you use, submit a small charge with the cardholder’s permission. Find it in Transactions, then cancel it using Void before settlement and confirm the result. If it has already settled, use Refund instead. Check the receipt and any payment notification you use. Never use sandbox test cards for a live charge." },
+      { id: "s6", title: "Check your first payments", body: "Check your first payments for unexpected declines, errors or duplicate charges. Make a short note of anything that needs attention and contact Visa Acceptance if you need help. You can do this yourself or share the checks with someone helping you." },
+      { id: "s7", title: "Finish the first-day checks", body: "Confirm that payments, receipts, notifications and reports are working. Note anything still to do and when you will check it again. If someone else helps with payments or bookkeeping, share the notes with them." },
+      { id: "s8", title: "Match payments to deposits", body: "Match your Visa Acceptance payments to your orders and bank deposit when settlement completes. If a total does not match, check the transaction details and ask your bookkeeper or Visa Acceptance for help if needed." },
       { id: "s9", title: "Keep historical access read-only", body: "New payments run only on Visa Acceptance. Authorize.net stays open without new charges for historical transaction look-ups, reports, downloads and statements. Each week, reconcile Visa Acceptance deposits and confirm no forgotten link, button or subscription is creating charges on Authorize.net." },
-      { id: "s10", title: "Download historical reports and statements", body: "Export the Authorize.net transaction history, settlement reports and statements your finance, support and record-keeping teams need. Store the files securely and use Visa Acceptance reports for all payment activity after the move." },
-      { id: "s11", title: "Give staff access to historical information", body: "Show support and finance staff how to find an older Authorize.net transaction and its downloaded report or statement. Keep read-only access until the required exports and retention needs are complete." },
+      { id: "s10", title: "Download historical reports and statements", body: "Export the Authorize.net transaction history, settlement reports and statements you need for bookkeeping, customer questions and record keeping. Store the files securely and use Visa Acceptance reports for all payment activity after the move." },
+      { id: "s11", title: "Check access to historical information", body: "Make sure you can find an older Authorize.net transaction and its downloaded report or statement. If someone helps with customer questions or bookkeeping, show them where to look. Keep read-only access until the required exports and retention needs are complete." },
       { id: "s12", title: "Close Authorize.net", body: "Close the account only when no new charges have reached it, every open invoice, link and subscription is moved or finished, required historical reports and statements are exported and stored, and any remaining read-only access need is confirmed with your provider." },
     ],
-    verify: ["Every payment flow was learned and rehearsed in sandbox", "Historical reports and statements were downloaded and stored securely", "One real payment and refund succeeded on each payment type", "The first day's settlement matched orders and the bank deposit", "Staff can find historical information and new Visa Acceptance reports", "Authorize.net was closed only after the close-out checks passed"],
+    verify: ["Every payment flow was learned and rehearsed in sandbox", "Historical reports and statements were downloaded and stored securely", "A small live charge and its cancellation or void were confirmed for each payment type; any settled check payment was refunded", "The first day's settlement matched orders and the bank deposit", "You or anyone helping you can find historical information and new Visa Acceptance reports", "Authorize.net was closed only after the close-out checks passed"],
     related: ["stored-data-plan", "reports-recon", "users-roles", "invoicing-setup"],
   },
   {
@@ -854,7 +854,7 @@ const coreGuides: HowToGuide[] = [
         action: { label: "Open Payment Settings instructions", url: "https://docs.visaacceptance.com/smb/experience/merchant/get-started/manage-accts-vassmb/payment-settings-manage-accts-vassmb/" },
       },
       {
-        id: "s6", title: "Confirm the payment tools your team needs",
+        id: "s6", title: "Confirm the payment tools you need",
         body: "Open Payment Center and check the tabs for Transactions, Invoices, Pay by Link and Subscriptions. Use Transactions > Take a Payment for Virtual Terminal-style phone or counter payments. If a contracted tool is absent, ask your administrator or Visa Acceptance to check product enablement and permissions.",
         action: { label: "Open the Payment Center guide", url: "https://docs.visaacceptance.com/smb/experience/merchant/payments/payments-vassmb/get-started-payments-vassmb/" },
       },
@@ -866,7 +866,7 @@ const coreGuides: HowToGuide[] = [
       },
       {
         id: "s8", title: "Create environment-specific API keys only if you need them",
-        body: "If a website or back-office system will call the APIs, go to Settings > Integrations in the sandbox first and create a sandbox REST key. Repeat in production only when you are ready to go live. Never reuse a key across environments. Choose Shared Secret or Certificate with your developer, store each secret or .p12 private key in an approved secrets manager, and never put it in browser code. Current documentation states that keys expire after three years; record each expiry and rotation owner. Portal-only teams can skip this step.",
+        body: "If a website or back-office system will call the APIs, go to Settings > Integrations in the sandbox first and create a sandbox REST key. Repeat in production only when you are ready to go live. Never reuse a key across environments. Choose Shared Secret or Certificate with your developer, store each secret or .p12 private key in an approved secrets manager, and never put it in browser code. Current documentation states that keys expire after three years; record each expiry and rotation owner. If you use only the portal, skip this step.",
         action: { label: "Open Integrations instructions", url: "https://docs.visaacceptance.com/smb/experience/merchant/get-started/manage-accts-vassmb/integrations-manage-accts-vassmb/" },
       },
       {
@@ -880,8 +880,8 @@ const coreGuides: HowToGuide[] = [
         action: { label: "Review void and refund behavior", url: "https://docs.visaacceptance.com/smb/experience/merchant/payments/payments-vassmb/transactions-payments-vassmb/" },
       },
       {
-        id: "s11", title: "Hand over and finish the cutover",
-        body: "Give each team member the relevant Virtual Terminal, reporting, fraud, invoicing or recurring-billing guide. Confirm who owns user reviews, API-key rotation and daily reconciliation. Switch customer-facing payment paths only after the production checks pass, and confirm the support contact and historical-information access for the team.",
+        id: "s11", title: "Finish your move checks",
+        body: "Keep the guides for the payment tools you use handy, and share them with anyone helping you. Decide when you will review user access, renew any API keys and match payments to deposits. You can manage these tasks yourself. Switch customer-facing payment paths only after the production checks pass, and keep your support contact and historical-information access available.",
       },
     ],
     verify: [
@@ -890,7 +890,7 @@ const coreGuides: HowToGuide[] = [
       "Every user has an individual account with only the permissions needed for their job",
       "Any production API key is stored securely, has a recorded expiry and is never exposed to browser code",
       "The approved live payment appears with the expected status, and its void or refund is confirmed",
-      "Staff can find the transaction, produce the required report and access historical information, downloads and statements",
+      "You or anyone helping you can find the transaction, produce the required report and access historical information, downloads and statements",
     ],
     related: ["users-roles", "vt-basics", "reports-recon", "fraud-rules"],
     sources: [
