@@ -1,6 +1,7 @@
 import type { Cart, AreaGuide, Audience, Mapping, Resource } from "./types";
+import { expandAreaGuides, expandCarts, expandMappings, expandResources } from "./terminology";
 
-export const mappings: Mapping[] = [
+export const mappings: Mapping[] = expandMappings([
   // Portal
   { id: "account-setup", guideId: "portal-setup", area: "portal", audience: "merchant", authnet: "Merchant Interface account settings and activation", vas: "Visa Acceptance for SMB Portal sandbox and production account setup", notes: "Set up both environments, verify profile and business details, configure currency and users, then run sandbox and controlled live-payment checks.", effort: "Medium" },
   { id: "vt", guideId: "vt-basics", area: "portal", audience: "merchant", authnet: "Merchant Interface > Virtual Terminal", vas: "Visa Acceptance for SMB Portal > Virtual Terminal", notes: "Configure default fields, AVS/CVV rules and receipt settings before go-live.", effort: "Low" },
@@ -38,11 +39,11 @@ export const mappings: Mapping[] = [
   { id: "cart-opencart", guideId: "cart-opencart", area: "hosted", audience: "merchant", authnet: "OpenCart Authorize.net (AIM/SIM) payment extension", vas: "Cybersource Configuration and Cybersource Unified Checkout modules for OpenCart", notes: "Upload under Extensions > Installer, then install and configure both required modules under Extensions > Extensions; Cybersource Tax is optional.", effort: "Medium" },
   { id: "cart-adobe-commerce", guideId: "cart-adobe-commerce", area: "hosted", audience: "merchant", authnet: "Adobe Commerce (Magento) Authorize.net module", vas: "Visa Acceptance Solutions Payment module (visaacceptancesolutions/module-payment)", notes: "Install with Composer, enable VisaAcceptanceSolutions_Payment, then configure Stores > Configuration > Sales > Payment Methods > Visa Acceptance.", effort: "High" },
   { id: "cart-salesforce", guideId: "cart-salesforce", area: "hosted", audience: "merchant", authnet: "Salesforce Commerce Cloud Authorize.net cartridge or adapter", vas: "Cybersource cartridge for Salesforce B2C Commerce (int_cybs_sfra, int_cybs_sfra_base and bm_cybs_sfra)", notes: "Build and upload the cartridges, set each site's cartridge path, import metadata, and configure Core, services, payment processors, Response MLE and webhooks in Business Manager.", effort: "High" },
-  { id: "arb-portal", guideId: "recurring-move", area: "portal", audience: "merchant", authnet: "Merchant Interface > Recurring Billing (ARB subscriptions created by hand)", vas: "Visa Acceptance for SMB Portal > Recurring Billing (plans and subscriptions)", notes: "High risk: each ARB subscription is standalone, but Visa Acceptance groups them under plans. Group by amount and interval, then recreate on moved card tokens during a freeze window.", effort: "High" },
+  { id: "arb-portal", guideId: "recurring-move", area: "portal", audience: "merchant", authnet: "Merchant Interface > Automated Recurring Billing (ARB) subscriptions created by hand", vas: "Visa Acceptance for SMB Portal > Recurring Billing (plans and subscriptions)", notes: "High risk: each ARB subscription is standalone, but Visa Acceptance groups them under plans. Group by amount and interval, then recreate on moved card tokens during a freeze window.", effort: "High" },
   { id: "cim-portal", guideId: "stored-data-plan", area: "portal", audience: "merchant", authnet: "Merchant Interface > Customer Information Manager (saved customers and cards)", vas: "Visa Acceptance for SMB Portal > Customers (Token Management Service)", notes: "High risk: saved cards cannot be copied or re-keyed. They move only through a secure provider-to-provider export and import, which needs weeks of lead time.", effort: "High" },
   { id: "arb", guideId: "recurring-move", area: "hosted", audience: "merchant", authnet: "Automated Recurring Billing (ARB)", vas: "Recurring Billing / Subscriptions (Plans + Subscriptions API)", notes: "Move schedules with token move; avoid double-charging at cutover.", effort: "High" },
   // API
-  { id: "aim", guideId: "rest-payment", area: "api", audience: "merchant", authnet: "Advance Integration Method (AIM) — server-side name-value posts (x_ fields)", vas: "REST Payments API (POST /pts/v2/payments)", notes: "The x_ name-value posts have no Visa Acceptance equivalent: rewrite as a REST payment call.", effort: "High" },
+  { id: "aim", guideId: "rest-payment", area: "api", audience: "merchant", authnet: "Advanced Integration Method (AIM) — server-side name-value posts (x_ fields)", vas: "REST Payments API (POST /pts/v2/payments)", notes: "The x_ name-value posts have no Visa Acceptance equivalent: rewrite as a REST payment call.", effort: "High" },
   { id: "xml-json", guideId: "rest-payment", area: "api", audience: "merchant", authnet: "Authorize.net API (XML/JSON createTransactionRequest)", vas: "REST Payments API (POST /pts/v2/payments)", notes: "The move needs new request shapes, status codes and decline reasons.", effort: "High" },
   { id: "soap", guideId: "legacy-replace", area: "api", audience: "merchant", authnet: "SOAP API (ARB / CIM SOAP endpoints)", vas: "REST Payments, Recurring Billing and Token Management APIs", notes: "Rewrite to REST rather than porting SOAP calls.", effort: "High" },
   { id: "auth", guideId: "sandbox-keys", area: "api", audience: "merchant", authnet: "API Login ID + Transaction Key", vas: "HTTP Signature (shared secret) or JWT (P12 certificate)", notes: "Use official SDKs to sign requests; never sign in the browser.", effort: "Medium" },
@@ -51,9 +52,9 @@ export const mappings: Mapping[] = [
   { id: "cim", guideId: "cim-tokens", area: "api", audience: "merchant", authnet: "Customer Information Manager (CIM) profiles", vas: "Token Management Service (TMS): customers, payment instruments", notes: "Card data move via secure PAN export/import with both providers.", effort: "High" },
   { id: "webhooks", guideId: "webhooks", area: "api", audience: "merchant", authnet: "Webhooks / Silent Post", vas: "Webhooks (Notification subscriptions)", notes: "Re-subscribe events and verify the new signature scheme.", effort: "Medium" },
   { id: "reporting-api", guideId: "reporting-api", area: "api", audience: "merchant", authnet: "Transaction Reporting API (getTransactionList)", vas: "Reporting & Transaction Search APIs", notes: "Switch reconciliation jobs to the new query model.", effort: "Medium" },
-];
+]);
 
-export const guides: Record<string, AreaGuide> = {
+export const guides: Record<string, AreaGuide> = expandAreaGuides({
   portal: {
     id: "portal",
     title: "Visa Acceptance for SMB Portal",
@@ -184,7 +185,7 @@ export const guides: Record<string, AreaGuide> = {
     summary: "Move integrations from the Authorize.net API, Accept.js and Silent Post to the Visa Acceptance REST API and webhooks.",
     audience: "Developers and integration partners",
     checklist: [
-      { id: "a0", label: "List every Authorize.net method still in code, including Advance Integration Method (AIM) and SOAP" },
+      { id: "a0", label: "List every Authorize.net method still in code, including Advanced Integration Method (AIM) and SOAP" },
       { id: "a1", label: "Create sandbox REST keys (HTTP Signature or JWT)" },
       { id: "a2", label: "Adopt an official SDK for request signing" },
       { id: "a3", label: "Replace Accept.js with Microform or Unified Checkout" },
@@ -232,11 +233,11 @@ recurringBilling.subscriptions.create`,
       },
     ],
   },
-};
+});
 
 const DOCS_HUB = "https://docs.visaacceptance.com/smb/experience/";
 
-export const resources: Resource[] = [
+export const resources: Resource[] = expandResources([
   // Shared by both audiences
   { title: "Developer center / technical docs", url: DOCS_HUB, desc: "Visa Acceptance documentation hub: guides, APIs and tooling.", audience: "both" },
   { title: "API reference", url: DOCS_HUB, desc: "Reference material lives in the documentation hub.", audience: "both" },
@@ -254,7 +255,7 @@ export const resources: Resource[] = [
   { title: "Partner sandbox and REST credentials", desc: "To be determined — integrator sandbox and credential process not yet confirmed.", audience: "integrator" },
   { title: "REST API and Microform integration docs", url: DOCS_HUB, desc: "Payments, tokens and webhooks reference in the documentation hub.", audience: "integrator" },
   { title: "Plugin and platform partner program", desc: "To be determined — technology partner program details not yet confirmed.", audience: "integrator" },
-];
+]);
 
 export function resourcesFor(audience: Audience): Resource[] {
   return resources.filter((r) => r.audience === audience || r.audience === "both");
@@ -267,12 +268,12 @@ export function mappingsFor(track: Audience): Mapping[] {
 }
 
 /** Shopping carts and ISV platforms with their own move guide (merchant path only); "other" is the general path. */
-export const carts: Cart[] = [
+export const carts: Cart[] = expandCarts([
   { id: "shopify", name: "Shopify", desc: "Install the Cybersource CAS test app or production app and configure Settings > Payments > Manage.", guideId: "cart-shopify" },
   { id: "woocommerce", name: "WooCommerce", desc: "Install and manage the Visa Acceptance Solutions extension with Unified Checkout.", guideId: "cart-woocommerce" },
   { id: "opencart", name: "OpenCart", desc: "Install Cybersource Configuration and Cybersource Unified Checkout; optional Cybersource Tax.", guideId: "cart-opencart" },
   { id: "adobe-commerce", name: "Adobe Commerce (Magento)", desc: "Deploy visaacceptancesolutions/module-payment and configure Visa Acceptance under Payment Methods.", guideId: "cart-adobe-commerce" },
   { id: "salesforce", name: "Salesforce Commerce Cloud", desc: "Deploy int_cybs_sfra, int_cybs_sfra_base and bm_cybs_sfra, then configure each site.", guideId: "cart-salesforce" },
   { id: "other", name: "Other cart or platform", desc: "Check for a Visa Acceptance plugin, ask your provider, or use Pay by Link or Unified Checkout.", guideId: "cart-other" },
-];
+]);
 export const cartById = (id: string): Cart | undefined => carts.find((c) => c.id === id);

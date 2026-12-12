@@ -6,7 +6,7 @@ import { EffortBadge } from "@/components/migration/EffortBadge";
 import { mappingsFor } from "@/lib/migration/content";
 import { isTrack, trackLabel } from "@/lib/migration/track";
 
-const areaNames: Record<string, string> = { portal: "Portal", portfolio: "Partners", hosted: "Hosted", api: "APIs" };
+const areaNames: Record<string, string> = { portal: "Portal", portfolio: "Partners", hosted: "Hosted", api: "Application Programming Interfaces (APIs)" };
 
 export const Route = createFileRoute("/$track/compare")({
   validateSearch: z.object({ q: z.string().optional(), area: z.string().optional() }),
@@ -40,7 +40,7 @@ function Compare() {
       <div className="flex flex-wrap items-center gap-3">
         <Input
           aria-label="Search features"
-          placeholder="Search, e.g. recurring, boarding, webhook"
+          placeholder="Search, for example recurring, boarding, webhook"
           value={q}
           onChange={(e) => navigate({ to: ".", search: (p) => ({ ...p, q: e.target.value || undefined }), replace: true })}
           className="max-w-sm"

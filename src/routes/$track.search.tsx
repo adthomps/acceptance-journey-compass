@@ -37,7 +37,7 @@ function SearchPage() {
         <p className="mt-2 text-muted-foreground">Guides, feature matches, terms and resources for this path. <Link to="/$track/glossary" params={{ track }} className="text-primary hover:underline">See the full glossary</Link></p>
       </div>
       <form onSubmit={submit} role="search" className="flex gap-2">
-        <Input aria-label="Search terms" value={text} onChange={(e) => setText(e.target.value)} placeholder="e.g. recurring billing, webhooks, ARB" />
+        <Input aria-label="Search terms" value={text} onChange={(e) => setText(e.target.value)} placeholder="For example, recurring billing or webhooks" />
         <Button type="submit">Search</Button>
       </form>
       {!q ? <p className="text-sm text-muted-foreground">Type a feature or task, such as "saved cards" or "pay by link".</p>
@@ -67,5 +67,5 @@ function HitTitle({ hit, track }: { hit: SearchHit; track: "merchant" | "acquire
   if (hit.type === "guide") return <Link to="/$track/guides/$guideId" params={{ track, guideId: hit.id }} className={cls}>{hit.title}</Link>;
   if (hit.type === "mapping") return <Link to="/$track/$area" params={{ track, area: areaSegment(track, hit.area) }} className={cls}>{hit.title}</Link>;
   if (hit.type === "glossary") return <Link to="/$track/glossary" params={{ track }} className={cls}>{hit.title}</Link>;
-  return hit.url ? <a href={hit.url} target="_blank" rel="noreferrer" className={cls}>{hit.title}<span className="sr-only"> (opens in a new tab)</span></a> : <span className="font-medium">{hit.title} <span className="text-xs text-muted-foreground">(TBD)</span></span>;
+  return hit.url ? <a href={hit.url} target="_blank" rel="noreferrer" className={cls}>{hit.title}<span className="sr-only"> (opens in a new tab)</span></a> : <span className="font-medium">{hit.title} <span className="text-xs text-muted-foreground">(To be determined)</span></span>;
 }

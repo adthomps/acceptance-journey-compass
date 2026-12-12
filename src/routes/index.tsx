@@ -15,8 +15,8 @@ export const Route = createFileRoute("/")({
 });
 
 const choices = [
-  { to: "/merchant", title: "My business", kicker: "Merchant", text: "Move your own payments: Visa Acceptance for SMB Portal, hosted checkout, Pay by Link, invoicing and APIs." },
-  { to: "/partner", title: "I'm a partner", kicker: "Partner", text: "For acquiring partners managing portfolios, and tech integrators building payments into their software." },
+  { to: "/merchant", title: "My business", kicker: "Merchant", text: "Move your own payments: Visa Acceptance for SMB Portal, hosted checkout, Pay by Link, invoicing and Application Programming Interfaces (APIs)." },
+  { to: "/partner", title: "I'm a partner", kicker: "Partner", text: "For acquiring partners managing portfolios, and technology integrators building payments into their software." },
 ] as const;
 
 function Index() {

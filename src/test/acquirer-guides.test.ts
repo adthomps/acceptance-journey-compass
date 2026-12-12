@@ -19,7 +19,7 @@ describe("acquirer Solution registration and merchant onboarding", () => {
     const guide = guideById("acquirer", guideId)!;
     expect(guide.steps[1]!.body).toContain("Partner Management > Solutions");
     expect(guide.steps[1]!.body).toContain("technology partner—not the acquiring partner");
-    expect(guide.steps[1]!.body).toContain("never ask for its P12 private key");
+    expect(guide.steps[1]!.body).toContain("never ask for its Public-Key Cryptography Standards #12 (P12) private key");
   });
 
   it("uses the documented new-merchant boarding association", () => {

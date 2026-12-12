@@ -41,7 +41,7 @@ function Carts() {
               <div className="min-w-0">
                 <h2 className="font-semibold">{c.name}</h2>
                 <p className="mt-1 text-sm text-muted-foreground">{c.desc}</p>
-                {g && <p className="mt-2 text-xs text-muted-foreground">{g.steps.length} steps · about {g.minutes} min</p>}
+                {g && <p className="mt-2 text-xs text-muted-foreground">{g.steps.length} steps · about {g.minutes} minutes</p>}
               </div>
               {effort && <EffortBadge effort={effort} />}
             </Link>

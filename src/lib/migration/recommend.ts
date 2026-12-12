@@ -1,6 +1,7 @@
 import type { Track } from "./track";
 import { cartById } from "./content";
 import type { AreaId, CartId, Effort } from "./types";
+import { createAbbreviationExpander } from "./terminology";
 
 export type Role = "merchant" | "partner";
 export type Team = "none" | "light" | "full";
@@ -31,6 +32,11 @@ export interface Recommendation {
 
 const label: Record<AreaId, string> = { portal: "Portal", portfolio: "Partner/Portfolio", integration: "Platform integration", onboarding: "Merchant onboarding", hosted: "Hosted", api: "API" };
 const bump = (e: Effort): Effort => (e === "Low" ? "Medium" : "High");
+
+function expandRecommendation(recommendation: Recommendation): Recommendation {
+  const expand = createAbbreviationExpander();
+  return { ...recommendation, path: expand(recommendation.path), risks: recommendation.risks.map(expand), phases: recommendation.phases.map(expand) };
+}
 
 export function recommend(a: Answers): Recommendation {
   const areas: { id: AreaId; effort: Effort }[] = [];
@@ -83,7 +89,7 @@ export function recommend(a: Answers): Recommendation {
     "Close out: reconcile, retire Authorize.net access",
   ];
 
-  return { path, areas, risks, phases };
+  return expandRecommendation({ path, areas, risks, phases });
 }
 
 const waveSize = (n: number) => (n >= 500 ? "waves of about 50 merchants" : n >= 100 ? "waves of about 25 merchants" : "one or two waves");
@@ -105,12 +111,12 @@ export function recommendForTrack(track: Track, a: Omit<Answers, "role">): Recom
     r.phases.splice(build + 1, 0, "Pilot: switch a few merchants on your platform first", `Rollout: release the update and move the rest of your merchants in ${waveSize(n)}`);
     if (a.credentials !== "partner") r.risks.splice(1, 0, "Per-merchant keys mean collecting new credentials from every merchant: consider partner credentials that act for each merchant.");
     r.risks.splice(1, 0, "Every request must carry the right merchant: test routing so no merchant is charged on another's account.");
-    return r;
+    return expandRecommendation(r);
   }
   const { cart: _ct, ...pa } = a;
   const r = recommend({ ...pa, role: "partner" });
   const pilot = r.phases.findIndex((p) => p.startsWith("Pilot"));
   r.phases.splice(pilot + 1, 0, `Waves: re-board the rest of the portfolio in ${waveSize(n)}`);
   if (a.boarding !== "api") r.risks.splice(1, 0, "Manual boarding does not scale: plan Merchant Boarding API automation before the big waves.");
-  return r;
+  return expandRecommendation(r);
 }

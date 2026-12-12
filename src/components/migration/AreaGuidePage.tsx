@@ -31,7 +31,7 @@ export function AreaGuidePage({ guide, track }: { guide: AreaGuide; track: Track
             {guidesFor(track).filter((g) => g.area === guide.id).map((g) => (
               <li key={g.id} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-4 p-4">
                 <Link to="/$track/guides/$guideId" params={{ track, guideId: g.id }} className="min-w-0 font-medium text-primary hover:underline">{g.title}</Link>
-                <span className="shrink-0 text-xs text-muted-foreground">{kindLabel[g.kind]} · {g.minutes} min</span>
+                <span className="shrink-0 text-xs text-muted-foreground">{kindLabel[g.kind]} · {g.minutes} minutes</span>
               </li>
             ))}
           </ul>

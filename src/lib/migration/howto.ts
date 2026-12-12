@@ -1,10 +1,11 @@
 // Step-by-step walkthroughs, drafted from public information. Portal menu paths
 // and screen names still need confirmation by Visa Acceptance.
 import type { Audience, GuideKind, HowToGuide, HowToStep } from "./types";
+import { expandGuides } from "./terminology";
 
 const P = "Visa Acceptance for SMB Portal";
 
-export const kindLabel: Record<GuideKind, string> = { portal: "Portal (no code)", lowcode: "Low code", api: "API (developer)" };
+export const kindLabel: Record<GuideKind, string> = { portal: "Portal (no code)", lowcode: "Low code", api: "Developer" };
 
 const coreGuides: HowToGuide[] = [
   // Merchant: portal
@@ -117,7 +118,7 @@ const coreGuides: HowToGuide[] = [
   },
   {
     id: "recurring-move", track: "merchant", kind: "lowcode", area: "hosted", minutes: 240,
-    title: "Move recurring billing (ARB) subscriptions to plans and subscriptions",
+    title: "Move Automated Recurring Billing (ARB) subscriptions to plans and subscriptions",
     summary: "Rebuild Automated Recurring Billing schedules as Visa Acceptance plans and subscriptions, whether you set them up in the portal or by API.",
     risk: "High risk and difficulty: subscriptions depend on saved cards moving first, ARB has no plans to copy, and a cutover without a freeze window can charge customers twice or not at all.",
     prerequisites: ["Saved cards already moved (see the saved cards guide) and the old-to-new token mapping file", "An export of every active ARB subscription", "A cutover date agreed with finance and support"],
@@ -137,7 +138,7 @@ const coreGuides: HowToGuide[] = [
 
   {
     id: "stored-data-plan", track: "merchant", kind: "portal", area: "portal", minutes: 60,
-    title: "Plan the saved cards and subscriptions move (CIM and ARB together)",
+    title: "Plan Customer Information Manager (CIM) saved cards and Automated Recurring Billing (ARB) subscriptions together",
     summary: "The no-code planning steps for the hardest part of the move: saved customers and recurring billing, whether you manage them in the portal or by API.",
     risk: "High risk: this is the step most likely to delay the move. Start it first; the secure card export alone can take weeks.",
     prerequisites: ["Someone who knows how saved cards and subscriptions are used today", "Contacts at both Authorize.net and Visa Acceptance"],
@@ -202,7 +203,7 @@ const coreGuides: HowToGuide[] = [
   },
   {
     id: "cim-tokens", track: "merchant", kind: "api", area: "api", minutes: 480,
-    title: "Move saved customers and cards (CIM) to Token Management Service",
+    title: "Move Customer Information Manager (CIM) saved customers and cards to Token Management Service",
     summary: "Export Customer Information Manager profiles, have them imported into Token Management Service, and switch every saved-card charge to the new tokens.",
     risk: "High risk and difficulty: card numbers cannot be copied, exported to you or re-keyed. They move only through a secure export between the two providers, with weeks of lead time, and every system that stores a profile ID has to change.",
     prerequisites: ["Approval from both providers for a secure card data move", "A list of every system that stores a CIM profile or payment profile ID (site, CRM, billing jobs)", "An encryption key exchange set up by the providers"],
@@ -605,7 +606,7 @@ const coreGuides: HowToGuide[] = [
   {
     id: "acq-stored-data", track: "acquirer", kind: "portal", area: "portfolio", minutes: 90,
     title: "Plan saved cards and subscriptions across your portfolio",
-    summary: "Find which merchants rely on saved cards (CIM) or subscriptions (ARB) and schedule their secure card exports before their wave.",
+    summary: "Find which merchants rely on Customer Information Manager (CIM) saved cards or Automated Recurring Billing (ARB) subscriptions and schedule their secure card exports before their wave.",
     risk: "High risk: card exports need weeks of lead time per batch, and subscriptions can charge twice or not at all at cutover.",
     prerequisites: ["A list of merchants in the portfolio", "Contacts at both Authorize.net and Visa Acceptance"],
     steps: [
@@ -1022,7 +1023,7 @@ const cartGuides: HowToGuide[] = [
       { id: "s6", title: "Configure Visa Acceptance Core and services", body: "Go to Merchant Tools > Site Preferences > Custom Preferences > Visa Acceptance Cartridge Configuration. Enable the cartridge, enter the transacting Merchant ID, REST Key Id and REST Secret Key, and choose internet for e-commerce or MOTO for call-center-only transactions. Keep Enable Visa Acceptance Test Endpoints disabled outside testing. Under Merchant Tools > Operations > Services > Payment Credentials, use https://apitest.visaacceptance.com for test and https://api.visaacceptance.com for production.", action: { label: "Open Core and service settings", url: "https://docs.visaacceptance.com/experience/tech-partner/plugins/salesforce-b2c/configure-salesforce-b2c/" } },
       { id: "s7", title: "Choose the payment integration and processors", body: "Go to Merchant Tools > Ordering > Payment Methods, select CREDIT_CARD and verify processor PAYMENTS_CREDIT. Under Merchant Tools > Site Preferences > Custom Preferences > Secure Integration Configuration, choose Unified Checkout or Direct API. Prefer Unified Checkout for hosted secure fields; Direct API increases PCI scope. For wallets and alternative methods, verify the documented DW_APPLE_PAY, DW_GOOGLE_PAY, DW_PAZE, PAYPAL, VENMO, CLICK_TO_PAY and BANK_TRANSFER processor mappings.", action: { label: "Open payment capture configuration", url: "https://docs.visaacceptance.com/experience/tech-partner/plugins/salesforce-b2c/configure-salesforce-b2c/" } },
       { id: "s8", title: "Configure Response MLE and webhooks for Unified Checkout", body: "Import the Response MLE .p12 under Administration > Operations > Private Keys and Certificates, then set its alias in Merchant Tools > Site Preferences > Custom Preferences > Message-Level Encryption Configuration > Private Key Alias for Response MLE and Webhooks. Grant the role Webhook Manager under Administration > Organization > Roles & Permissions > Business Manager Modules > Visa Acceptance. Enable the required webhook preferences, click Sync, and confirm every subscription becomes ACTIVE; the jobs remain fallbacks.", action: { label: "Open Response MLE and webhook instructions", url: "https://docs.visaacceptance.com/experience/tech-partner/plugins/salesforce-b2c/configure-salesforce-b2c/#response-mle" } },
-      { id: "s9", title: "Plan order-management customization", body: "Salesforce B2C Commerce does not natively provide the documented capture and authorization-reversal operations in its order UI; customize the supplied cartridge functions before relying on them. The ServiceFrameworkTest examples are test-only and require a non-production instance, Enable Visa Acceptance Test Endpoints, and an authenticated member of a VisaAcceptanceTestAdmin customer group created under Merchant Tools > Customers > Customer Groups.", action: { label: "Open Salesforce order-management guidance", url: "https://docs.visaacceptance.com/experience/tech-partner/plugins/salesforce-b2c/manage-orders-salesforce-b2c/" } },
+      { id: "s9", title: "Plan order-management customization", body: "Salesforce B2C Commerce does not natively provide the documented capture and authorization-reversal operations in its order user interface; customize the supplied cartridge functions before relying on them. The ServiceFrameworkTest examples are test-only and require a non-production instance, Enable Visa Acceptance Test Endpoints, and an authenticated member of a VisaAcceptanceTestAdmin customer group created under Merchant Tools > Customers > Customer Groups.", action: { label: "Open Salesforce order-management guidance", url: "https://docs.visaacceptance.com/experience/tech-partner/plugins/salesforce-b2c/manage-orders-salesforce-b2c/" } },
     ],
     stored: "Saved payment instruments created through Authorize.net remain tied to the old tokens. Arrange the provider-approved card move, map the new Visa Acceptance tokens into each customer profile and site, and test every saved-card and recurring-order customization before changing the live cartridge path.",
     test: "Use the test service URL and sandbox merchant credentials. Exercise Unified Checkout or Direct API, webhook ACTIVE status, fraud decisions, capture/reversal and your refund customization on a non-production instance. Restrict the test endpoints as documented, and use Payment: Refresh Payment Status or Payment: Decision Manager Order Update to verify fallback reconciliation.",
@@ -1055,7 +1056,7 @@ const cartGuides: HowToGuide[] = [
   },
 ];
 
-export const howToGuides: HowToGuide[] = [...coreGuides, ...cartGuides];
+export const howToGuides: HowToGuide[] = expandGuides([...coreGuides, ...cartGuides]);
 
 export function guidesFor(track: Audience, kind?: GuideKind): HowToGuide[] {
   return howToGuides.filter((g) => g.track === track && (!kind || g.kind === kind));

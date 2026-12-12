@@ -30,18 +30,18 @@ const cards = {
   integrator: [
     { area: "integration", text: guides["integration"]?.summary },
     { area: "onboarding", text: guides["onboarding"]?.summary },
-    { area: "merchants", text: "What each merchant on your platform has to move: portal, hosted checkout and APIs." },
+    { area: "merchants", text: "What each merchant on your platform has to move: portal, hosted checkout and Application Programming Interfaces (APIs)." },
     { area: "compare", text: "Integrator features plus the merchant features your platform relies on." },
   ],
   acquirer: [
     { area: "portfolio", text: guides["portfolio"]?.summary },
-    { area: "merchants", text: "What each merchant in your portfolio has to move: portal, hosted checkout and APIs." },
+    { area: "merchants", text: "What each merchant in your portfolio has to move: portal, hosted checkout and Application Programming Interfaces (APIs)." },
     { area: "compare", text: "Partner features plus the merchant features your portfolio relies on." },
     { area: "resources", text: "Partner portal, boarding and portfolio reporting resources." },
   ],
 } as const;
 
-const titles: Record<string, string> = { portal: "Visa Acceptance for SMB Portal", hosted: "Hosted solutions", api: "APIs & webhooks", compare: "Feature comparison", portfolio: "Partner & portfolio management", merchants: "Your merchants", resources: "Resources", integration: "Platform integration", onboarding: "Merchant onboarding in your product" };
+const titles: Record<string, string> = { portal: "Visa Acceptance for SMB Portal", hosted: "Hosted solutions", api: "Application Programming Interfaces (APIs) & webhooks", compare: "Feature comparison", portfolio: "Partner & portfolio management", merchants: "Your merchants", resources: "Resources", integration: "Platform integration", onboarding: "Merchant onboarding in your product" };
 
 function Home() {
   const { track: raw } = Route.useParams();

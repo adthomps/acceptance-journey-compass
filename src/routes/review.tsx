@@ -24,7 +24,7 @@ function Review() {
       <div>
         <h1 className="text-3xl font-semibold">Content review status</h1>
         <p className="mt-2 text-muted-foreground">What still needs confirmation by Visa Acceptance before this guide is shared widely.</p>
-        <p className="mt-3 text-sm text-muted-foreground">{sourced} of {howToGuides.length} guides cite official documentation · {unsourced.length} need review · {tbd.length} resources TBD</p>
+        <p className="mt-3 text-sm text-muted-foreground">{sourced} of {howToGuides.length} guides cite official documentation · {unsourced.length} need review · {tbd.length} resources to be determined</p>
       </div>
       <section>
         <h2 className="text-xl font-semibold">Guides without official sources</h2>
@@ -40,7 +40,7 @@ function Review() {
         )}
       </section>
       <section>
-        <h2 className="text-xl font-semibold">Resources still TBD</h2>
+        <h2 className="text-xl font-semibold">Resources still to be determined</h2>
         <ul className="mt-3 divide-y divide-border rounded-lg border border-border">
           {tbd.map((r) => <li key={`${r.audience}-${r.title}`} className="p-4"><p className="font-medium">{r.title}</p><p className="text-sm text-muted-foreground">{r.desc}</p></li>)}
         </ul>
@@ -49,8 +49,8 @@ function Review() {
         <h2 className="text-xl font-semibold">Also to confirm</h2>
         <ul className="mt-3 list-disc space-y-1 pl-5 text-sm text-muted-foreground">
           <li>Code snippets marked as pseudo-code, such as webhook signature checks.</li>
-          <li>Glossary names and the partner task lists in the AI move plan.</li>
-          <li>AI move plans and Ask answers come from built-in rules and content search, not an AI model.</li>
+          <li>Glossary names and the partner task lists in the move plan builder.</li>
+          <li>Generated move plans and Ask answers come from built-in rules and content search, not an artificial intelligence model.</li>
         </ul>
       </section>
     </main>

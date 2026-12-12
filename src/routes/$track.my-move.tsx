@@ -102,7 +102,7 @@ function MyMove() {
 
       <section aria-labelledby="import-title">
         <h2 id="import-title" className="text-xl font-semibold">Open an exported blueprint</h2>
-        <p className="mt-1 text-sm text-muted-foreground">Pick a JSON blueprint you exported earlier to reopen its plan. The file stays in your browser.</p>
+        <p className="mt-1 text-sm text-muted-foreground">Pick a JavaScript Object Notation (JSON) blueprint you exported earlier to reopen its plan. The file stays in your browser.</p>
         <label className="mt-3 block text-sm">
           <span className="sr-only">Blueprint file</span>
           <input type="file" accept="application/json,.json" onChange={onFile} className="text-sm file:mr-3 file:rounded-md file:border file:border-border file:bg-card file:px-3 file:py-1.5 file:text-foreground" />

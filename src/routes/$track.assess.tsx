@@ -9,6 +9,7 @@ import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { carts } from "@/lib/migration/content";
 import type { CartId } from "@/lib/migration/types";
 import type { Boarding, CredentialModel, IntegrationType, Team, Usage } from "@/lib/migration/recommend";
+import { expandAbbreviations } from "@/lib/migration/terminology";
 
 export const Route = createFileRoute("/$track/assess")({
   head: () => ({
@@ -31,7 +32,7 @@ const usageOptions: { id: Usage; label: string }[] = [
   { id: "invoicing", label: "Invoicing or payment links" },
   { id: "arb", label: "Automated Recurring Billing (ARB) subscriptions, in the portal or by API" },
   { id: "api", label: "Payment API / Accept.js" },
-  { id: "cim", label: "Saved customers and cards (CIM), in the portal or by API" },
+  { id: "cim", label: "Customer Information Manager (CIM) saved customers and cards, in the portal or by API" },
   { id: "webhooks", label: "Webhooks or Silent Post" },
   { id: "legacy", label: "Older Authorize.net options: SIM, AIM, DPM or SOAP API" },
 ];
@@ -89,13 +90,13 @@ function Assess() {
           {integrator && (<>
           <p className="pt-2 text-sm font-medium">How does your platform connect to Authorize.net?</p>
           <RadioGroup value={integration} onValueChange={(v) => setIntegration(v as IntegrationType)}>
-            <div className="flex items-center gap-2"><RadioGroupItem value="api" id="i-a" /><Label htmlFor="i-a">Direct API calls from our software</Label></div>
+            <div className="flex items-center gap-2"><RadioGroupItem value="api" id="i-a" /><Label htmlFor="i-a">Direct Application Programming Interface (API) calls from our software</Label></div>
             <div className="flex items-center gap-2"><RadioGroupItem value="hosted" id="i-h" /><Label htmlFor="i-h">Hosted payment pages (Accept Hosted)</Label></div>
             <div className="flex items-center gap-2"><RadioGroupItem value="plugin" id="i-p" /><Label htmlFor="i-p">A plugin or gateway module in a cart or platform</Label></div>
           </RadioGroup>
           <p className="pt-2 text-sm font-medium">Whose credentials does your platform use?</p>
           <RadioGroup value={credentials} onValueChange={(v) => setCredentials(v as CredentialModel)}>
-            <div className="flex items-center gap-2"><RadioGroupItem value="per-merchant" id="c-m" /><Label htmlFor="c-m">Each merchant's own API Login ID and Transaction Key</Label></div>
+            <div className="flex items-center gap-2"><RadioGroupItem value="per-merchant" id="c-m" /><Label htmlFor="c-m">Each merchant's own Application Programming Interface (API) Login identifier (ID) and Transaction Key</Label></div>
             <div className="flex items-center gap-2"><RadioGroupItem value="partner" id="c-p" /><Label htmlFor="c-p">One partner credential for all merchants</Label></div>
           </RadioGroup>
           </>)}
@@ -103,7 +104,7 @@ function Assess() {
           <p className="pt-2 text-sm font-medium">How do you board merchants today?</p>
           <RadioGroup value={boarding} onValueChange={(v) => setBoarding(v as Boarding)}>
             <div className="flex items-center gap-2"><RadioGroupItem value="manual" id="b-m" /><Label htmlFor="b-m">Manually (Reseller Interface or applications)</Label></div>
-            <div className="flex items-center gap-2"><RadioGroupItem value="api" id="b-a" /><Label htmlFor="b-a">Through an API or my own platform</Label></div>
+            <div className="flex items-center gap-2"><RadioGroupItem value="api" id="b-a" /><Label htmlFor="b-a">Through an Application Programming Interface (API) or my own platform</Label></div>
             <div className="flex items-center gap-2"><RadioGroupItem value="both" id="b-b" /><Label htmlFor="b-b">A mix of both</Label></div>
           </RadioGroup>
           </>)}
@@ -115,7 +116,7 @@ function Assess() {
         {usageOptions.filter((o) => acquirer || o.id !== "boarding").map((o) => (
           <div key={o.id} className="flex items-start gap-2">
             <Checkbox id={`u-${o.id}`} checked={usage.includes(o.id)} onCheckedChange={(v) => toggle(o.id, v === true)} className="mt-0.5" />
-            <Label htmlFor={`u-${o.id}`} className="font-normal">{o.label}</Label>
+            <Label htmlFor={`u-${o.id}`} className="font-normal">{expandAbbreviations(o.label)}</Label>
           </div>
         ))}
       </section>

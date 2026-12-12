@@ -5,8 +5,8 @@ export const isTrack = (v: unknown): v is Track => v === "merchant" || v === "ac
 /** Both partner types share partner-only logic such as portfolio size and waves. */
 export const isPartner = (t: Track): boolean => t !== "merchant";
 
-export const trackLabel: Record<Track, string> = { merchant: "Merchant", acquirer: "Acquiring Partner", integrator: "Tech Integrator Partner" };
-export const trackShortLabel: Record<Track, string> = { merchant: "Merchant", acquirer: "Acquiring", integrator: "Tech Integrator" };
+export const trackLabel: Record<Track, string> = { merchant: "Merchant", acquirer: "Acquiring Partner", integrator: "Technology Integrator Partner" };
+export const trackShortLabel: Record<Track, string> = { merchant: "Merchant", acquirer: "Acquiring", integrator: "Technology Integrator" };
 
 /** Guide pages that exist in each track (served by /$track/$area). */
 export const trackAreas: Record<Track, string[]> = {
@@ -21,16 +21,16 @@ export interface NavItem { label: string; seg: string }
 export const trackNav: Record<Track, NavItem[]> = {
   merchant: [
     { label: "My move", seg: "my-move" }, { label: "Assess", seg: "assess" }, { label: "Guides", seg: "guides" }, { label: "Portal", seg: "portal" }, { label: "Hosted", seg: "hosted" }, { label: "Carts", seg: "carts" },
-    { label: "APIs", seg: "api" }, { label: "Compare", seg: "compare" }, { label: "Resources", seg: "resources" },
-    { label: "Search", seg: "search" }, { label: "Ask", seg: "ask" }, { label: "AI plan", seg: "ai-plan" }, { label: "Saved", seg: "saved" },
+    { label: "Direct integrations", seg: "api" }, { label: "Compare", seg: "compare" }, { label: "Resources", seg: "resources" },
+    { label: "Search", seg: "search" }, { label: "Ask", seg: "ask" }, { label: "Plan builder", seg: "ai-plan" }, { label: "Saved", seg: "saved" },
   ],
   acquirer: [
     { label: "My move", seg: "my-move" }, { label: "Assess", seg: "assess" }, { label: "Guides", seg: "guides" }, { label: "Rollout plan", seg: "rollout" }, { label: "Portfolio", seg: "portfolio" }, { label: "Your merchants", seg: "merchants" },
-    { label: "Compare", seg: "compare" }, { label: "Resources", seg: "resources" }, { label: "Search", seg: "search" }, { label: "Ask", seg: "ask" }, { label: "AI plan", seg: "ai-plan" }, { label: "Saved", seg: "saved" },
+    { label: "Compare", seg: "compare" }, { label: "Resources", seg: "resources" }, { label: "Search", seg: "search" }, { label: "Ask", seg: "ask" }, { label: "Plan builder", seg: "ai-plan" }, { label: "Saved", seg: "saved" },
   ],
   integrator: [
     { label: "My move", seg: "my-move" }, { label: "Assess", seg: "assess" }, { label: "Guides", seg: "guides" }, { label: "Rollout plan", seg: "rollout" }, { label: "Integration", seg: "integration" }, { label: "Onboarding", seg: "onboarding" }, { label: "Your merchants", seg: "merchants" },
-    { label: "Compare", seg: "compare" }, { label: "Resources", seg: "resources" }, { label: "Search", seg: "search" }, { label: "Ask", seg: "ask" }, { label: "AI plan", seg: "ai-plan" }, { label: "Saved", seg: "saved" },
+    { label: "Compare", seg: "compare" }, { label: "Resources", seg: "resources" }, { label: "Search", seg: "search" }, { label: "Ask", seg: "ask" }, { label: "Plan builder", seg: "ai-plan" }, { label: "Saved", seg: "saved" },
   ],
 };
 

@@ -1,5 +1,6 @@
 import { cartById } from "@/lib/migration/content";
 import { describeSetup, type AiPlan, type AiPlanResult, type PlanRisk, type PlanStep, type Setup } from "./schema";
+import { createAbbreviationExpander } from "@/lib/migration/terminology";
 
 /**
  * Mock plan generator: a skeleton with no AI model. It builds a rule-based plan from the setup
@@ -80,10 +81,18 @@ export function mockPlan(s: Setup): AiPlan {
   }
   steps.push({ guideId: guideFor(s.track, "cutover", "waves", "int-rollout"), title: "Test end to end, then cut over with a rollback plan", why: "Confirms payments, refunds and reports before going live.", area: s.api.length ? "api" : s.hosted.length ? "hosted" : "portal", effort: "Medium" });
   if (!risks.length) risks.push({ level: "Low", risk: "Staff unfamiliar with the new portal.", mitigation: "Train on search, refunds and voids before cutover." });
-  return {
+  const plan: AiPlan = {
     summary: `Mock plan (no AI model) for: ${describeSetup(s).split("\n").slice(1, 3).join("; ")}.`,
     steps: steps.map((st, i) => ({ ...st, priority: i + 1 })),
     risks,
     nextSteps: ["List every Authorize.net feature and integration in use", stored ? "Contact both providers about the saved card export" : "Request Visa Acceptance sandbox access", "Pick a target cutover date"],
+  };
+  const expand = createAbbreviationExpander();
+  return {
+    ...plan,
+    summary: expand(plan.summary),
+    steps: plan.steps.map((step) => ({ ...step, title: expand(step.title), why: expand(step.why) })),
+    risks: plan.risks.map((risk) => ({ ...risk, risk: expand(risk.risk), mitigation: expand(risk.mitigation) })),
+    nextSteps: plan.nextSteps.map(expand),
   };
 }

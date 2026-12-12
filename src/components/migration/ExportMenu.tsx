@@ -27,12 +27,12 @@ export function ExportMenu({ input, title, fileBase }: { input: ExportInput; tit
       <DropdownMenu>
         <DropdownMenuTrigger asChild><Button variant="outline">Export</Button></DropdownMenuTrigger>
         <DropdownMenuContent align="end">
-          <DropdownMenuLabel>Copy AI prompt</DropdownMenuLabel>
+          <DropdownMenuLabel>Copy prompt for an artificial intelligence assistant</DropdownMenuLabel>
           {audiencesFor(input.track).map((a) => <DropdownMenuItem key={a.id} onSelect={() => copy(a.id)}>For {a.label.toLowerCase()}</DropdownMenuItem>)}
-          <DropdownMenuItem onSelect={() => download(`${fileBase}-prompt.md`, buildPrompt(input, input.track === "acquirer" ? "partner" : input.track === "integrator" ? "integrator" : "developer"), "text/markdown")}>Download prompt (.md)</DropdownMenuItem>
+          <DropdownMenuItem onSelect={() => download(`${fileBase}-prompt.md`, buildPrompt(input, input.track === "acquirer" ? "partner" : input.track === "integrator" ? "integrator" : "developer"), "text/markdown")}>Download prompt (Markdown file)</DropdownMenuItem>
           <DropdownMenuSeparator />
-          <DropdownMenuItem onSelect={() => download(`${fileBase}-guide.html`, buildHtmlGuide(input, title), "text/html")}>Download HTML guide</DropdownMenuItem>
-          <DropdownMenuItem onSelect={() => download(`${fileBase}-blueprint.json`, JSON.stringify(buildBlueprint(input), null, 2), "application/json")}>Download blueprint (.json)</DropdownMenuItem>
+          <DropdownMenuItem onSelect={() => download(`${fileBase}-guide.html`, buildHtmlGuide(input, title), "text/html")}>Download web page guide</DropdownMenuItem>
+          <DropdownMenuItem onSelect={() => download(`${fileBase}-blueprint.json`, JSON.stringify(buildBlueprint(input), null, 2), "application/json")}>Download data blueprint</DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
       <span role="status" className="text-sm text-accent-foreground">{status}</span>

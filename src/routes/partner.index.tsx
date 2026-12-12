@@ -4,9 +4,9 @@ export const Route = createFileRoute("/partner/")({
   head: () => ({
     meta: [
       { title: "Choose your partner type | Authorize.net to Visa Acceptance" },
-      { name: "description", content: "Acquiring partners and tech integrator partners each get their own move guide." },
+      { name: "description", content: "Acquiring partners and technology integrator partners each get their own move guide." },
       { property: "og:title", content: "Choose your partner type" },
-      { property: "og:description", content: "Separate move guides for acquiring partners and tech integrator partners." },
+      { property: "og:description", content: "Separate move guides for acquiring partners and technology integrator partners." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
     ],
@@ -15,8 +15,8 @@ export const Route = createFileRoute("/partner/")({
 });
 
 const types = [
-  { track: "acquirer", title: "Acquiring Partner", text: "ISOs, resellers and acquirers that board, underwrite and manage a portfolio of merchants: hierarchy, boarding, portfolio keys and move waves." },
-  { track: "integrator", title: "Tech Integrator Partner", text: "ISVs, platforms, carts and developers that build payments into software used by many merchants: credentials, platform rewrite, onboarding and rollout." },
+  { track: "acquirer", title: "Acquiring Partner", text: "Independent Sales Organizations (ISOs), resellers and acquirers that board, underwrite and manage a portfolio of merchants: hierarchy, boarding, portfolio keys and move waves." },
+  { track: "integrator", title: "Technology Integrator Partner", text: "Independent Software Vendors (ISVs), platforms, carts and developers that build payments into software used by many merchants: credentials, platform rewrite, onboarding and rollout." },
 ] as const;
 
 function PartnerType() {

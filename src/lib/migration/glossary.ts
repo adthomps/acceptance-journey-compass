@@ -1,4 +1,5 @@
 import type { Audience } from "./types";
+import { createAbbreviationExpander } from "./terminology";
 
 export interface GlossaryTerm { authnet: string; vas: string; meaning: string; audience: Audience[] }
 
@@ -24,4 +25,7 @@ export const glossary: GlossaryTerm[] = [
   { authnet: "Merchant boarding", vas: "Merchant boarding (portal or API)", meaning: "Setting up a new merchant account under your portfolio.", audience: partners },
 ];
 
-export const glossaryFor = (track: Audience): GlossaryTerm[] => glossary.filter((t) => t.audience.includes(track));
+export const glossaryFor = (track: Audience): GlossaryTerm[] => glossary.filter((t) => t.audience.includes(track)).map((term) => {
+  const expand = createAbbreviationExpander();
+  return { ...term, authnet: expand(term.authnet), vas: expand(term.vas), meaning: expand(term.meaning) };
+});

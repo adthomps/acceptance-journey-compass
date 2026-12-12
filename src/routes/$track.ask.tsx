@@ -34,7 +34,7 @@ function Assistant() {
       <div>
         <h1 className="text-3xl font-semibold">Ask the assistant</h1>
         <p className="mt-2 rounded-md border border-border p-3 text-sm text-muted-foreground">
-          Preview: answers come from a simple search of the {trackLabel[track]} guide, not an AI model yet.
+          Preview: answers come from a simple search of the {trackLabel[track]} guide, not an artificial intelligence model yet.
         </p>
       </div>
       {turns.length === 0 && <p className="text-muted-foreground">Try “How do I move recurring billing?” or “What replaces Silent Post?”</p>}
@@ -58,7 +58,7 @@ function Assistant() {
         ))}
       </ul>
       <form onSubmit={onSubmit} className="space-y-2">
-        <Textarea aria-label="Your question" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Ask about the portal, hosted pages, APIs or partners…" />
+        <Textarea aria-label="Your question" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Ask about the portal, hosted pages, direct integrations or partners…" />
         <Button type="submit" disabled={busy || !q.trim()}>{busy ? "Thinking…" : "Ask"}</Button>
       </form>
     </main>

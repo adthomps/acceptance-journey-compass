@@ -46,7 +46,7 @@ function GuidePage() {
           <Link to="/$track/my-move" params={{ track }} className="text-primary hover:underline">My move</Link><span aria-hidden="true">/</span>
           <Link to="/$track/guides" params={{ track }} className="text-primary hover:underline">All guides</Link>
         </nav>
-        <p className="mt-4 text-sm text-accent-foreground">{kindLabel[g.kind]} · about {g.minutes} min</p>
+        <p className="mt-4 text-sm text-accent-foreground">{kindLabel[g.kind]} · about {g.minutes} minutes</p>
         <h1 className="mt-1 text-3xl font-semibold">{g.title}</h1>
         <p className="mt-2 text-muted-foreground">{g.summary}</p>
         {g.risk && <p role="note" className="mt-4 rounded-md border border-destructive/50 p-3 text-sm"><span className="font-medium text-destructive">High risk · </span>{g.risk}</p>}

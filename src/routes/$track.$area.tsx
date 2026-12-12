@@ -46,7 +46,7 @@ function Merchants({ track }: { track: "acquirer" | "integrator" | "merchant" })
       <div>
         <p className="text-sm text-accent-foreground">{trackLabel[track]}</p>
         <h1 className="mt-1 text-3xl font-semibold">Your merchants</h1>
-        <p className="mt-2 max-w-2xl text-muted-foreground">What each merchant you serve moves, so you can size waves and brief merchants. Their portal, hosted and API work happens per merchant account.</p>
+        <p className="mt-2 max-w-2xl text-muted-foreground">What each merchant you serve moves, so you can size waves and brief merchants. Their portal, hosted and direct integration work happens per merchant account.</p>
       </div>
       {(["portal", "hosted", "api"] as const).map((id) => {
         const g = guides[id];

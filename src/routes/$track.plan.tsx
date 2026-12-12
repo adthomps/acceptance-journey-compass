@@ -61,7 +61,7 @@ function Plan() {
         <div className="flex flex-wrap gap-2 print:hidden">
           <Button onClick={async () => { await memoryPlanStore.save(track, r.path, s); setSaved(true); }} disabled={saved}>{saved ? "Saved" : "Save plan"}</Button>
           <ExportMenu input={{ track, answers: { ...answers, role: track === "merchant" ? "merchant" : "partner" }, rec: r, areas: r.areas.map((a) => a.id) }} title="Move plan: Authorize.net to Visa Acceptance" fileBase="move-plan" />
-          <Button asChild variant="outline"><Link to="/$track/ai-plan" params={{ track }} search={s}>Build a detailed AI move plan</Link></Button>
+          <Button asChild variant="outline"><Link to="/$track/ai-plan" params={{ track }} search={s}>Build a detailed move plan</Link></Button>
           <Button asChild variant="ghost"><Link to="/$track/assess" params={{ track }}>Start over</Link></Button>
         </div>
       </div>

@@ -5,6 +5,7 @@ import { resourcesFor } from "@/lib/migration/content";
 import { isTrack } from "@/lib/migration/track";
 import type { Resource, ResourceAudience } from "@/lib/migration/types";
 import { cn } from "@/lib/utils";
+import { expandAbbreviations } from "@/lib/migration/terminology";
 
 export const Route = createFileRoute("/$track/resources")({
   head: () => ({
@@ -19,7 +20,7 @@ export const Route = createFileRoute("/$track/resources")({
       {
         property: "og:description",
         content:
-          "Merchant and partner resources for moving from Authorize.net to Visa Acceptance, split into live links and TBD items.",
+          "Merchant and partner resources for moving from Authorize.net to Visa Acceptance, split into live links and items still to be determined.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
@@ -41,7 +42,7 @@ const sections: { id: Exclude<ResourceAudience, "both">; title: string; desc: st
   },
   {
     id: "integrator",
-    title: "Tech Integrator Partner",
+    title: "Technology Integrator Partner",
     desc: "For ISVs, platforms and carts building payments into their software: credentials, REST APIs, plugins and partner programs.",
   },
 ];
@@ -54,7 +55,7 @@ function Resources() {
       <h1 className="text-3xl font-semibold">Resources</h1>
       <p className="mt-2 max-w-2xl text-sm text-muted-foreground">
         Resources for your path. A <span className="font-medium text-foreground">Live</span> item opens the official
-        documentation in a new tab; a <span className="font-medium text-foreground">TBD</span> item has no link because the
+        documentation in a new tab; a <span className="font-medium text-foreground">to be determined</span> item has no link because the
         location is not confirmed yet.
       </p>
 
@@ -66,10 +67,10 @@ function Resources() {
             <div className="flex flex-wrap items-baseline justify-between gap-3 border-b border-border pb-2">
               <h2 className="text-xl font-semibold">{section.title}</h2>
               <p className="text-xs text-muted-foreground">
-                {liveCount} live · {items.length - liveCount} TBD
+                {liveCount} live · {items.length - liveCount} to be determined
               </p>
             </div>
-            <p className="mt-2 text-sm text-muted-foreground">{section.desc}</p>
+            <p className="mt-2 text-sm text-muted-foreground">{expandAbbreviations(section.desc)}</p>
             <ul className="mt-4 grid gap-3 sm:grid-cols-2">
               {items.map((resource) => (
                 <ResourceCard key={resource.title} resource={resource} />
@@ -111,7 +112,7 @@ function ResourceCard({ resource }: { resource: Resource }) {
               : "border-dashed border-muted-foreground/40 text-muted-foreground",
           )}
         >
-          {live ? "Live" : "TBD"}
+          {live ? "Live" : "To be determined"}
         </span>
       </div>
       <p className="mt-1.5 text-sm text-muted-foreground">{resource.desc}</p>

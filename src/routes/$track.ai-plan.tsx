@@ -15,13 +15,14 @@ import type { Setup } from "@/lib/ai-plan/schema";
 import type { AreaId } from "@/lib/migration/types";
 import { answersSearchSchema } from "@/lib/migration/answers";
 import { setupFromAnswers } from "@/lib/ai-plan/prefill";
+import { expandAbbreviations } from "@/lib/migration/terminology";
 
 export const Route = createFileRoute("/$track/ai-plan")({
   validateSearch: answersSearchSchema,
   head: () => ({ meta: [
-    { title: "AI move plan | Authorize.net to Visa Acceptance" },
+    { title: "Move plan builder | Authorize.net to Visa Acceptance" },
     { name: "description", content: "Describe your Authorize.net setup and get a prioritized Visa Acceptance move plan with risks and next steps." },
-    { property: "og:title", content: "AI move plan" },
+    { property: "og:title", content: "Move plan builder" },
     { property: "og:description", content: "A prioritized Visa Acceptance move plan from your Authorize.net setup." },
     { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" },
   ] }),
@@ -34,14 +35,14 @@ const usageOptions: { v: Usage; label: string }[] = [
 ];
 const portalOptions: { v: Setup["portal"][number]; label: string }[] = [
   { v: "vt", label: "Virtual Terminal" }, { v: "search", label: "Transaction search" }, { v: "reports", label: "Reports" },
-  { v: "users", label: "Users and roles" }, { v: "fraud", label: "Fraud filters (AFDS)" }, { v: "invoicing", label: "Invoicing" },
+  { v: "users", label: "Users and roles" }, { v: "fraud", label: "Advanced Fraud Detection Suite (AFDS) filters" }, { v: "invoicing", label: "Invoicing" },
 ];
 const hostedOptions: { v: Setup["hosted"][number]; label: string }[] = [
   { v: "accept-hosted", label: "Accept Hosted (hosted payment page)" }, { v: "sim", label: "SIM hosted form" }, { v: "dpm", label: "Direct Post Method (DPM)" },
   { v: "payment-button", label: "Payment Button / Simple Checkout" }, { v: "payment-links", label: "Payment links or invoice links" },
 ];
 const apiOptions: { v: Setup["api"][number]; label: string }[] = [
-  { v: "xml-json", label: "Authorize.net API (XML/JSON)" }, { v: "aim", label: "Advance Integration Method (AIM)" }, { v: "soap", label: "SOAP API" },
+  { v: "xml-json", label: "Authorize.net XML/JSON API" }, { v: "aim", label: "Advanced Integration Method (AIM)" }, { v: "soap", label: "SOAP API" },
   { v: "acceptjs", label: "Accept.js / Accept UI" }, { v: "webhooks", label: "Webhooks / Silent Post" }, { v: "reporting", label: "Transaction Reporting API" },
 ];
 
@@ -82,7 +83,7 @@ function AiPlanPage() {
   return (
     <main className="mx-auto max-w-4xl space-y-8 px-4 py-10">
       <div>
-        <h1 className="text-3xl font-semibold">AI move plan</h1>
+        <h1 className="text-3xl font-semibold">Move plan builder</h1>
         <p className="mt-2 max-w-2xl text-muted-foreground">Tell us how you use Authorize.net today. This preview turns it into a prioritized Visa Acceptance move plan with risks and next steps.</p>
         {fromAssessment && <p role="status" className="mt-3 rounded-md border border-accent/60 p-3 text-sm">Filled in from your Move Assessment. Add counts and details, then create the plan. <Link to="/$track/plan" params={{ track }} search={answers} className="text-primary hover:underline">Back to your phased plan</Link></p>}
       </div>
@@ -92,31 +93,31 @@ function AiPlanPage() {
           <fieldset className="space-y-2">
             <legend className="font-medium">{track === "acquirer" ? "Portfolio work you do today" : "Platform work you do today"}</legend>
             <div className="grid gap-2 sm:grid-cols-2">{partnerOptions[track].map((o) => (
-              <label key={o.v} className="flex items-center gap-2 text-sm"><input type="checkbox" className="accent-primary" checked={s.partner.includes(o.v)} onChange={() => setS({ ...s, partner: toggle(s.partner, o.v) })} />{o.label}</label>
+              <label key={o.v} className="flex items-center gap-2 text-sm"><input type="checkbox" className="accent-primary" checked={s.partner.includes(o.v)} onChange={() => setS({ ...s, partner: toggle(s.partner, o.v) })} />{expandAbbreviations(o.label)}</label>
             ))}</div>
           </fieldset>
         )}
         <fieldset className="space-y-2">
-          <legend className="font-medium">Recurring billing (ARB subscriptions){track !== "merchant" && " across your merchants"}</legend>
+          <legend className="font-medium">Automated Recurring Billing (ARB) subscriptions{track !== "merchant" && " across your merchants"}</legend>
           <UsageRadios name="arb" value={s.arb} onChange={(v) => setS({ ...s, arb: v })} />
           {s.arb !== "none" && <Input aria-label="Number of active subscriptions" placeholder="About how many active subscriptions?" value={s.arbCount} maxLength={40} onChange={(e) => setS({ ...s, arbCount: e.target.value })} />}
         </fieldset>
         <fieldset className="space-y-2">
-          <legend className="font-medium">Saved customers and cards (CIM){track !== "merchant" && " across your merchants"}</legend>
+          <legend className="font-medium">Customer Information Manager (CIM) saved customers and cards{track !== "merchant" && " across your merchants"}</legend>
           <UsageRadios name="cim" value={s.cim} onChange={(v) => setS({ ...s, cim: v })} />
           {s.cim !== "none" && <Input aria-label="Number of saved customer profiles" placeholder="About how many saved customer profiles?" value={s.cimCount} maxLength={40} onChange={(e) => setS({ ...s, cimCount: e.target.value })} />}
         </fieldset>
         <fieldset className="space-y-2">
           <legend className="font-medium">{track === "merchant" ? "Merchant Interface features you use" : "Merchant Interface features your merchants use"}</legend>
           <div className="grid gap-2 sm:grid-cols-2">{portalOptions.map((o) => (
-            <label key={o.v} className="flex items-center gap-2 text-sm"><input type="checkbox" className="accent-primary" checked={s.portal.includes(o.v)} onChange={() => setS({ ...s, portal: toggle(s.portal, o.v) })} />{o.label}</label>
+            <label key={o.v} className="flex items-center gap-2 text-sm"><input type="checkbox" className="accent-primary" checked={s.portal.includes(o.v)} onChange={() => setS({ ...s, portal: toggle(s.portal, o.v) })} />{expandAbbreviations(o.label)}</label>
           ))}</div>
         </fieldset>
         <fieldset className="space-y-2">
           <legend className="font-medium">{track === "integrator" ? "Hosted integrations your software uses" : track === "acquirer" ? "Hosted integrations your merchants use" : "Hosted integrations you use"}</legend>
           <p className="text-xs text-muted-foreground">Payment pages, forms, buttons and links that Authorize.net hosts for you.</p>
           <div className="grid gap-2 sm:grid-cols-2">{hostedOptions.map((o) => (
-            <label key={o.v} className="flex items-center gap-2 text-sm"><input type="checkbox" className="accent-primary" checked={s.hosted.includes(o.v)} onChange={() => setS({ ...s, hosted: toggle(s.hosted, o.v) })} />{o.label}</label>
+            <label key={o.v} className="flex items-center gap-2 text-sm"><input type="checkbox" className="accent-primary" checked={s.hosted.includes(o.v)} onChange={() => setS({ ...s, hosted: toggle(s.hosted, o.v) })} />{expandAbbreviations(o.label)}</label>
           ))}</div>
         </fieldset>
         {track === "merchant" && (
@@ -128,19 +129,19 @@ function AiPlanPage() {
           </label>
         )}
         <fieldset className="space-y-2">
-          <legend className="font-medium">{track === "integrator" ? "API / direct integrations your software uses" : track === "acquirer" ? "API / direct integrations your merchants use" : "API / direct integrations you use"}</legend>
+          <legend className="font-medium">{track === "integrator" ? "Direct integrations your software uses" : track === "acquirer" ? "Direct integrations your merchants use" : "Direct integrations you use"}</legend>
           <p className="text-xs text-muted-foreground">Code on your own servers or pages that calls Authorize.net directly.</p>
           <div className="grid gap-2 sm:grid-cols-2">{apiOptions.map((o) => (
-            <label key={o.v} className="flex items-center gap-2 text-sm"><input type="checkbox" className="accent-primary" checked={s.api.includes(o.v)} onChange={() => setS({ ...s, api: toggle(s.api, o.v) })} />{o.label}</label>
+            <label key={o.v} className="flex items-center gap-2 text-sm"><input type="checkbox" className="accent-primary" checked={s.api.includes(o.v)} onChange={() => setS({ ...s, api: toggle(s.api, o.v) })} />{expandAbbreviations(o.label)}</label>
           ))}</div>
         </fieldset>
         <div className="grid gap-4 sm:grid-cols-2">
-          {track !== "merchant" && <label className="space-y-1 text-sm"><span className="font-medium">Merchants in your portfolio</span><Input value={s.merchants} maxLength={40} onChange={(e) => setS({ ...s, merchants: e.target.value })} placeholder="e.g. 250" /></label>}
-          <label className="space-y-1 text-sm"><span className="font-medium">Target date (optional)</span><Input value={s.deadline} maxLength={80} onChange={(e) => setS({ ...s, deadline: e.target.value })} placeholder="e.g. end of Q2" /></label>
+          {track !== "merchant" && <label className="space-y-1 text-sm"><span className="font-medium">Merchants in your portfolio</span><Input value={s.merchants} maxLength={40} onChange={(e) => setS({ ...s, merchants: e.target.value })} placeholder="For example, 250" /></label>}
+          <label className="space-y-1 text-sm"><span className="font-medium">Target date (optional)</span><Input value={s.deadline} maxLength={80} onChange={(e) => setS({ ...s, deadline: e.target.value })} placeholder="For example, end of quarter two" /></label>
         </div>
         <label className="block space-y-1 text-sm"><span className="font-medium">Anything else (optional)</span>
           <Textarea value={s.notes} maxLength={2000} onChange={(e) => setS({ ...s, notes: e.target.value })} placeholder="Platforms, custom code, team size, constraints…" /></label>
-        <p className="text-xs text-muted-foreground">Don't enter card numbers, keys or customer data. Preview: plans come from simple built-in rules, not an AI model yet.</p>
+        <p className="text-xs text-muted-foreground">Don't enter card numbers, keys or customer data. Preview: plans come from simple built-in rules, not an artificial intelligence model yet.</p>
         <Button type="submit" disabled={m.isPending}>{m.isPending ? "Building your plan…" : "Create my move plan"}</Button>
       </form>
 
@@ -165,7 +166,7 @@ function AiPlanPage() {
                   <div className="min-w-0">
                     <p className={`font-medium ${isDone ? "text-muted-foreground line-through" : ""}`}><span className="text-primary">{st.priority}.</span> {st.title}</p>
                     <p className="text-muted-foreground">{st.why}</p>
-                    {g && <Link to="/$track/guides/$guideId" params={{ track, guideId: g.id }} className="mt-1 inline-block text-primary underline-offset-4 hover:underline">Follow the guide: {g.title} ({g.steps.length} steps, about {g.minutes} min)</Link>}
+                    {g && <Link to="/$track/guides/$guideId" params={{ track, guideId: g.id }} className="mt-1 inline-block text-primary underline-offset-4 hover:underline">Follow the guide: {g.title} ({g.steps.length} steps, about {g.minutes} minutes)</Link>}
                   </div>
                   <EffortBadge effort={st.effort} />
                 </li>
@@ -196,7 +197,7 @@ function AiPlanPage() {
 function UsageRadios({ name, value, onChange }: { name: string; value: Usage; onChange: (v: Usage) => void }) {
   return (
     <div className="flex flex-wrap gap-4">{usageOptions.map((o) => (
-      <label key={o.v} className="flex items-center gap-2 text-sm"><input type="radio" className="accent-primary" name={name} checked={value === o.v} onChange={() => onChange(o.v)} />{o.label}</label>
+      <label key={o.v} className="flex items-center gap-2 text-sm"><input type="radio" className="accent-primary" name={name} checked={value === o.v} onChange={() => onChange(o.v)} />{expandAbbreviations(o.label)}</label>
     ))}</div>
   );
 }

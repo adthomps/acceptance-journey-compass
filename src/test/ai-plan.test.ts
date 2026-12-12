@@ -6,8 +6,8 @@ const base: Setup = { track: "merchant", arb: "none", arbCount: "", cim: "none",
 describe("AI move plan setup", () => {
   it("describes ARB and CIM usage with counts", () => {
     const t = describeSetup({ ...base, arb: "both", arbCount: "1200", cim: "api", cimCount: "5000" });
-    expect(t).toContain("ARB): used in the portal and through the API (about 1200 subscriptions)");
-    expect(t).toContain("CIM): used through the API (about 5000 profiles)");
+    expect(t).toContain("Automated Recurring Billing (ARB): used in the portal and through the Application Programming Interface (API) (about 1200 subscriptions)");
+    expect(t).toContain("Customer Information Manager (CIM) saved customers and cards: used through the API (about 5000 profiles)");
   });
   it("only mentions portfolio size for partners", () => {
     expect(describeSetup({ ...base, merchants: "300" })).not.toContain("Merchants in portfolio");
@@ -40,7 +40,7 @@ describe("hosted vs direct integrations", () => {
 describe("partner plans", () => {
   it("acquirer plans include boarding API work, pilot and waves", () => {
     const t = mockPlan({ ...base, track: "acquirer", partner: ["acq-boarding-api"], merchants: "250" }).steps.map((x) => x.title);
-    expect(t).toContain("Rebuild automated boarding on the Merchant Boarding API");
+    expect(t).toContain("Rebuild automated boarding on the Merchant Boarding Application Programming Interface (API)");
     expect(t).toContain("Roll out about 250 merchants in waves");
   });
   it("integrator plans flag per-merchant keys as high risk", () => {
@@ -49,7 +49,7 @@ describe("partner plans", () => {
   });
   it("merchant plans ignore partner work", () => {
     const t = mockPlan({ ...base, partner: ["acq-boarding-api"] }).steps.map((x) => x.title);
-    expect(t).not.toContain("Rebuild automated boarding on the Merchant Boarding API");
+    expect(t).not.toContain("Rebuild automated boarding on the Merchant Boarding Application Programming Interface (API)");
   });
 });
 

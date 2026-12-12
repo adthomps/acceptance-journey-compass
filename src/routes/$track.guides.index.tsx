@@ -10,7 +10,7 @@ export const Route = createFileRoute("/$track/guides/")({
   head: () => ({
     meta: [
       { title: "Step-by-step guides | Authorize.net to Visa Acceptance" },
-      { name: "description", content: "Numbered walkthroughs for the portal, low-code options and APIs when moving from Authorize.net." },
+      { name: "description", content: "Numbered walkthroughs for the portal, low-code options and Application Programming Interfaces (APIs) when moving from Authorize.net." },
       { property: "og:title", content: "Step-by-step guides" },
       { property: "og:description", content: "Numbered walkthroughs for moving from Authorize.net to Visa Acceptance." },
       { property: "og:type", content: "website" },
@@ -53,7 +53,7 @@ function Guides() {
                 <Link to="/$track/guides/$guideId" params={{ track, guideId: g.id }} className="font-medium text-primary hover:underline">{g.title}</Link>
                 <p className="mt-1 text-sm text-muted-foreground">{g.summary}</p>
               </div>
-              <span className="shrink-0 rounded-full border border-border px-2 py-0.5 text-xs text-muted-foreground">{kindLabel[g.kind]} · {g.minutes} min</span>
+              <span className="shrink-0 rounded-full border border-border px-2 py-0.5 text-xs text-muted-foreground">{kindLabel[g.kind]} · {g.minutes} minutes</span>
             </li>
           ))}
         </ul>
