@@ -69,8 +69,8 @@ describe("interaction-based comparison", () => {
     const destinations = mappings.map((row) => `${row.vas} ${row.notes}`).join(" ");
     expect(destinations).not.toContain("Secure Acceptance");
     expect(merchantRow("sim")?.vas).toContain("Unified Checkout");
-    expect(merchantRow("sim")?.vas).toContain("Flex Microform");
-    expect(merchantRow("dpm")?.vas).toContain("Flex Microform");
+    expect(merchantRow("sim")?.vas).not.toContain("Flex Microform");
+    expect(merchantRow("dpm")?.vas).toContain("Unified Checkout");
   });
 
   it("gives shopping carts and platform plugins their own ISV group", () => {

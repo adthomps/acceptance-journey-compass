@@ -10,11 +10,11 @@ describe("recommend", () => {
     const r = recommend({ role: "partner", usage: [], team: "full", merchants: 500, storedCards: false });
     expect(r.areas.find((a) => a.id === "portfolio")?.effort).toBe("High");
   });
-  it("sends API users without developers to hosted products", () => {
+  it("keeps direct API users on REST even without developers", () => {
     const r = recommend({ role: "merchant", usage: ["api"], team: "none", storedCards: false });
     const ids = r.areas.map((a) => a.id);
-    expect(ids).toContain("hosted");
-    expect(ids).not.toContain("api");
+    expect(ids).toContain("api");
+    expect(ids).not.toContain("hosted");
   });
   it("raises API effort when cards are stored", () => {
     const r = recommend({ role: "merchant", usage: ["api"], team: "full", storedCards: true });

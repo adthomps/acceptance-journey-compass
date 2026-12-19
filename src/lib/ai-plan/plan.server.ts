@@ -46,23 +46,23 @@ export function mockPlan(s: Setup): AiPlan {
     if (has("int-merchant-comms")) steps.push({ guideId: "int-comms", title: "Plan merchant communications for each wave", why: "Merchants need dates, steps and what changes for them.", area: "portfolio", effort: "Low" });
   }
   if (stored) {
-    steps.push({ guideId: guideFor(s.track, "stored-data-plan", "acq-stored-data", "int-stored-data"), title: "Request the saved card export early", why: "Saved cards move only through a secure provider-to-provider export and import, with weeks of lead time.", area: "stored-data", effort: "High" });
-    risks.push({ level: "High", risk: "Saved cards cannot be copied or re-keyed.", mitigation: "Start the export request now and map old profile IDs to new tokens." });
+    steps.push({ guideId: guideFor(s.track, "stored-data-plan", "acq-stored-data", "int-stored-data"), title: "Confirm the manual saved card move per merchant", why: "Existing CIM profiles and ARB subscriptions require a manual per-merchant move; confirm readiness with the merchant and providers.", area: "stored-data", effort: "High" });
+    risks.push({ level: "High", risk: "Saved cards cannot be copied or re-keyed.", mitigation: "Confirm the manual per-merchant move and the new customer identifiers; do not guess missing values." });
   }
   if (s.arb !== "none") {
     steps.push({ guideId: guideFor(s.track, "recurring-move", "acq-stored-data", "int-stored-data"), title: "Group subscriptions into plans and schedule a freeze window", why: "ARB subscriptions are standalone; Visa Acceptance groups them under plans.", area: "stored-data", effort: "High" });
     risks.push({ level: "High", risk: "Double or missed charges at cutover.", mitigation: "Pause ARB before activating new subscriptions and reconcile the first cycle." });
   }
   const oldForms = s.hosted.filter((h) => h === "sim" || h === "dpm");
-  if (s.hosted.length) {
+  if (s.hosted.some((option) => ["sim", "dpm", "accept-hosted"].includes(option))) {
     steps.push(oldForms.length
       ? { guideId: guideFor(s.track, "legacy-replace"), title: `Replace hosted forms (${oldForms.join(", ").toUpperCase()}) with Unified Checkout`, why: "Older hosted forms need replacing with a hosted checkout, not a port.", area: "hosted", effort: "Medium" }
       : { guideId: guideFor(s.track, "unified-checkout"), title: "Move hosted checkout to Unified Checkout", why: "Accept Hosted maps to Unified Checkout, which needs only a small server call.", area: "hosted", effort: "Medium" });
   }
   if (s.hosted.includes("accept-ui")) steps.push({ guideId: guideFor(s.track, "accept-ui", undefined, "int-checkout"), title: "Replace the Accept UI pop-up card form with Unified Checkout", why: "The payment nonce (opaqueData) becomes a transient token, so the button and its response handler change.", area: "hosted", effort: "Medium" });
-  if (s.api.includes("acceptjs")) steps.push({ guideId: guideFor(s.track, "accept-js", undefined, "int-checkout"), title: "Replace Accept.js with Flex Microform secure card fields", why: "Your own card inputs move to hosted fields and the payment nonce becomes a transient token.", area: "hosted", effort: "Medium" });
+  if (s.api.includes("acceptjs")) steps.push({ guideId: guideFor(s.track, "accept-js", undefined, "int-checkout"), title: "Replace Accept.js with Unified Checkout", why: "Replace the browser nonce flow with Unified Checkout sessions and a server-verified result.", area: "hosted", effort: "Medium" });
   if (s.hosted.includes("accept-customer")) {
-    steps.push({ guideId: guideFor(s.track, "accept-customer", "acq-stored-data", "int-stored-data"), title: "Replace Accept Customer saved-card pages", why: "There is no drop-in profile page: customers add or pick saved cards in Unified Checkout and you list or remove them yourself.", area: "stored-data", effort: "High" });
+    steps.push({ guideId: guideFor(s.track, "accept-customer", "acq-stored-data", "int-stored-data"), title: "Replace Accept Customer saved-card pages", why: "Use your customer-management page backed by the Token Management Service API, with optional Unified Checkout for card collection.", area: "stored-data", effort: "High" });
     risks.push({ level: "High", risk: "Customers cannot see or update their saved cards after the move.", mitigation: "Move saved profiles first, then switch each Accept Customer page and test adding, picking and removing a card." });
   }
   if (s.hosted.includes("payment-button") || s.hosted.includes("payment-links")) {
@@ -72,14 +72,14 @@ export function mockPlan(s: Setup): AiPlan {
   const cart = s.track === "merchant" && s.cart ? cartById(s.cart) : undefined;
   if (cart) {
     steps.push({ guideId: cart.guideId, title: `Switch ${cart.name} to its Visa Acceptance payment option`, why: cart.desc, area: "hosted", effort: cart.id === "adobe-commerce" || cart.id === "salesforce" ? "High" : "Medium" });
-    risks.push({ level: "Medium", risk: `Saved cards and renewals inside ${cart.name} keep using Authorize.net.`, mitigation: "Move saved cards through the provider export before removing the old plugin." });
+    risks.push({ level: "Medium", risk: `Saved cards and renewals inside ${cart.name} keep using Authorize.net.`, mitigation: "Confirm the manual per-merchant profile and subscription move before removing the old plugin." });
   }
   const legacy = s.api.filter((a) => a === "aim" || a === "soap");
   if (legacy.length) {
-    steps.push({ guideId: guideFor(s.track, "legacy-replace", undefined, "int-payments"), title: `Rewrite older direct integrations (${legacy.join(", ").toUpperCase()})`, why: "These need a rewrite to the REST APIs, not a port.", area: "api", effort: "High" });
+    steps.push({ guideId: guideFor(s.track, "rest-payment", undefined, "int-payments"), title: `Rewrite older direct integrations (${legacy.join(", ").toUpperCase()})`, why: "These need a rewrite to the REST APIs, not a port.", area: "api", effort: "High" });
     risks.push({ level: "Medium", risk: "Rewrites take longer than expected.", mitigation: "Inventory every call in code before estimating." });
   }
-  if (s.api.length) steps.push({ guideId: guideFor(s.track, "sandbox-keys", undefined, "int-payments"), title: "Set up sandbox REST keys and rebuild API calls", why: "Request shapes, signing and response codes all change.", area: "api", effort: "Medium" });
+  if (s.api.length) steps.push({ guideId: guideFor(s.track, "sandbox-keys", undefined, "int-payments"), title: "Set up Sandbox JWT credentials and rebuild direct REST calls", why: "Request shapes, signing and response codes all change.", area: "api", effort: "Medium" });
   if (s.portal.length) steps.push({ guideId: guideFor(s.track, "portal-setup", "hierarchy"), title: "Set up the Visa Acceptance for SMB Portal", why: `Recreate ${s.portal.length} portal feature(s) you use today.`, area: "portal", effort: "Low" });
   if (s.track !== "merchant") {
     steps.push({ guideId: s.track === "acquirer" ? "waves" : "int-rollout", title: "Run a pilot with a few merchants", why: "Prove the move before rolling out.", area: "portfolio", effort: "Medium" });
@@ -91,7 +91,7 @@ export function mockPlan(s: Setup): AiPlan {
     summary: `Mock plan (no AI model) for: ${describeSetup(s).split("\n").slice(1, 3).join("; ")}.`,
     steps: steps.map((st, i) => ({ ...st, priority: i + 1 })),
     risks,
-    nextSteps: ["List every Authorize.net feature and integration in use", stored ? "Contact both providers about the saved card export" : "Request Visa Acceptance sandbox access", "Pick a target cutover date"],
+    nextSteps: ["List every Authorize.net feature and integration in use", stored ? "Confirm the manual per-merchant customer-profile and subscription move" : "Request Visa Acceptance sandbox access", "Pick a target cutover date"],
   };
   const expand = createAbbreviationExpander();
   return {

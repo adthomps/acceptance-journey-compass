@@ -33,8 +33,8 @@ const definitions: Record<RunbookId, RunbookDefinition> = {
     label: "Stored data move playbook",
     conditionalStepIds: ["s11"],
     phases: [
-      { id: "prepare", title: "Discover and prepare", description: "Clean the records, arrange the secure transfer, agree the identifier mapping, and set the freeze.", stepIds: ["s1", "s2", "s3", "s4", "s5"] },
-      { id: "import", title: "Import and reconnect", description: "Check the imported records, connect each system to the new tokens, and rebuild subscriptions safely.", stepIds: ["s6", "s7", "s8"] },
+      { id: "prepare", title: "Discover and prepare", description: "Confirm the manual per-merchant move, expected records and identifier mapping; ask for missing values.", stepIds: ["s1", "s2", "s3", "s4", "s5"] },
+      { id: "import", title: "Check and reconnect", description: "Check the confirmed moved records, connect each system to the new tokens, and rebuild subscriptions safely.", stepIds: ["s6", "s7", "s8"] },
       { id: "verify-billing", title: "Verify billing and resolve exceptions", description: "Compare every billing cycle and resolve data or charging issues with the providers before continuing.", stepIds: ["s9", "s10"] },
       { id: "close", title: "Follow up and close out", description: "Help only customers who must act, then confirm that every subscription is active on one system.", stepIds: ["s11", "s12"] },
     ],

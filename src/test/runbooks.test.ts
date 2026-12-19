@@ -17,7 +17,7 @@ describe("cutover runbook and stored data playbook", () => {
     expect(text).not.toMatch(/roll[ -]?back|switch[ -]?back|dual-run/i);
     expect(guide.steps.find((step) => step.id === "s4")?.body).toMatch(/mapping/i);
     expect(guide.steps.find((step) => step.id === "s9")?.body).toMatch(/one to two full billing cycles/i);
-    expect(guide.steps.find((step) => step.id === "s10")?.body).toMatch(/correct the import or mapping/i);
+    expect(guide.steps.find((step) => step.id === "s10")?.body).toMatch(/correct the mapping/i);
     expect(guide.risk).toBeTruthy();
   });
 
