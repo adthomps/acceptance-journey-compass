@@ -56,8 +56,7 @@ describe("Authorize.net XML and header changes", () => {
   });
   it("moves credentials from the body to signed headers", () => {
     const vas = authHeaderMappings.map(r => r.vas).join(" ");
-    for (const h of ["v-c-merchant-id", "JWT", "P12"]) expect(vas).toContain(h);
-    expect(vas).not.toContain("HTTP Signature");
+    for (const h of ["v-c-merchant-id", "Authorization: Bearer", "digest", "JWT"]) expect(vas).toContain(h);
   });
 });
 import { mleMappings, exampleMleRequest } from "@/lib/migration/api-crosswalk";

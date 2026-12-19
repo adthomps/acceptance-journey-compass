@@ -19,7 +19,6 @@ export function mockPlan(s: Setup): AiPlan {
   const steps: Omit<PlanStep, "priority">[] = [];
   const risks: PlanRisk[] = [];
   const stored = s.cim !== "none" || s.arb !== "none";
-  const savedCards = s.cim !== "none";
   const has = (v: Setup["partner"][number]) => s.track !== "merchant" && s.partner.includes(v);
   const count = s.merchants ? `about ${s.merchants}` : "your";
   if (s.track === "acquirer") {
@@ -46,26 +45,25 @@ export function mockPlan(s: Setup): AiPlan {
     if (has("int-webhooks")) steps.push({ guideId: "int-webhooks", title: "Move webhooks to per-merchant Visa Acceptance notifications", why: "Event names and payloads change.", area: "api", effort: "Medium" });
     if (has("int-merchant-comms")) steps.push({ guideId: "int-comms", title: "Plan merchant communications for each wave", why: "Merchants need dates, steps and what changes for them.", area: "portfolio", effort: "Low" });
   }
-  if (savedCards) {
-    steps.push({ guideId: guideFor(s.track, "stored-data-plan", "acq-stored-data", "int-stored-data"), title: "Acknowledge the manual saved card move", why: "Existing CIM profiles need a manual move, per merchant, before they can continue.", area: "stored-data", effort: "High" });
-    risks.push({ level: "High", risk: "Existing saved cards cannot continue until that manual move is done.", mitigation: "Record that the move is manual and per merchant, then follow the stored-data guide." });
+  if (s.cim !== "none") {
+    steps.push({ guideId: guideFor(s.track, "stored-data-plan", "acq-stored-data", "int-stored-data"), title: "Confirm the manual saved card move per merchant", why: "Existing CIM profiles require a manual per-merchant move; confirm readiness with the merchant and providers.", area: "stored-data", effort: "High" });
+    risks.push({ level: "High", risk: "Saved cards cannot be copied or re-keyed.", mitigation: "Confirm the manual per-merchant move and the new customer identifiers; do not guess missing values." });
   }
   if (s.arb !== "none") {
-    steps.push({ guideId: guideFor(s.track, "recurring-move", "acq-stored-data", "int-stored-data"), title: "Acknowledge the manual subscription move", why: "Existing ARB subscriptions need a manual move, per merchant, before they can continue.", area: "stored-data", effort: "High" });
-    risks.push({ level: "High", risk: "Existing subscriptions cannot continue until that manual move is done.", mitigation: "Record that the move is manual and per merchant, then follow the subscription guide." });
+    steps.push({ guideId: guideFor(s.track, "recurring-move", "acq-stored-data", "int-stored-data"), title: "Confirm the manual subscription move per merchant", why: "Existing ARB subscriptions require a manual per-merchant move. ARB subscriptions are standalone; Visa Acceptance groups them under plans.", area: "stored-data", effort: "High" });
+    risks.push({ level: "High", risk: "Existing subscriptions cannot continue until that manual move is done.", mitigation: "Confirm the manual per-merchant move. Ask for an amount, interval, or start date that is not shown." });
   }
-  const checkout = s.hosted.filter((h) => h !== "payment-button" && h !== "payment-links");
-  const oldForms = checkout.filter((h) => h === "sim" || h === "dpm");
-  if (checkout.length) {
+  const oldForms = s.hosted.filter((h) => h === "sim" || h === "dpm");
+  if (s.hosted.some((option) => ["sim", "dpm", "accept-hosted"].includes(option))) {
     steps.push(oldForms.length
-      ? { guideId: guideFor(s.track, "legacy-replace"), title: `Replace hosted forms (${oldForms.join(", ").toUpperCase()}) with Unified Checkout`, why: "SIM and DPM move to Unified Checkout. Flex only when Unified Checkout cannot do the job shown in the code.", area: "hosted", effort: "Medium" }
-      : { guideId: guideFor(s.track, "unified-checkout"), title: "Move hosted checkout to Unified Checkout", why: "Accept Hosted, Accept UI, SIM, and DPM move to Unified Checkout. Flex only when Unified Checkout cannot do the job shown in the code.", area: "hosted", effort: "Medium" });
+      ? { guideId: guideFor(s.track, "legacy-replace"), title: `Replace hosted forms (${oldForms.join(", ").toUpperCase()}) with Unified Checkout`, why: "Older hosted forms need replacing with a hosted checkout, not a port.", area: "hosted", effort: "Medium" }
+      : { guideId: guideFor(s.track, "unified-checkout"), title: "Move hosted checkout to Unified Checkout", why: "Accept Hosted maps to Unified Checkout, which needs only a small server call.", area: "hosted", effort: "Medium" });
   }
   if (s.hosted.includes("accept-ui")) steps.push({ guideId: guideFor(s.track, "accept-ui", undefined, "int-checkout"), title: "Replace the Accept UI pop-up card form with Unified Checkout", why: "The payment nonce (opaqueData) becomes a transient token, so the button and its response handler change.", area: "hosted", effort: "Medium" });
-  if (s.api.includes("acceptjs")) steps.push({ guideId: guideFor(s.track, "accept-js", undefined, "int-checkout"), title: "Replace Accept.js with Unified Checkout", why: "Accept.js moves to Unified Checkout. Flex only when Unified Checkout cannot do the job shown in the code.", area: "hosted", effort: "Medium" });
+  if (s.api.includes("acceptjs")) steps.push({ guideId: guideFor(s.track, "accept-js", undefined, "int-checkout"), title: "Replace Accept.js with Unified Checkout", why: "Replace the browser nonce flow with Unified Checkout sessions and a server-verified result.", area: "hosted", effort: "Medium" });
   if (s.api.includes("relay")) steps.push({ guideId: guideFor(s.track, "webhooks"), title: "Move Relay Response to Unified Checkout and Webhooks", why: "Relay Response moves to Unified Checkout for checkout and Webhooks when fulfillment cannot depend on the browser return.", area: "hosted", effort: "Medium" });
   if (s.hosted.includes("accept-customer")) {
-    steps.push({ guideId: guideFor(s.track, "accept-customer", "acq-stored-data", "int-stored-data"), title: "Replace Accept Customer saved-card pages", why: "There is no drop-in profile page: customers add or pick saved cards in Unified Checkout and you list or remove them yourself.", area: "stored-data", effort: "High" });
+    steps.push({ guideId: guideFor(s.track, "accept-customer", "acq-stored-data", "int-stored-data"), title: "Replace Accept Customer saved-card pages", why: "Use your customer-management page backed by the Token Management Service API, with optional Unified Checkout for card collection.", area: "stored-data", effort: "High" });
     risks.push({ level: "High", risk: "Customers cannot see or update their saved cards after the move.", mitigation: "Move saved profiles first, then switch each Accept Customer page and test adding, picking and removing a card." });
   }
   if (s.hosted.includes("payment-button") || s.hosted.includes("payment-links")) {
@@ -75,14 +73,14 @@ export function mockPlan(s: Setup): AiPlan {
   const cart = s.track === "merchant" && s.cart ? cartById(s.cart) : undefined;
   if (cart) {
     steps.push({ guideId: cart.guideId, title: `Switch ${cart.name} to its Visa Acceptance payment option`, why: cart.desc, area: "hosted", effort: cart.id === "adobe-commerce" || cart.id === "salesforce" ? "High" : "Medium" });
-    risks.push({ level: "Medium", risk: `Saved cards and renewals inside ${cart.name} stay with Authorize.net until a manual move, per merchant.`, mitigation: "Record that the move is manual and per merchant before removing the old plugin." });
+    risks.push({ level: "Medium", risk: `Saved cards and renewals inside ${cart.name} keep using Authorize.net.`, mitigation: "Confirm the manual per-merchant profile and subscription move before removing the old plugin." });
   }
   const legacy = s.api.filter((a) => a === "aim" || a === "soap");
   if (legacy.length) {
-    steps.push({ guideId: guideFor(s.track, "legacy-replace", undefined, "int-payments"), title: `Rewrite older direct integrations (${legacy.join(", ").toUpperCase()})`, why: "These need a rewrite to the REST APIs, not a port.", area: "api", effort: "High" });
+    steps.push({ guideId: guideFor(s.track, "rest-payment", undefined, "int-payments"), title: `Rewrite older direct integrations (${legacy.join(", ").toUpperCase()})`, why: "These need a rewrite to the REST APIs, not a port.", area: "api", effort: "High" });
     risks.push({ level: "Medium", risk: "Rewrites take longer than expected.", mitigation: "Inventory every call in code before estimating." });
   }
-  if (s.api.some((item) => item !== "relay" && item !== "acceptjs" && item !== "webhooks")) steps.push({ guideId: guideFor(s.track, "sandbox-keys", undefined, "int-payments"), title: "Set up Sandbox REST keys and rebuild API calls", why: "A direct API moves to the matching REST path. Request shapes, JWT signing, and response codes all change.", area: "api", effort: "Medium" });
+  if (s.api.length) steps.push({ guideId: guideFor(s.track, "sandbox-keys", undefined, "int-payments"), title: "Set up Sandbox JWT credentials and rebuild direct REST calls", why: "Request shapes, signing and response codes all change.", area: "api", effort: "Medium" });
   if (s.portal.length) steps.push({ guideId: guideFor(s.track, "portal-setup", "hierarchy"), title: "Set up the Visa Acceptance for SMB Portal", why: `Recreate ${s.portal.length} portal feature(s) you use today.`, area: "portal", effort: "Low" });
   if (s.track !== "merchant") {
     steps.push({ guideId: s.track === "acquirer" ? "waves" : "int-rollout", title: "Run a pilot with a few merchants", why: "Prove the move before rolling out.", area: "portfolio", effort: "Medium" });
@@ -94,7 +92,7 @@ export function mockPlan(s: Setup): AiPlan {
     summary: `Mock plan (no AI model) for: ${describeSetup(s).split("\n").slice(1, 3).join("; ")}.`,
     steps: steps.map((st, i) => ({ ...st, priority: i + 1 })),
     risks,
-    nextSteps: ["List every Authorize.net feature and integration in use", stored ? `Acknowledge that existing ${[savedCards ? "CIM profiles" : "", s.arb !== "none" ? "ARB subscriptions" : ""].filter(Boolean).join(" and ")} need a manual move, per merchant` : "Request Visa Acceptance Sandbox access", "Pick a target cutover date"],
+    nextSteps: ["List every Authorize.net feature and integration in use", stored ? `Confirm the manual per-merchant ${[s.cim !== "none" ? "customer-profile" : "", s.arb !== "none" ? "subscription" : ""].filter(Boolean).join(" and ")} move` : "Request Visa Acceptance Sandbox access", "Pick a target cutover date"],
   };
   const expand = createAbbreviationExpander();
   return {

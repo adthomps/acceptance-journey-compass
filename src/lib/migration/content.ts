@@ -26,7 +26,7 @@ export const isvReplacementById = (id: string) => isvReplacements.find((item) =>
 
 export const mappings: Mapping[] = expandMappings([
   // Portal
-  { id: "account-setup", guideId: "portal-setup", area: "portal", compareArea: "portal", audience: "merchant", authnet: "Merchant Interface account settings and activation", vas: "Visa Acceptance for SMB Portal Sandbox and Production account setup", notes: "Set up both environments, verify profile and business details, configure currency and users, then run Sandbox and controlled Production payment checks.", effort: "Medium" },
+  { id: "account-setup", guideId: "portal-setup", area: "portal", compareArea: "portal", audience: "merchant", authnet: "Merchant Interface account settings and activation", vas: "Visa Acceptance for SMB Portal sandbox and production account setup", notes: "Set up both environments, verify profile and business details, configure currency and users, then run sandbox and controlled live-payment checks.", effort: "Medium" },
   { id: "vt", guideId: "vt-basics", area: "portal", compareArea: "portal", audience: "merchant", authnet: "Merchant Interface > Virtual Terminal", vas: "Visa Acceptance for SMB Portal > Virtual Terminal", notes: "Configure default fields, AVS/CVV rules and receipt settings before go-live.", effort: "Low" },
   { id: "search", guideId: "reports-recon", area: "portal", compareArea: "portal", audience: "merchant", authnet: "Transaction Search / Unsettled Transactions", vas: "Visa Acceptance for SMB Portal > Transaction Management > Search", notes: "Search by request ID instead of Trans ID; old history stays in Authorize.net.", effort: "Low" },
   { id: "reports", guideId: "reports-recon", area: "portal", compareArea: "portal", audience: "merchant", authnet: "Reports (Settlement, Statistics, Batch)", vas: "Visa Acceptance for SMB Portal > Reports (Payment Batch Detail, Transaction Request, Conversion)", notes: "Rebuild scheduled reports; map batch IDs for reconciliation.", effort: "Medium" },
@@ -41,10 +41,10 @@ export const mappings: Mapping[] = expandMappings([
   { id: "meta-keys", guideId: "keys-model", area: "portfolio", compareArea: "api", audience: "acquirer", authnet: "Per-merchant API Login ID & Transaction Key", vas: "Portfolio (meta) keys or per-merchant REST keys", notes: "Meta keys let a partner transact on behalf of child merchants.", effort: "Medium" },
   { id: "solution-access", guideId: "acq-solutions", area: "portfolio", compareArea: "api", audience: "acquirer", authnet: "Merchant credentials shared with a software vendor", vas: "Technology partner Solution ID authorized per transacting merchant", notes: "Obtain the Solution ID from the technology partner, associate it during boarding or through PICS for an existing merchant, and audit or change access by tenantConfigurationId.", effort: "High" },
   // Tech integrator (ISVs, platforms, carts)
-  { id: "int-creds", guideId: "int-credentials", area: "integration", compareArea: "api", audience: "integrator", authnet: "Each merchant's API Login ID + Transaction Key stored in your platform", vas: "Technology partner organization + Solution ID, with OAuth 2.0 for direct merchants or a partner solution key for reseller portfolios", notes: "Register under Partner Management > Solutions; create separate Sandbox and Production credentials and confirm availability with your partnership contact.", effort: "High" },
-  { id: "int-solution-id", guideId: "int-credentials", area: "integration", compareArea: "api", audience: "integrator", authnet: "Solution ID (partner identification on transactions)", vas: "clientReferenceInformation.partner.solutionId on every payment API request", notes: "Register the Solution separately in Sandbox and Production; v-c-merchant-id identifies the transacting merchant, not your partner organization.", effort: "Medium" },
+  { id: "int-creds", guideId: "int-credentials", area: "integration", compareArea: "api", audience: "integrator", authnet: "Each merchant's API Login ID + Transaction Key stored in your platform", vas: "Technology partner organization + Solution ID, with OAuth 2.0 for direct merchants or a partner solution key for reseller portfolios", notes: "Register under Partner Management > Solutions; create separate test and production credentials and confirm availability with your partnership contact.", effort: "High" },
+  { id: "int-solution-id", guideId: "int-credentials", area: "integration", compareArea: "api", audience: "integrator", authnet: "Solution ID (partner identification on transactions)", vas: "clientReferenceInformation.partner.solutionId on every payment API request", notes: "Register the Solution separately in test and production; v-c-merchant-id identifies the transacting merchant, not your partner organization.", effort: "Medium" },
   { id: "int-multi", guideId: "int-payments", area: "integration", compareArea: "api", audience: "integrator", authnet: "One createTransactionRequest per merchant using that merchant's keys", vas: "REST Payments API calls signed for the merchant they belong to", notes: "Map sale, authorize, capture, refund and void; store request IDs per merchant and make retries and webhooks idempotent.", effort: "High" },
-  { id: "int-checkout", guideId: "int-checkout", area: "hosted", compareArea: "hosted", audience: "integrator", authnet: "Accept Suite (Accept Hosted, Accept UI, Accept.js, Accept Customer) or SIM embedded in your software", vas: "Unified Checkout v1: POST /uc/v1/sessions + VAS.UnifiedCheckout(sessionJWT)", notes: "Enable and configure each merchant, load clientLibrary and integrity from the session, and verify the encrypted result webhook.", effort: "High" },
+  { id: "int-checkout", guideId: "int-checkout", area: "hosted", compareArea: "hosted", audience: "integrator", authnet: "Accept Hosted, Accept UI, Accept.js, SIM or DPM embedded in your software", vas: "Unified Checkout v1: POST /uc/v1/sessions + VAS.UnifiedCheckout(sessionJWT)", notes: "Configure each merchant, load clientLibrary and integrity from the session, and verify the encrypted result webhook.", effort: "High" },
   { id: "int-paylink", guideId: "int-paylink", area: "hosted", compareArea: "api", audience: "integrator", authnet: "Simple Checkout buttons and merchant payment links created by your platform", vas: "Pay by Link API (POST /ipl/v2/payment-links)", notes: "Create fixed-price or customer-set-price links per merchant with your Solution ID; store and reconcile the returned hosted URL.", effort: "Medium" },
   { id: "int-plugin", guideId: "int-plugin", area: "integration", compareArea: "isv", audience: "integrator", authnet: "Authorize.net plugin or gateway module in your cart/platform", vas: "Updated Visa Acceptance plugin or gateway module release", notes: "Version the configuration and data changes, support both providers during rollout, and retain per-merchant activation and rollback.", effort: "Medium" },
   { id: "int-onboard", guideId: "int-onboarding", area: "onboarding", compareArea: "api", audience: "integrator", authnet: "Merchants paste their Authorize.net keys into your settings page", vas: "Guided referral, OAuth consent or reseller Solution association", notes: "Track application, authorization, product enablement and testing separately; who boards the merchant depends on your acquiring/reseller partner.", effort: "High" },
@@ -54,29 +54,30 @@ export const mappings: Mapping[] = expandMappings([
   // Accept Suite: the four Authorize.net options, each with its own row.
   { id: "accept-hosted", guideId: "unified-checkout", area: "hosted", compareArea: "hosted", audience: "merchant", authnet: "Accept Hosted: full payment form hosted by Authorize.net, shown by redirect, iframe or lightbox (getHostedPaymentPageRequest form token)", vas: "Unified Checkout (POST /uc/v1/sessions, then the checkout shown on your page)", notes: "The session (capture context) replaces the form token. Rebuild return and receipt pages around the result your server verifies; wallets such as Apple Pay and Google Pay come with it.", effort: "Medium" },
   { id: "accept-ui", guideId: "accept-ui", area: "hosted", compareArea: "hosted", audience: "merchant", authnet: "Accept UI: Authorize.net's pop-up card form on your page (AcceptUI button), returning a one-time payment nonce (opaqueData)", vas: "Unified Checkout card entry on your page, returning a transient token", notes: "Closest like-for-like swap: a hosted card form opened from a button. Replace the AcceptUI button and response handler, then pay with the transient token from your server.", effort: "Medium" },
-  { id: "acceptjs", guideId: "accept-js", area: "hosted", compareArea: "hosted", audience: "merchant", authnet: "Accept.js: your own payment form, with the card sent from the browser to Authorize.net for a one-time payment nonce (opaqueData)", vas: "Unified Checkout", notes: "Accept.js moves to Unified Checkout. The payment nonce becomes a transient token. Flex only when Unified Checkout cannot do the job shown in the code.", effort: "Medium" },
-  { id: "accept-customer", guideId: "accept-customer", area: "hosted", compareArea: "hosted", audience: "merchant", authnet: "Accept Customer: hosted forms where customers add, edit and manage saved cards and shipping addresses in Customer Information Manager (getHostedProfilePageRequest)", vas: "Unified Checkout with saved cards (Token Management Service tokens), plus your own \"manage my cards\" page", notes: "Saved customers are on by default in every new account; the work is moving the saved profiles and replacing each hosted profile page. There is no drop-in profile-management page: use Unified Checkout to add or pay with a saved card and the Token Management Service API to list or remove cards.", effort: "High" },
-  { id: "sim", guideId: "sim-replace", area: "hosted", compareArea: "hosted", audience: "merchant", authnet: "SIM / Hosted Payment Form (legacy)", vas: "Unified Checkout", notes: "SIM moves to Unified Checkout. Flex only when Unified Checkout cannot do the job shown in the code.", effort: "Medium" },
-  { id: "dpm", guideId: "dpm-replace", area: "hosted", compareArea: "hosted", audience: "merchant", authnet: "DPM / Direct Post Method (legacy)", vas: "Unified Checkout", notes: "DPM moves to Unified Checkout. Card fields leave the merchant page. Flex only when Unified Checkout cannot do the job shown in the code.", effort: "Medium" },
+  { id: "acceptjs", guideId: "accept-js", area: "hosted", compareArea: "hosted", audience: "merchant", authnet: "Accept.js: your own payment form, with the card sent from the browser to Authorize.net for a one-time payment nonce (opaqueData)", vas: "Unified Checkout (POST /uc/v1/sessions)", notes: "Replace the old form and token handling with a Unified Checkout session and a server-verified result. Consider Flex Microform only if a review of your code shows a specific requirement Unified Checkout cannot meet; a layout preference alone is not enough.", effort: "Medium" },
+  { id: "accept-customer", guideId: "accept-customer", area: "hosted", compareArea: "hosted", audience: "merchant", authnet: "Accept Customer: hosted forms where customers add, edit and manage saved cards and shipping addresses in Customer Information Manager (getHostedProfilePageRequest)", vas: "Your customer-management page + Token Management Service API; optional Unified Checkout for card collection", notes: "Existing Customer Information Manager profiles require a manual per-merchant move. Build profile-management operations on the Token Management Service API. Unified Checkout can collect a card but is not a complete replacement for the hosted profile-management forms.", effort: "High" },
+  { id: "sim", guideId: "sim-replace", area: "hosted", compareArea: "hosted", audience: "merchant", authnet: "SIM / Hosted Payment Form (legacy)", vas: "Unified Checkout (POST /uc/v1/sessions)", notes: "Replace the old form and token handling with a Unified Checkout session and a server-verified result. Consider Flex Microform only if a review of your code shows a specific requirement Unified Checkout cannot meet; a layout preference alone is not enough.", effort: "Medium" },
+  { id: "dpm", guideId: "dpm-replace", area: "hosted", compareArea: "hosted", audience: "merchant", authnet: "DPM / Direct Post Method (legacy)", vas: "Unified Checkout (POST /uc/v1/sessions)", notes: "Replace the old form and token handling with a Unified Checkout session and a server-verified result. Consider Flex Microform only if a review of your code shows a specific requirement Unified Checkout cannot meet; a layout preference alone is not enough.", effort: "Medium" },
   { id: "invoicing", guideId: "invoicing-setup", area: "hosted", compareArea: "portal", audience: "merchant", authnet: "Create, send and manage invoices in the Merchant Interface", vas: "Create, send and manage invoices in the Visa Acceptance for SMB Portal", notes: "On by default in every new account; the work is moving open invoices. Recreate templates, branding and reminder schedule.", effort: "Low" },
   { id: "paylink", guideId: "pay-by-link", area: "hosted", compareArea: "portal", audience: "merchant", authnet: "Create and share payment links from invoices or hosted forms", vas: "Create and share Pay by Link links, buttons and QR codes in the portal", notes: "On by default in every new account; the work is replacing live links, buttons and QR codes. No code needed: create fixed or variable amount links in the Visa Acceptance for SMB Portal, then share them as a URL (site, email, text or chat), a QR code (counter, flyer, invoice) or a button on your site.", effort: "Low" },
-  { id: "simple-checkout", guideId: "replace-button", area: "hosted", compareArea: "hosted", audience: "merchant", authnet: "Authorize.net Payment Button / Simple Checkout", vas: "Pay by Link", notes: "Simple Checkout moves to Pay by Link. Replace the old button, link, or QR code.", effort: "Low" },
-  { id: "relay", guideId: "webhooks", area: "hosted", compareArea: "hosted", audience: "merchant", authnet: "Relay Response (x_relay_url)", vas: "Unified Checkout and Webhooks", notes: "Relay Response moves to Unified Checkout for checkout, and to Webhooks when fulfillment cannot depend on the browser return. Flex only when Unified Checkout cannot do the job shown in the code.", effort: "Medium" },
+  { id: "simple-checkout", guideId: "replace-button", area: "hosted", compareArea: "hosted", audience: "merchant", authnet: "Authorize.net Payment Button / Simple Checkout", vas: "Pay by Link", notes: "Replace each Simple Checkout item with Pay by Link, shared as an HTML site button, a link in emails or messages, or a QR code. Replace every old destination and check the new payment.", effort: "Low" },
+  { id: "relay", guideId: "webhooks", area: "hosted", compareArea: "hosted", audience: "merchant", authnet: "Relay Response (x_relay_url)", vas: "Unified Checkout and Webhooks", notes: "Relay Response moves to Unified Checkout for checkout, and to Webhooks when fulfillment cannot depend on the browser return. Flex only when a review of the code shows Unified Checkout cannot do the job.", effort: "Medium" },
   { id: "cart-shopify", guideId: "cart-shopify", area: "hosted", compareArea: "isv", audience: "merchant", authnet: "Shopify: Authorize.net as a third-party payment provider", vas: "Visa Acceptance for SMB app for Shopify", notes: "Use the current SMB marketplace listing below. Check this app’s environment setup and supported order actions rather than carrying over assumptions from the earlier Cybersource app.", effort: "Medium" },
-  { id: "cart-woocommerce", guideId: "cart-woocommerce", area: "hosted", compareArea: "isv", audience: "merchant", authnet: "WooCommerce Authorize.net gateway plugin", vas: "Visa Acceptance Solutions (SMB) plugin for WooCommerce", notes: "Install the official WordPress SMB plugin and configure WooCommerce > Settings > Payments > Visa Acceptance Solutions (SMB). Prepare separate Sandbox and Production credentials and the response encryption certificate.", effort: "Medium" },
+  { id: "cart-woocommerce", guideId: "cart-woocommerce", area: "hosted", compareArea: "isv", audience: "merchant", authnet: "WooCommerce Authorize.net gateway plugin", vas: "Visa Acceptance Solutions (SMB) plugin for WooCommerce", notes: "Install the official WordPress SMB plugin and configure WooCommerce > Settings > Payments > Visa Acceptance Solutions (SMB). Prepare separate test and production credentials and the response encryption certificate.", effort: "Medium" },
   { id: "cart-opencart", guideId: "cart-opencart", area: "hosted", compareArea: "isv", audience: "merchant", authnet: "OpenCart Authorize.net (AIM/SIM) payment extension", vas: "Visa Acceptance Solutions (SMB) Payments Extension for OpenCart", notes: "An SMB replacement extension is listed. Use its current documentation; the earlier two-module walkthrough is not confirmed for this package.", effort: "Medium" },
   { id: "cart-adobe-commerce", guideId: "cart-adobe-commerce", area: "hosted", compareArea: "isv", audience: "merchant", authnet: "Adobe Commerce (Magento) Authorize.net module", vas: "Visa Acceptance Solutions for SMB extension for Adobe Commerce", notes: "Use the SMB marketplace extension. Confirm its Composer package and settings; the earlier module-payment walkthrough is not confirmed for this package.", effort: "High" },
   { id: "cart-salesforce", guideId: "cart-salesforce", area: "hosted", compareArea: "isv", audience: "merchant", authnet: "Salesforce Commerce Cloud Authorize.net cartridge or adapter", vas: "Cybersource cartridge for Salesforce B2C Commerce (int_cybs_sfra, int_cybs_sfra_base and bm_cybs_sfra)", notes: "Build and upload the cartridges, set each site's cartridge path, import metadata, and configure Core, services, payment processors, Response MLE and webhooks in Business Manager.", effort: "High" },
-  { id: "arb-portal", guideId: "recurring-move", area: "portal", compareArea: "portal", audience: "merchant", authnet: "Merchant Interface > Automated Recurring Billing (ARB) subscriptions created by hand", vas: "Visa Acceptance for SMB Portal > Recurring Billing (plans and subscriptions)", notes: "On by default in every new account. Existing ARB subscriptions need a manual move, per merchant, before they can continue. This guide does not invent those steps. ARB had no plans; Visa Acceptance groups subscriptions under plans.", effort: "High" },
-  { id: "cim-portal", guideId: "stored-data-plan", area: "portal", compareArea: "portal", audience: "merchant", authnet: "Merchant Interface > Customer Information Manager (saved customers and cards)", vas: "Visa Acceptance for SMB Portal > Customers (Token Management Service)", notes: "On by default in every new account. Existing CIM profiles need a manual move, per merchant, before they can continue. This guide does not invent those steps.", effort: "High" },
+  { id: "arb-portal", guideId: "recurring-move", area: "portal", compareArea: "portal", audience: "merchant", authnet: "Merchant Interface > Automated Recurring Billing (ARB) subscriptions created by hand", vas: "Visa Acceptance for SMB Portal > Recurring Billing (plans and subscriptions)", notes: "On by default in every new account. Existing Customer Information Manager (CIM) profiles and Automated Recurring Billing (ARB) subscriptions require a manual per-merchant move; they do not transfer automatically. Confirm the supported move with the merchant and providers, keep new identifiers separate and check the next billing dates. This guide does not provide export steps.", effort: "High" },
+  { id: "cim-portal", guideId: "stored-data-plan", area: "portal", compareArea: "portal", audience: "merchant", authnet: "Merchant Interface > Customer Information Manager (saved customers and cards)", vas: "Visa Acceptance for SMB Portal > Customers (Token Management Service)", notes: "On by default in every new account. Existing Customer Information Manager (CIM) profiles and Automated Recurring Billing (ARB) subscriptions require a manual per-merchant move; they do not transfer automatically. Confirm the supported move with the merchant and providers, keep new identifiers separate and check the next billing dates. This guide does not provide export steps.", effort: "High" },
   // API
   { id: "invoicing-api", guideId: "invoicing-setup", area: "api", compareArea: "api", audience: "merchant", authnet: "No direct invoicing API equivalent; invoices are managed in the Merchant Interface", vas: "Invoicing API (POST /invoicing/v2/invoices): create, send, retrieve, update and cancel invoices", notes: "A new automation option, not a translation of an Authorize.net invoicing request. Invoicing is on by default; use server-side authentication, recreate outstanding balances and store the new invoice identifiers and payment links. Send an invoice with POST /invoicing/v2/invoices/{id}/delivery; cancel it with POST /invoicing/v2/invoices/{id}/cancelation.", effort: "Medium" },
   { id: "paylink-api", guideId: "pay-by-link", area: "api", compareArea: "api", audience: "merchant", authnet: "No direct Pay by Link API equivalent; Simple Checkout buttons and shared payment forms are not link-management API calls", vas: "Pay by Link API (POST /ipl/v2/payment-links): create, retrieve and update payment links", notes: "A new automation option alongside the portal. Pay by Link is on by default; create replacement links from your server, store the returned identifiers and payment links, and replace old buttons, emails and QR codes. Use PATCH /ipl/v2/payment-links/{id} to update or deactivate a link; do not reuse Authorize.net identifiers.", effort: "Medium" },
   { id: "aim", guideId: "rest-payment", area: "api", compareArea: "api", audience: "merchant", authnet: "Advanced Integration Method (AIM) — server-side name-value posts (x_ fields)", vas: "REST Payments API (POST /pts/v2/payments)", notes: "The x_ name-value posts have no Visa Acceptance equivalent: rewrite as a REST payment call.", effort: "High" },
-  { id: "xml-json", guideId: "rest-payment", area: "api", compareArea: "api", audience: "merchant", authnet: "Authorize.net API (XML/JSON createTransactionRequest, and SOAP payment calls)", vas: "REST Payments API (POST /pts/v2/payments)", notes: "A direct API moves to the matching REST path. XML, JSON, and SOAP payment calls need new request shapes, status codes, and decline reasons.", effort: "High" },
-  { id: "auth", guideId: "sandbox-keys", area: "api", compareArea: "api", audience: "merchant", authnet: "API Login ID + Transaction Key", vas: "JWT only: P12 certificate, shared secret key pair, or REST Client SDK", notes: "Use a P12 certificate, a shared secret key pair, or the REST Client SDK. If the current integration does not show which JWT form to use, choose one before creating keys. Never sign in the browser.", effort: "Medium" },
-  { id: "arb-api", guideId: "arb-api", area: "api", compareArea: "api", audience: "merchant", authnet: "Automated Recurring Billing API: create, update and cancel subscriptions with XML, JSON or SOAP (ARBCreateSubscriptionRequest, ARBUpdateSubscriptionRequest, ARBCancelSubscriptionRequest)", vas: "Recurring Billing API (POST /rbs/v1/plans, /rbs/v1/subscriptions)", notes: "On by default in every new account; the work is moving saved customer profiles and subscriptions. High risk: rewrite create, update, cancel and status calls; ARB had no plans, so your code must create or pick a plan first. Trials, total occurrences and intervals map differently.", effort: "High" },
-  { id: "cim", guideId: "cim-tokens", area: "api", compareArea: "api", audience: "merchant", authnet: "Customer Information Manager API: create, update and delete customer and payment profiles with XML, JSON or SOAP", vas: "Token Management Service (TMS): customers, payment instruments", notes: "On by default in every new account. Rewrite profile-management calls as Token Management Service REST requests. Existing CIM profiles need a manual move, per merchant, before they can continue. This guide does not invent those steps. Old Authorize.net profile identifiers cannot be reused.", effort: "High" },
+  { id: "xml-json", guideId: "rest-payment", area: "api", compareArea: "api", audience: "merchant", authnet: "Authorize.net API (XML/JSON createTransactionRequest)", vas: "REST Payments API (POST /pts/v2/payments)", notes: "The move needs new request shapes, status codes and decline reasons.", effort: "High" },
+  { id: "soap-payments", guideId: "rest-payment", area: "api", compareArea: "api", audience: "merchant", authnet: "Simple Object Access Protocol (SOAP) payment calls", vas: "REST Payments API (POST /pts/v2/payments)", notes: "Replace the SOAP envelope with the direct REST JSON request and JWT authentication. Do not reroute direct payment calls through hosted checkout.", effort: "High" },
+  { id: "auth", guideId: "sandbox-keys", area: "api", compareArea: "api", audience: "merchant", authnet: "API Login ID + Transaction Key", vas: "JSON Web Token (JWT) authentication", notes: "Use the official server-side software development kit in JWT mode. Keep separate Production and Sandbox credentials. If a required value is not shown, ask your provider to confirm it; never guess.", effort: "Medium" },
+  { id: "arb-api", guideId: "arb-api", area: "api", compareArea: "api", audience: "merchant", authnet: "Automated Recurring Billing API: create, update and cancel subscriptions with XML, JSON or SOAP (ARBCreateSubscriptionRequest, ARBUpdateSubscriptionRequest, ARBCancelSubscriptionRequest)", vas: "Recurring Billing API (POST /rbs/v1/plans, /rbs/v1/subscriptions)", notes: "On by default in every new account. Existing Customer Information Manager (CIM) profiles and Automated Recurring Billing (ARB) subscriptions require a manual per-merchant move; they do not transfer automatically. Confirm the supported move with the merchant and providers, keep new identifiers separate and check the next billing dates. This guide does not provide export steps.", effort: "High" },
+  { id: "cim", guideId: "cim-tokens", area: "api", compareArea: "api", audience: "merchant", authnet: "Customer Information Manager API: create, update and delete customer and payment profiles with XML, JSON or SOAP", vas: "Token Management Service (TMS): customers, payment instruments", notes: "On by default in every new account. Existing Customer Information Manager (CIM) profiles and Automated Recurring Billing (ARB) subscriptions require a manual per-merchant move; they do not transfer automatically. Confirm the supported move with the merchant and providers, keep new identifiers separate and check the next billing dates. This guide does not provide export steps.", effort: "High" },
   { id: "webhooks", guideId: "webhooks", area: "api", compareArea: "api", audience: "merchant", authnet: "Webhooks / Silent Post", vas: "Webhooks (Notification subscriptions)", notes: "Re-subscribe events and verify the new signature scheme.", effort: "Medium" },
   { id: "reporting-api", guideId: "reporting-api", area: "api", compareArea: "api", audience: "merchant", authnet: "Transaction Reporting API: getTransactionDetails, getTransactionList, getUnsettledTransactionList, getTransactionListForCustomer, getSettledBatchList and getBatchStatistics", vas: "Transaction Search API (POST /tss/v2/searches, GET /tss/v2/transactions/{id}) and Reporting API (GET /reporting/v3/payment-batch-summaries, report downloads and subscriptions)", notes: "Only the single-transaction lookup replaces directly. Lists move from batch identifiers to searches by time range, order reference or customer, and batch totals come from summaries or downloaded reports. Old history stays in Authorize.net.", effort: "Medium" },
 ]);
@@ -88,7 +89,7 @@ export const guides: Record<string, AreaGuide> = expandAreaGuides({
     summary: "Move day-to-day operations from the Authorize.net Merchant Interface to the Visa Acceptance for SMB Portal.",
     audience: "Operations, finance and support teams",
     checklist: [
-      { id: "p1", label: "Get Visa Acceptance for SMB Portal Sandbox and Production accounts" },
+      { id: "p1", label: "Get Visa Acceptance for SMB Portal sandbox and production accounts" },
       { id: "p2", label: "Recreate users and roles with least privilege; enable MFA" },
       { id: "p3", label: "Configure Virtual Terminal fields, AVS/CVV and receipts" },
       { id: "p4", label: "Rebuild scheduled reports and reconciliation exports" },
@@ -109,7 +110,7 @@ export const guides: Record<string, AreaGuide> = expandAreaGuides({
     audience: "Partners, ISOs, ISVs and portfolio managers",
     checklist: [
       { id: "f1", label: "Agree the partner hierarchy: portfolio, accounts, merchants and MIDs" },
-      { id: "f2", label: "Get partner Sandbox access and Merchant Boarding API credentials" },
+      { id: "f2", label: "Get partner sandbox access and Merchant Boarding API credentials" },
       { id: "f3", label: "Build boarding templates for each merchant type you sell" },
       { id: "f4", label: "Automate onboarding with the Merchant Boarding API and status checks" },
       { id: "f5", label: "Decide key model: portfolio (meta) keys vs per-merchant keys" },
@@ -151,15 +152,15 @@ export const guides: Record<string, AreaGuide> = expandAreaGuides({
     checklist: [
       { id: "i1", label: "List every Authorize.net call your platform makes, including plugins and older modules" },
       { id: "i2", label: "Register a test Solution and choose OAuth 2.0 or a partner solution key with your partnership contact" },
-      { id: "i3", label: "Create separate Sandbox and Production credentials; store them server-side" },
+      { id: "i3", label: "Create separate test and production credentials; store them server-side" },
       { id: "i4", label: "Rebuild payment, refund and void calls with the Solution ID and correct transacting MID" },
-      { id: "i5", label: "Replace Accept.js with Unified Checkout. Flex only when Unified Checkout cannot do the job shown in the code" },
+      { id: "i5", label: "Replace Accept.js with Unified Checkout sessions and browser SDK" },
       { id: "i6", label: "Release a new plugin or module version that supports both providers during rollout" },
       { id: "i7", label: "Pilot with a few merchants before general release" },
     ],
     gotchas: [
       "Every request must carry the right transacting MID: a routing bug charges the wrong business.",
-      "Sandbox and Production Solution IDs and credentials are separate; Production requires solution validation and approval.",
+      "Test and production Solution IDs and credentials are separate; production requires solution validation and approval.",
       "Response codes and decline reasons differ: update retry, decline messaging and error handling.",
       "Keep credentials server-side only; never ship them in a plugin's browser code.",
     ],
@@ -179,22 +180,22 @@ export const guides: Record<string, AreaGuide> = expandAreaGuides({
     ],
     gotchas: [
       "Merchants still on Authorize.net need the old path until they switch: support both.",
-      "Saved cards and subscriptions move per merchant, with weeks of lead time.",
+      "Existing CIM profiles and ARB subscriptions require a manual per-merchant move; confirm each merchant’s readiness.",
       "Support volume spikes at each wave: brief support before sending emails.",
     ],
   },
   hosted: {
     id: "hosted",
     title: "Hosted solutions",
-    summary: "Replace the Accept Suite (Accept Hosted, Accept UI, Accept.js and Accept Customer) and older forms with Unified Checkout. Simple Checkout moves to Pay by Link. Invoicing stays Invoicing.",
+    summary: "Replace the Accept Suite (Accept Hosted, Accept UI, Accept.js and Accept Customer), older forms and invoicing with Unified Checkout, Pay by Link and Invoicing; use the Token Management Service API for customer-management pages.",
     audience: "Merchants with little or no development team",
     checklist: [
       { id: "h0", label: "List which Accept Suite options you use: Accept Hosted, Accept UI, Accept.js and Accept Customer" },
-      { id: "h1", label: "Use the locked destination: hosted and card-on-page checkout to Unified Checkout, Simple Checkout to Pay by Link, invoicing to Invoicing" },
+      { id: "h1", label: "Use Unified Checkout for Accept.js, Accept UI, Accept Hosted, SIM and DPM; Pay by Link for Simple Checkout" },
       { id: "h2", label: "Enable payment methods and wallets (Apple Pay, Google Pay, Click to Pay)" },
       { id: "h3", label: "Brand the checkout, invoices and receipts" },
-      { id: "h4", label: "Acknowledge that existing subscriptions need a manual move, per merchant" },
-      { id: "h5", label: "Test end-to-end in Sandbox, including declines and 3-D Secure" },
+      { id: "h4", label: "Confirm a manual per-merchant move for existing CIM profiles and ARB subscriptions" },
+      { id: "h5", label: "Test end-to-end in sandbox, including declines and 3-D Secure" },
       { id: "h7", label: "Choose how each link is shared: HTML button code on your site, a plain link in emails or messages, or a QR code" },
       { id: "h8", label: "Replace old Authorize.net payment buttons and links everywhere they appear: site, email templates, printed QR codes" },
       { id: "h9", label: "Recreate open Authorize.net invoices in Visa Acceptance, then cancel the originals" },
@@ -202,9 +203,10 @@ export const guides: Record<string, AreaGuide> = expandAreaGuides({
       { id: "h6", label: "Switch links and buttons on your site; retire old hosted forms" },
     ],
     gotchas: [
-      "Existing ARB subscriptions need a manual move, per merchant. This checklist does not invent those steps.",
+      "Existing CIM profiles and ARB subscriptions require a manual per-merchant move; check billing dates before new subscriptions start.",
       "Unified Checkout still needs a small server call to create a capture context.",
-      "Accept Customer has no drop-in replacement page: customers add or pick saved cards in Unified Checkout, and you build your own page to list or remove them.",
+      "Accept Customer needs a customer-management page backed by the Token Management Service API; Unified Checkout is optional for card collection.",
+      "Flex Microform is an exception only when reviewed code shows Unified Checkout cannot meet a requirement.",
       "Accept.js and Accept UI payment nonces (opaqueData) cannot be sent to Visa Acceptance: each page needs the new transient token flow.",
       "Pay by Link and payment buttons need no development: HTML button code, a shareable link or a QR code all work.",
       "Printed QR codes and saved email templates still point to Authorize.net until you reprint or edit them.",
@@ -219,18 +221,19 @@ export const guides: Record<string, AreaGuide> = expandAreaGuides({
     audience: "Developers and integration partners",
     checklist: [
       { id: "a0", label: "List every Authorize.net method still in code, including Advanced Integration Method (AIM) and SOAP" },
-      { id: "a1", label: "Create Sandbox REST keys for JWT: P12 certificate, shared secret key pair, or REST Client SDK" },
+      { id: "a1", label: "Create separate Production and Sandbox credentials for JWT authentication" },
       { id: "a2", label: "Adopt an official SDK for request signing" },
-      { id: "a3", label: "Replace Accept.js and Accept UI with Unified Checkout. Flex only when Unified Checkout cannot do the job shown in the code" },
+      { id: "a3", label: "Replace Accept.js and Accept UI with Unified Checkout (see the Accept Suite rows under Hosted solutions)" },
       { id: "a4", label: "Map createTransactionRequest types to Payments API calls" },
-      { id: "a5", label: "Acknowledge the manual CIM move, per merchant. New saved-card calls use Token Management Service after that move" },
+      { id: "a5", label: "Confirm the manual per-merchant move for existing CIM profiles and ARB subscriptions" },
       { id: "a6", label: "Subscribe to webhooks and verify signatures server-side" },
-      { id: "a7", label: "Complete the move and reconciliation. There is no dual run" },
+      { id: "a7", label: "Rehearse in Sandbox, then move direct REST payments to Production and reconcile" },
     ],
     gotchas: [
       "Response codes and decline reasons differ: update retry, decline messaging and error handling.",
       "Idempotency: send a unique client reference to avoid duplicate charges.",
       "Never expose keys or sign requests in browser code.",
+      "If an account value or setting is not shown, ask the merchant or provider to confirm it; do not guess.",
     ],
     code: [
       {
@@ -246,8 +249,8 @@ export const guides: Record<string, AreaGuide> = expandAreaGuides({
     }
   }
 }`,
-        vas: `POST https://api.visaacceptance.com/pts/v2/payments
-// Signed with JWT headers
+        vas: `POST https://api.cybersource.com/pts/v2/payments
+// Authenticate with Authorization: Bearer SIGNED_JWT
 {
   "clientReferenceInformation": { "code": "order-1001" },
   "processingInformation": { "capture": true },
@@ -277,7 +280,7 @@ export const resources: Resource[] = expandResources([
   { title: "Sandbox sign-up", desc: "To be determined — test account and key process not yet confirmed.", audience: "both" },
   { title: "GitHub & SDKs", desc: "To be determined — official SDK and repository locations not yet confirmed.", audience: "both" },
   // Merchant
-  { title: "Flex Microform API reference", url: apiReferenceLinks.flexMicroform, desc: "Capture context and token reference for secure card fields in your own checkout.", audience: "both" },
+  { title: "Flex Microform API reference", url: apiReferenceLinks.flexMicroform, desc: "Exception reference only: use Flex Microform when reviewed code demonstrates a requirement Unified Checkout cannot meet.", audience: "both" },
   { title: "Unified Checkout API reference", url: apiReferenceLinks.unifiedCheckout, desc: "Official request and response reference for hosted checkout integration.", audience: "both" },
   { title: "Visa Acceptance for SMB Portal guide (virtual terminal, search, reports, users)", url: DOCS_HUB, desc: "Day-to-day operation guides for the merchant portal.", audience: "merchant" },
   { title: "Hosted payment setup (Unified Checkout, Pay by Link, Invoicing)", url: DOCS_HUB, desc: "Start in the documentation hub: payment guides sit under payments.", audience: "merchant" },
@@ -297,8 +300,8 @@ export const resources: Resource[] = expandResources([
   { title: "Portfolio reporting & aggregation", desc: "To be determined — portfolio-level report locations not yet confirmed.", audience: "acquirer" },
   { title: "Partner integration support", desc: "To be determined — partner contact and escalation path not yet confirmed.", audience: "acquirer" },
   // Tech integrator
-  { title: "Partner Sandbox and REST credentials", desc: "To be determined — integrator Sandbox and credential process not yet confirmed.", audience: "integrator" },
-  { title: "REST API and Flex Microform integration docs", url: DOCS_HUB, desc: "Payments, tokens and webhooks reference in the documentation hub.", audience: "integrator" },
+  { title: "Partner sandbox and REST credentials", desc: "To be determined — integrator sandbox and credential process not yet confirmed.", audience: "integrator" },
+  { title: "REST API and Unified Checkout integration docs", url: DOCS_HUB, desc: "Payments, tokens and webhooks reference in the documentation hub.", audience: "integrator" },
   { title: "Plugin and platform partner program", desc: "To be determined — technology partner program details not yet confirmed.", audience: "integrator" },
 ]);
 

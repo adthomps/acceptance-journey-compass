@@ -58,10 +58,11 @@ export function recommend(a: Answers): Recommendation {
 
   const apiUse = apiUsages.some((id) => u.has(id));
   const hostedUse = hostedUsages.some((id) => u.has(id)) || u.has("arb");
+  // Direct payment calls stay on REST regardless of staffing; assistance does not change the integration path.
   if (hostedUse) areas.push({ id: "hosted", effort: u.has("arb") ? "High" : "Low" });
   if (apiUse) {
     let effort: Effort = "Medium";
-    if (u.has("cim") || a.storedCards) effort = bump(effort);
+    if (u.has("cim") || a.storedCards || a.team === "none") effort = bump(effort);
     areas.push({ id: "api", effort: a.team === "light" ? bump(effort) : effort });
   }
 
@@ -82,7 +83,7 @@ export function recommend(a: Answers): Recommendation {
 
   const phases = [
     "Discover: inventory features, users, reports and stored data",
-    "Set up: Sandbox accounts, keys, users and roles",
+    "Set up: separate Production and Sandbox accounts and JWT credentials, users and roles",
     ...(ids.includes("portfolio") ? ["Pilot: board and migrate a small merchant group"] : []),
     ...(storedData ? [`Stored data: acknowledge that existing ${storedLabel} need a manual move, per merchant, before they can continue`] : []),
     ...(cart ? [`Cart: switch ${cart.name} to its Visa Acceptance payment option (see the ${cart.name} guide)`] : []),

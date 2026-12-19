@@ -10,7 +10,7 @@ export type Audience = "developer" | "operations" | "partner" | "integrator";
 export interface ExportInput { track: Track; answers?: Answers; rec?: Recommendation; areas: AreaId[]; howto?: HowToGuide; aiPlan?: { setup: Setup; plan: AiPlan } }
 
 const focus: Record<Audience, string> = {
-  developer: "Focus on Representational State Transfer (REST) Application Programming Interface (API) calls, JWT authentication with official Software Development Kits (SDKs), Unified Checkout tokens, Token Management Service (TMS) and webhook signature verification. Flex only when Unified Checkout cannot do the job shown in the code. Produce code in my stack.",
+  developer: "Focus on Representational State Transfer (REST) Application Programming Interface (API) calls, JSON Web Token (JWT) authentication with official Software Development Kits (SDKs), Unified Checkout tokens, Token Management Service (TMS) and webhook signature verification. Produce code in my stack.",
   operations: "Focus on Visa Acceptance for SMB Portal setup: users and roles, Virtual Terminal, search, reports, fraud rules and staff training.",
   integrator: "Focus on rebuilding my platform's payment calls for many merchants: credential model, per-merchant routing, plugin release, in-product onboarding, webhooks per merchant and rollout waves.",
   partner: "Focus on the partner hierarchy, Merchant Boarding Application Programming Interface (API) automation, delegated roles, portfolio keys and cutover waves.",
@@ -59,6 +59,10 @@ export function buildPrompt(input: ExportInput, audience: Audience): string {
   out.push("", "# Rules",
     "- Verify every product name, endpoint and field against https://developer.visaacceptance.com/ before relying on it.",
     "- Never put Application Programming Interface (API) keys or request signing in browser code.",
+    "- Map Accept.js, Accept UI, Accept Hosted, SIM and DPM to Unified Checkout; Simple Checkout to Pay by Link; AIM, XML/JSON and SOAP payment calls to direct REST.",
+    "- Mention Flex Microform only when reviewed code shows a requirement Unified Checkout cannot meet.",
+    "- Offer JWT only. Existing CIM profiles and ARB subscriptions need a manual per-merchant move; do not write export steps.",
+    "- Name environments Production and Sandbox. Ask me when an account value is not shown; never guess.",
     "- Ask me clarifying questions before writing large amounts of code.");
   return out.join("\n");
 }

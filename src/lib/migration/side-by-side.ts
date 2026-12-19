@@ -152,7 +152,7 @@ export const sideBySideTasks: SideBySideTask[] = [
       steps: ["Sign in to the Visa Acceptance for SMB Portal.", "Choose Payment Center, then Subscriptions.", "Click Create Subscription and choose or create a customer.", "Enter the subscription name and choose an active plan (or create one).", "Choose the start date, review and save."],
       source: { label: "Visa Acceptance for SMB: Create subscriptions", url: `${smbHelp.subscriptions}#create-subscriptions` },
     },
-    watch: "Visa Acceptance needs a plan and a saved customer first; Automated Recurring Billing (ARB) subscriptions stood alone. Cancel the Authorize.net subscription only after the new one is set, so nobody is charged twice.",
+    watch: "Existing CIM profiles and ARB subscriptions require a manual per-merchant move; no export steps are provided. Ask the merchant or provider for any value not shown. Visa Acceptance needs a plan and a saved customer first; Automated Recurring Billing (ARB) subscriptions stood alone. Cancel the Authorize.net subscription only after the new one is set, so nobody is charged twice.",
   },
   {
     id: "invoice",

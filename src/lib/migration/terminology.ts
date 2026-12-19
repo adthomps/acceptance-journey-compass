@@ -70,6 +70,17 @@ const terms = [
   ["XML", "Extensible Markup Language"],
 ] as const;
 
+/** Name environments consistently in prose, while preserving URLs and code snippets. */
+export function normalizeEnvironmentNames(text: string): string {
+  return text.split(/(https?:\/\/[^\s]+|`[^`]*`)/g).map((part) =>
+    /^(https?:\/\/|`)/.test(part) ? part : part
+      .replace(/\bsandbox\b/gi, "Sandbox")
+      .replace(/\bproduction\b/gi, "Production")
+      .replace(/\btest (accounts?|organizations?|portals?|environments?|credentials|keys|Solutions?|portfolio)\b/gi, "Sandbox $1")
+      .replace(/\blive (accounts?|organizations?|portals?|environments?|credentials|keys)\b/gi, "Production $1")
+  ).join("");
+}
+
 const escaped = (value: string) => value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
 /**
@@ -79,7 +90,7 @@ const escaped = (value: string) => value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 export function createAbbreviationExpander() {
   const seen = new Set<string>();
   return (text: string): string => {
-    let result = text;
+    let result = normalizeEnvironmentNames(text);
     for (const [abbreviation, full] of terms) {
       if (seen.has(abbreviation)) continue;
       const expanded = `${full} (${abbreviation})`;

@@ -15,7 +15,9 @@ describe("cutover runbook and stored data playbook", () => {
     const guide = guideById("merchant", "stored-data-plan")!;
     const text = JSON.stringify(guide);
     expect(text).not.toMatch(/roll[ -]?back|switch[ -]?back|dual-run/i);
-    expect(guide.steps.find((step) => step.id === "s2")?.body).toMatch(/does not invent/i);
+    expect(guide.steps.find((step) => step.id === "s4")?.body).toMatch(/mapping/i);
+    expect(guide.steps.find((step) => step.id === "s9")?.body).toMatch(/one to two full billing cycles/i);
+    expect(guide.steps.find((step) => step.id === "s10")?.body).toMatch(/correct the mapping/i);
     expect(guide.risk).toBeTruthy();
   });
 
@@ -51,14 +53,14 @@ describe("cutover runbook and stored data playbook", () => {
   it("requires readiness, steps, and final verification before completion", () => {
     const guide = guideById("merchant", "stored-data-plan")!;
     const definition = runbookForGuide("stored-data-plan")!;
-    const states: Record<string, "done" | "not-needed"> = Object.fromEntries(guide.steps.map((step) => [step.id, "done"]));
+    const states: Record<string, "done" | "not-needed"> = Object.fromEntries(guide.steps.map((step) => [step.id, step.id === "s11" ? "not-needed" : "done"]));
     const checks: Record<string, boolean> = Object.fromEntries([
       ...guide.prerequisites.map((_, index) => [prerequisiteCheckId(index), true]),
       ...guide.verify.map((_, index) => [verificationCheckId(index), true]),
     ]);
     const summary = summarizeRunbook(guide, definition, states, checks);
-    expect(summary.total).toBe(guide.prerequisites.length + guide.steps.length + guide.verify.length);
-    expect(summary.completed).toBe(summary.total);
+    expect(summary.total).toBe(21);
+    expect(summary.completed).toBe(21);
     expect(summary.percent).toBe(100);
     expect(summary.complete).toBe(true);
     expect(summary.next).toBeUndefined();
@@ -70,10 +72,13 @@ describe("runbook visit progress", () => {
 
   it("shares readiness, conditional steps, and reset with My move", () => {
     setRunbookCheckDone("merchant", "stored-data-plan", prerequisiteCheckId(0), true);
-    setStepDone("merchant", "stored-data-plan", "s2", true);
+    setStepNotNeeded("merchant", "stored-data-plan", "s11", true);
     expect(runbookChecks("merchant", "stored-data-plan")).toEqual({ "prerequisite-0": true });
-    expect(stepStates("merchant", "stored-data-plan")["s2"]).toBe("done");
-    expect(startedGuides("merchant")).toEqual([{ guideId: "stored-data-plan", done: ["s2"] }]);
+    expect(stepStates("merchant", "stored-data-plan")["s11"]).toBe("not-needed");
+    expect(startedGuides("merchant")).toEqual([{ guideId: "stored-data-plan", done: [] }]);
+
+    setStepDone("merchant", "stored-data-plan", "s11", true);
+    expect(stepStates("merchant", "stored-data-plan")["s11"]).toBe("done");
     resetGuideProgress("merchant", "stored-data-plan");
     expect(startedGuides("merchant")).toEqual([]);
     expect(runbookChecks("merchant", "stored-data-plan")).toEqual({});

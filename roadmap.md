@@ -1,5 +1,5 @@
 # Roadmap
 
-- [x] Update ISV replacement listings and distinguish documented integrations from unconfirmed connectors.
-- [x] Align existing cart references with the SMB listings and flag version-specific instructions.
-- [x] Verify links, tests and the preview.
+- [x] Align checkout and direct payment mappings across comparison, guides and plans.
+- [x] Replace authentication examples with JWT-only guidance and remove stored-data export instructions.
+- [x] Verify policy tests and the preview.

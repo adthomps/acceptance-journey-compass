@@ -52,7 +52,7 @@ describe("SMB portal sandbox and production account setup", () => {
   });
   it("warns that production payments are real and test cards belong in the sandbox", () => {
     expect(guide.risk).toContain("Production payments move real money");
-    expect(guide.steps.find((s) => s.id === "s9")?.body).toContain("Never use published sandbox card numbers in production");
+    expect(guide.steps.find((s) => s.id === "s9")?.body).toContain("Never use published Sandbox card numbers in Production");
   });
   it("uses secure external links and retains them in prompt and HTML exports", () => {
     const links = [...guide.steps.flatMap((s) => s.action ? [s.action] : []), ...(guide.sources ?? [])];
