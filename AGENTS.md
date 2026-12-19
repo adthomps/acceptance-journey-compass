@@ -42,6 +42,7 @@ use the editor.
 - Old single-track URLs stay as 301 redirect route files so shared links keep working.
 - Step-by-step walkthroughs live as typed data in src/lib/migration/howto.ts and are read only through guidesFor/guideById, so each track sees only its own guides.
 - Comparison rows link to guides via Mapping.guideId (a guide in the row's audience track); MappingGuideLink shows it only when it matches the viewer's track.
+- Compare groups interactions with Mapping.compareArea (portal, hosted, api or isv), independently of the planning area; a product appears only where the user performs that interaction, not as a duplicate product-only row.
 - AI move plan steps link to how-to guides by guideId in the planner's own track (tested in ai-plan.test.ts).
 - AI move plans: setup schema in src/lib/ai-plan/schema.ts; plan.server.ts is a rule-based mock behind the createAiMovePlan server function (no AI model, per the user) so a model-backed generator can swap in without UI changes.
 - Shopping carts/ISV platforms are a typed `carts` list in content.ts, merchant-only (/merchant/carts, cart answer ignored for partners); their guides are built by cartGuide() in howto.ts so every cart guide shares one shape.

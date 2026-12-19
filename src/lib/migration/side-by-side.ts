@@ -125,7 +125,7 @@ export const sideBySideTasks: SideBySideTask[] = [
   {
     id: "saved-customer",
     title: "Save a customer and their card",
-    mappingIds: ["cim-portal", "cim"],
+    mappingIds: ["cim-portal"],
     authnet: {
       path: "Customers > Add New Customers (Customer Information Manager)",
       steps: ["Sign in to the Merchant Interface (New Experience 2.0).", "Click Customers > Add New Customers in the left navigation.", "Enter the customer details, payment methods and shipping addresses.", "Click Save."],
@@ -141,7 +141,7 @@ export const sideBySideTasks: SideBySideTask[] = [
   {
     id: "subscription",
     title: "Create a recurring subscription",
-    mappingIds: ["arb-portal", "arb"],
+    mappingIds: ["arb-portal"],
     authnet: {
       path: "Payments > Subscriptions > Create a New ARB Subscription",
       steps: ["Sign in to the Merchant Interface (New Experience 2.0).", "Click Payments in the left navigation, then Subscriptions.", "Click Create a New ARB Subscription.", "Fill in the subscription, payment and shipping information.", "Click Save."],
@@ -157,7 +157,7 @@ export const sideBySideTasks: SideBySideTask[] = [
   {
     id: "invoice",
     title: "Send an invoice",
-    mappingIds: ["invoicing", "paylink"],
+    mappingIds: ["invoicing"],
     authnet: {
       path: "Payments > Invoicing > + Create Invoice",
       steps: ["Sign in to the Merchant Interface (New Experience 2.0).", "Click Payments in the left navigation, then Invoicing.", "Select + Create Invoice.", "Enter the invoice number, description, due date, customer and items.", "Send the invoice."],

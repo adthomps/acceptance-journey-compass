@@ -1,5 +1,7 @@
 export type Effort = "Low" | "Medium" | "High";
 export type AreaId = "portal" | "portfolio" | "integration" | "onboarding" | "hosted" | "api";
+/** Compare groups describe the interaction, independently of the guide's planning area. */
+export type CompareAreaId = "portal" | "hosted" | "api" | "isv";
 export type Audience = "merchant" | "acquirer" | "integrator";
 /** Shopping cart or ISV platform a merchant takes payments through; "other" covers everything else. */
 export type CartId = "shopify" | "woocommerce" | "opencart" | "adobe-commerce" | "salesforce" | "other";
@@ -8,6 +10,7 @@ export interface Cart { id: CartId; name: string; desc: string; guideId: string 
 export interface Mapping {
   id: string;
   area: AreaId;
+  compareArea: CompareAreaId;
   audience: Audience;
   authnet: string;
   vas: string;
