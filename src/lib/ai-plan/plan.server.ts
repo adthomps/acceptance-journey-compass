@@ -45,13 +45,13 @@ export function mockPlan(s: Setup): AiPlan {
     if (has("int-webhooks")) steps.push({ guideId: "int-webhooks", title: "Move webhooks to per-merchant Visa Acceptance notifications", why: "Event names and payloads change.", area: "api", effort: "Medium" });
     if (has("int-merchant-comms")) steps.push({ guideId: "int-comms", title: "Plan merchant communications for each wave", why: "Merchants need dates, steps and what changes for them.", area: "portfolio", effort: "Low" });
   }
-  if (stored) {
-    steps.push({ guideId: guideFor(s.track, "stored-data-plan", "acq-stored-data", "int-stored-data"), title: "Confirm the manual saved card move per merchant", why: "Existing CIM profiles and ARB subscriptions require a manual per-merchant move; confirm readiness with the merchant and providers.", area: "stored-data", effort: "High" });
+  if (s.cim !== "none") {
+    steps.push({ guideId: guideFor(s.track, "stored-data-plan", "acq-stored-data", "int-stored-data"), title: "Confirm the manual saved card move per merchant", why: "Existing CIM profiles require a manual per-merchant move; confirm readiness with the merchant and providers.", area: "stored-data", effort: "High" });
     risks.push({ level: "High", risk: "Saved cards cannot be copied or re-keyed.", mitigation: "Confirm the manual per-merchant move and the new customer identifiers; do not guess missing values." });
   }
   if (s.arb !== "none") {
-    steps.push({ guideId: guideFor(s.track, "recurring-move", "acq-stored-data", "int-stored-data"), title: "Group subscriptions into plans and schedule a freeze window", why: "ARB subscriptions are standalone; Visa Acceptance groups them under plans.", area: "stored-data", effort: "High" });
-    risks.push({ level: "High", risk: "Double or missed charges at cutover.", mitigation: "Pause ARB before activating new subscriptions and reconcile the first cycle." });
+    steps.push({ guideId: guideFor(s.track, "recurring-move", "acq-stored-data", "int-stored-data"), title: "Confirm the manual subscription move per merchant", why: "Existing ARB subscriptions require a manual per-merchant move. ARB subscriptions are standalone; Visa Acceptance groups them under plans.", area: "stored-data", effort: "High" });
+    risks.push({ level: "High", risk: "Existing subscriptions cannot continue until that manual move is done.", mitigation: "Confirm the manual per-merchant move. Ask for an amount, interval, or start date that is not shown." });
   }
   const oldForms = s.hosted.filter((h) => h === "sim" || h === "dpm");
   if (s.hosted.some((option) => ["sim", "dpm", "accept-hosted"].includes(option))) {
@@ -61,6 +61,7 @@ export function mockPlan(s: Setup): AiPlan {
   }
   if (s.hosted.includes("accept-ui")) steps.push({ guideId: guideFor(s.track, "accept-ui", undefined, "int-checkout"), title: "Replace the Accept UI pop-up card form with Unified Checkout", why: "The payment nonce (opaqueData) becomes a transient token, so the button and its response handler change.", area: "hosted", effort: "Medium" });
   if (s.api.includes("acceptjs")) steps.push({ guideId: guideFor(s.track, "accept-js", undefined, "int-checkout"), title: "Replace Accept.js with Unified Checkout", why: "Replace the browser nonce flow with Unified Checkout sessions and a server-verified result.", area: "hosted", effort: "Medium" });
+  if (s.api.includes("relay")) steps.push({ guideId: guideFor(s.track, "webhooks"), title: "Move Relay Response to Unified Checkout and Webhooks", why: "Relay Response moves to Unified Checkout for checkout and Webhooks when fulfillment cannot depend on the browser return.", area: "hosted", effort: "Medium" });
   if (s.hosted.includes("accept-customer")) {
     steps.push({ guideId: guideFor(s.track, "accept-customer", "acq-stored-data", "int-stored-data"), title: "Replace Accept Customer saved-card pages", why: "Use your customer-management page backed by the Token Management Service API, with optional Unified Checkout for card collection.", area: "stored-data", effort: "High" });
     risks.push({ level: "High", risk: "Customers cannot see or update their saved cards after the move.", mitigation: "Move saved profiles first, then switch each Accept Customer page and test adding, picking and removing a card." });
@@ -91,7 +92,7 @@ export function mockPlan(s: Setup): AiPlan {
     summary: `Mock plan (no AI model) for: ${describeSetup(s).split("\n").slice(1, 3).join("; ")}.`,
     steps: steps.map((st, i) => ({ ...st, priority: i + 1 })),
     risks,
-    nextSteps: ["List every Authorize.net feature and integration in use", stored ? "Confirm the manual per-merchant customer-profile and subscription move" : "Request Visa Acceptance sandbox access", "Pick a target cutover date"],
+    nextSteps: ["List every Authorize.net feature and integration in use", stored ? `Confirm the manual per-merchant ${[s.cim !== "none" ? "customer-profile" : "", s.arb !== "none" ? "subscription" : ""].filter(Boolean).join(" and ")} move` : "Request Visa Acceptance Sandbox access", "Pick a target cutover date"],
   };
   const expand = createAbbreviationExpander();
   return {

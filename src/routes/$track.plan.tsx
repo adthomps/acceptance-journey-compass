@@ -47,6 +47,8 @@ function Plan() {
     ...(track === "integrator" && ["api", "hosted", "plugin"].includes(s.integration ?? "") ? { integration: s.integration as IntegrationType } : {}),
     ...(track === "integrator" && ["per-merchant", "partner"].includes(s.credentials ?? "") ? { credentials: s.credentials as CredentialModel } : {}),
     ...(track === "merchant" && s.cart && cartById(s.cart) ? { cart: cartById(s.cart)!.id } : {}),
+    ...(["portal", "api", "both"].includes(s.arbHow ?? "") ? { arbHow: s.arbHow as "portal" | "api" | "both" } : {}),
+    ...(["portal", "api", "both"].includes(s.cimHow ?? "") ? { cimHow: s.cimHow as "portal" | "api" | "both" } : {}),
   };
   const r = recommendForTrack(track, answers);
   const cart = "cart" in answers && answers.cart ? cartById(answers.cart) : undefined;

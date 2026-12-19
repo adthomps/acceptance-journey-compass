@@ -10,7 +10,7 @@ describe("recommend", () => {
     const r = recommend({ role: "partner", usage: [], team: "full", merchants: 500, storedCards: false });
     expect(r.areas.find((a) => a.id === "portfolio")?.effort).toBe("High");
   });
-  it("keeps direct API users on REST even without developers", () => {
+  it("keeps a direct API on the API path when there is no development team", () => {
     const r = recommend({ role: "merchant", usage: ["api"], team: "none", storedCards: false });
     const ids = r.areas.map((a) => a.id);
     expect(ids).toContain("api");
@@ -22,7 +22,7 @@ describe("recommend", () => {
   });
   it("flags recurring billing risk", () => {
     const r = recommend({ role: "merchant", usage: ["arb"], team: "none", storedCards: false });
-    expect(r.risks.join(" ")).toMatch(/ARB subscriptions/);
+    expect(r.risks.join(" ")).toMatch(/Automated Recurring Billing \(ARB\) subscriptions/);
   });
   it("defaults to the portal when nothing is selected", () => {
     const r = recommend({ role: "merchant", usage: [], team: "none", storedCards: false });
@@ -42,8 +42,10 @@ describe("saved cards and subscriptions", () => {
   it("adds a stored data phase and high-risk warning when ARB or CIM is used", () => {
     for (const usage of [["arb"], ["cim"]] as const) {
       const r = recommend({ role: "merchant", usage: [...usage], team: "full", storedCards: false });
-      expect(r.phases.some((p) => p.startsWith("Stored data move"))).toBe(true);
-      expect(r.risks.some((x) => x.startsWith("High risk: saved cards"))).toBe(true);
+      expect(r.phases.some((p) => p.startsWith("Stored data"))).toBe(true);
+      expect(r.risks.some((x) => x.startsWith("High risk: existing") && /manual move/.test(x))).toBe(true);
+      if (usage[0] === "arb") expect(r.risks.join(" ")).not.toMatch(/CIM/);
+      if (usage[0] === "cim") expect(r.risks.join(" ")).not.toMatch(/ARB/);
     }
   });
   it("rates the portal high effort when subscriptions are managed there", () => {
@@ -52,6 +54,6 @@ describe("saved cards and subscriptions", () => {
   });
   it("leaves plans without stored data free of the stored data phase", () => {
     const r = recommend({ role: "merchant", usage: ["portal"], team: "none", storedCards: false });
-    expect(r.phases.some((p) => p.startsWith("Stored data move"))).toBe(false);
+    expect(r.phases.some((p) => p.startsWith("Stored data"))).toBe(false);
   });
 });

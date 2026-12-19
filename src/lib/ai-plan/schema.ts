@@ -10,7 +10,7 @@ export const setupSchema = z.object({
   cimCount: z.string().max(40),
   portal: z.array(z.enum(["vt", "search", "reports", "users", "fraud", "invoicing"])).max(6),
   hosted: z.array(z.enum(["accept-hosted", "accept-ui", "accept-customer", "sim", "dpm", "payment-button", "payment-links"])).max(7),
-  api: z.array(z.enum(["aim", "xml-json", "soap", "acceptjs", "webhooks", "reporting"])).max(6),
+  api: z.array(z.enum(["aim", "xml-json", "soap", "acceptjs", "webhooks", "reporting", "relay"])).max(7),
   /** Partner work: acquirer options start with "acq-", integrator options with "int-". */
   partner: z.array(z.enum([
     "acq-boarding-manual", "acq-boarding-api", "acq-reseller-portal", "acq-pricing", "acq-support", "acq-reporting",
@@ -34,7 +34,7 @@ export type AiPlanResult = { ok: true; plan: AiPlan } | { ok: false; error: stri
 const usage = { none: "not used", portal: "used in the portal", api: "used through the API", both: "used in the portal and through the API" } as const;
 const portalLabels: Record<Setup["portal"][number], string> = { vt: "Virtual Terminal", search: "transaction search", reports: "reports", users: "users and roles", fraud: "Advanced Fraud Detection Suite (AFDS) filters", invoicing: "invoicing" };
 const hostedLabels: Record<Setup["hosted"][number], string> = { "accept-hosted": "Accept Hosted", "accept-ui": "Accept UI", "accept-customer": "Accept Customer", sim: "Server Integration Method (SIM)", dpm: "Direct Post Method (DPM)", "payment-button": "Payment Button / Simple Checkout", "payment-links": "payment or invoice links" };
-const apiLabels: Record<Setup["api"][number], string> = { aim: "Advanced Integration Method (AIM)", "xml-json": "Authorize.net Extensible Markup Language (XML) or JavaScript Object Notation (JSON) API", soap: "Simple Object Access Protocol (SOAP) API", acceptjs: "Accept.js", webhooks: "webhooks or Silent Post", reporting: "Transaction Reporting API" };
+const apiLabels: Record<Setup["api"][number], string> = { aim: "Advanced Integration Method (AIM)", "xml-json": "Authorize.net Extensible Markup Language (XML) or JavaScript Object Notation (JSON) API", soap: "Simple Object Access Protocol (SOAP) API", acceptjs: "Accept.js", webhooks: "webhooks or Silent Post", reporting: "Transaction Reporting API", relay: "Relay Response" };
 const partnerLabels: Record<Setup["partner"][number], string> = {
   "acq-boarding-manual": "manual merchant boarding", "acq-boarding-api": "automated merchant boarding", "acq-reseller-portal": "Reseller Interface staff access", "acq-pricing": "pricing, fees and residuals", "acq-support": "first-line merchant support", "acq-reporting": "portfolio reporting",
   "int-per-merchant-keys": "per-merchant API Login identifiers and keys", "int-solution-id": "Authorize.net solution identifier", "int-plugin": "plugin or shopping cart extension", "int-onboarding": "in-app merchant sign-up", "int-webhooks": "webhooks for many merchants", "int-merchant-comms": "merchant communications",

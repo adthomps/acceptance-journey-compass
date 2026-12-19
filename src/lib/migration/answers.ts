@@ -10,4 +10,6 @@ export const answersSearchSchema = z.object({
   credentials: z.string().optional(),
   cart: z.string().optional(),
   cards: z.boolean().optional().catch(undefined),
+  arbHow: z.string().optional(),
+  cimHow: z.string().optional(),
 });
