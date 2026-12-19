@@ -90,7 +90,7 @@ const coreGuides: HowToGuide[] = [
     steps: [
       { id: "s1", title: "Choose the link type", body: "Fixed price for a product, deposit or invoice amount; customer-set amount for donations or open balances. Fixed-price links can carry line items, tax and discounts.", authnetNote: "Replaces Authorize.net payment buttons, Simple Checkout and emailed payment form links." },
       { id: "s2", title: "Create the link in the portal", body: "Choose Payment Center > Pay by Link > Create Payment Link. Choose Fixed-Price or Donation, enter the item name, description, amount or minimum amount, and currency. Configure optional phone and shipping collection, then create the link." },
-      { id: "s3", title: "Or create it by API", body: "From your server, post the link details. purchaseNumber must be unique per link; the response holds the shareable URL in purchaseInformation.paymentLink.", snippet: `POST https://apitest.cybersource.com/ipl/v2/payment-links\n{\n  "processingInformation": { "linkType": "PURCHASE" },\n  "purchaseInformation": { "purchaseNumber": "YOUR-UNIQUE-LINK-NUMBER" },\n  "orderInformation": {\n    "amountDetails": { "totalAmount": "60.00", "currency": "USD" },\n    "lineItems": [{ "productName": "YOUR-PRODUCT", "unitPrice": "60.00" }]\n  }\n}` },
+      { id: "s3", title: "Or create it by API", body: "Visa Acceptance offers a Pay by Link API; Authorize.net has no direct link-management API equivalent. From your server, post the link details using your sandbox credentials. purchaseNumber must be unique per link; the response holds the shareable URL in purchaseInformation.paymentLink. Store the new identifier for retrieval, updates and deactivation.", action: { label: "Open Pay by Link API endpoints", url: "https://docs.visaacceptance.com/smb/experience/merchant/checkout/pay-by-link/api/endpoints-paybylink/" }, snippet: `POST https://apitest.visaacceptance.com/ipl/v2/payment-links\n{\n  "processingInformation": { "linkType": "PURCHASE" },\n  "purchaseInformation": { "purchaseNumber": "YOUR-UNIQUE-LINK-NUMBER" },\n  "orderInformation": {\n    "amountDetails": { "totalAmount": "60.00", "currency": "USD" },\n    "lineItems": [{ "productName": "YOUR-PRODUCT", "unitPrice": "60.00" }]\n  }\n}` },
       { id: "s4", title: "Share as a link", body: "Paste the link into emails, texts, chat messages or invoices." },
       { id: "s5", title: "Share as a QR code", body: "Create a QR code from the copied payment link for counters, flyers, menus or printed invoices. Check that it opens the same link on a phone; the SMB guide confirms QR sharing but does not specify a portal download button." },
       { id: "s6", title: "Add a button to your site", body: "Paste the button code into your website builder's HTML block.", snippet: `<a href="https://YOUR-PAY-BY-LINK-URL" style="display:inline-block;padding:12px 20px;border-radius:6px;background:#1a56db;color:#fff;text-decoration:none">Pay now</a>` },
@@ -103,6 +103,7 @@ const coreGuides: HowToGuide[] = [
     related: ["replace-button", "invoicing-setup", "unified-checkout"],
     sources: [
       { label: "Visa Acceptance for SMB: Create, share and deactivate Pay by Link", url: smbHelp.payByLink },
+      { label: "Visa Acceptance: Pay by Link API endpoints", url: "https://docs.visaacceptance.com/smb/experience/merchant/checkout/pay-by-link/api/endpoints-paybylink/" },
     ],
   },
   {
@@ -123,7 +124,7 @@ const coreGuides: HowToGuide[] = [
   {
     id: "invoicing-setup", track: "merchant", kind: "lowcode", area: "hosted", minutes: 25,
     title: "Set up invoicing with branding and reminders",
-    summary: "Recreate your Authorize.net invoices with your logo, terms and automatic reminders.",
+    summary: "Recreate your Authorize.net invoices with your logo, terms and automatic reminders. Use the portal, or automate with the Visa Acceptance Invoicing API; Authorize.net has no direct invoicing API equivalent.",
     prerequisites: ["Your logo", "Your invoice wording and payment terms"],
     steps: [
       { id: "s1", title: "Brand the invoice", body: "Upload your logo and set colors, business details and footer text." },
@@ -135,12 +136,14 @@ const coreGuides: HowToGuide[] = [
       { id: "s7", title: "Cancel the Authorize.net invoice", body: "Right after the new invoice is sent, cancel the old one in the Authorize.net Merchant Interface so the customer cannot pay twice. Record the old and new invoice numbers side by side in your worksheet.", authnetNote: "Do this one invoice at a time: recreate, send, then cancel, never cancel first." },
       { id: "s8", title: "Tell the customer", body: "Send a short note with the new invoice: the previous invoice link no longer works, and this replaces it. Support should know to point any late payers to the new link." },
       { id: "s9", title: "Reconcile and close out", body: "Before closing Authorize.net, confirm every row in the worksheet is either paid on Authorize.net or recreated and cancelled, and check no payment landed on both." },
+      { id: "s10", title: "Optional: automate invoicing from your software", body: "Skip this if you use only the portal. Invoicing is on by default; authenticate from your server with sandbox credentials and create an invoice with POST /invoicing/v2/invoices. Store its new identifier, invoice number and invoiceInformation.paymentLink. Creating and sending are separate operations: use POST /invoicing/v2/invoices/{id}/delivery to send it. Test retrieval, updates and cancellation against the official endpoints before using production credentials. Recreate only outstanding balances; do not assume old Authorize.net invoice identifiers work in these calls.", action: { label: "Open Invoicing API endpoints", url: "https://docs.visaacceptance.com/smb/experience/merchant/billing-subscriptions/invoicing/endpoints-invoicing/" } },
     ],
     risk: "Medium risk: open invoices carry money owed. Cancelling before recreating loses the request; recreating without cancelling lets a customer pay twice.",
     verify: ["The test invoice arrives branded and can be paid", "A reminder is sent on schedule", "Every open Authorize.net invoice is paid, or recreated in Visa Acceptance and cancelled in Authorize.net", "No customer paid the same invoice on both systems"],
     related: ["pay-by-link", "recurring-move"],
     sources: [
       { label: "Visa Acceptance for SMB: Create, send and cancel invoices", url: smbHelp.invoices },
+      { label: "Visa Acceptance: Invoicing API endpoints", url: "https://docs.visaacceptance.com/smb/experience/merchant/billing-subscriptions/invoicing/endpoints-invoicing/" },
     ],
   },
   {

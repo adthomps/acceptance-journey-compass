@@ -41,6 +41,22 @@ describe("interaction-based comparison", () => {
     expect(merchantRow("paylink")?.compareArea).toBe("portal");
   });
 
+  it("offers Visa Acceptance-only invoicing and payment-link API interactions", () => {
+    for (const [id, endpoint, guideId] of [
+      ["invoicing-api", "/invoicing/v2/invoices", "invoicing-setup"],
+      ["paylink-api", "/ipl/v2/payment-links", "pay-by-link"],
+    ]) {
+      const row = merchantRow(id ?? "");
+      expect(row?.compareArea).toBe("api");
+      expect(row?.vas).toContain(endpoint);
+      expect(row?.authnet).toContain("No direct");
+      expect(row?.notes).toContain("on by default");
+      expect(row?.guideId).toBe(guideId);
+      expect(sideBySideForMapping(id ?? "")).toBeUndefined();
+      expect(crosswalkForMapping(id ?? "")).toBeUndefined();
+    }
+  });
+
   it("keeps portal walkthroughs and API crosswalks on their matching interactions", () => {
     expect(sideBySideForMapping("cim-portal")?.id).toBe("saved-customer");
     expect(sideBySideForMapping("cim")).toBeUndefined();
