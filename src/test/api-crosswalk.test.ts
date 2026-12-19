@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { apiCrosswalkTasks, crosswalkForMapping, errorCodeMappings, filterCrosswalk, responseExamples, statusMappings } from "@/lib/migration/api-crosswalk";
+import { apiReferenceLinks, reportingAdditions, reportingFunctionMappings, apiCrosswalkTasks, crosswalkForMapping, errorCodeMappings, filterCrosswalk, responseExamples, statusMappings } from "@/lib/migration/api-crosswalk";
 import { mappingsFor } from "@/lib/migration/content";
 import { segmentInOtherTrack, tracks, trackNav } from "@/lib/migration/track";
 
@@ -82,5 +82,26 @@ describe("encryption field trace", () => {
     for (const f of task.fields) expect(rows.some(r => r.vasField === f.to)).toBe(true);
     expect(rows.find(r => r.vasField === "id")?.direction).toBe("response");
     expect(rows.find(r => r.vasField === "orderInformation.amountDetails.totalAmount")?.encryptedAt).toContain("encryptedRequest");
+  });
+});
+
+describe("reporting and search function map", () => {
+  it("covers every Authorize.net Transaction Reporting call once", () => {
+    const calls = reportingFunctionMappings.map(row => row.authnet);
+    for (const call of ["getSettledBatchListRequest", "getTransactionListRequest", "getUnsettledTransactionListRequest", "getTransactionListForCustomerRequest", "getTransactionDetailsRequest", "getBatchStatisticsRequest", "getMerchantDetailsRequest"]) expect(calls.filter(c => c.includes(call))).toHaveLength(1);
+  });
+  it("marks only the single-transaction lookup as a direct replacement", () => {
+    expect(reportingFunctionMappings.filter(row => row.fit === "Direct").map(row => row.id)).toEqual(["transaction-details"]);
+    expect(reportingFunctionMappings.find(row => row.id === "transaction-details")?.vas).toEqual(["GET /tss/v2/transactions/{id}"]);
+    expect(reportingFunctionMappings.find(row => row.id === "merchant-details")?.fit).toBe("No direct equivalent");
+  });
+  it("only names read operations, so reference rows never change payment data", () => {
+    for (const row of reportingFunctionMappings) for (const op of row.vas) expect(op).not.toMatch(/^(PUT|PATCH|DELETE) /);
+    for (const row of reportingFunctionMappings) for (const op of row.vas.filter(o => o.startsWith("POST"))) expect(op).toBe("POST /tss/v2/searches");
+    expect(reportingAdditions.length).toBeGreaterThan(0);
+  });
+  it("uses the official Developer Center sections for invoicing and Pay by Link", () => {
+    expect(apiReferenceLinks.invoicing).toBe("https://developer.cybersource.com/api-reference-assets/index.html#invoicing");
+    expect(apiReferenceLinks.payByLink).toBe("https://developer.cybersource.com/api-reference-assets/index.html#pay-by-link");
   });
 });

@@ -135,3 +135,43 @@ export function mleFieldTrace(task: ApiCrosswalkTask): MleFieldTrace[] {
   rows.push({ authnetJson: "messages.resultCode", authnetXml: "<messages><resultCode>", vasField: "status", encryptedAt: "encryptedResponse → decrypt → status (HTTP status code stays readable)", direction: "response" });
   return rows;
 }
+
+/** Official Cybersource Developer Center reference sections; Visa Acceptance uses the same REST operations. */
+export const apiReferenceLinks = {
+  invoicing: "https://developer.cybersource.com/api-reference-assets/index.html#invoicing",
+  payByLink: "https://developer.cybersource.com/api-reference-assets/index.html#pay-by-link",
+  reporting: "https://developer.cybersource.com/api-reference-assets/index.html#reporting",
+  transactionSearch: "https://developer.cybersource.com/api-reference-assets/index.html#transaction-search",
+  authnetReporting: "https://developer.authorize.net/api/reference/index.html#transaction-reporting",
+} as const;
+
+export type ReportingFit = "Direct" | "Close" | "Different shape" | "No direct equivalent";
+export interface ReportingFunctionMapping { id: string; authnet: string; purpose: string; vas: string[]; fit: ReportingFit; change: string }
+/** Every Authorize.net Transaction Reporting call and where the same job is done on Visa Acceptance. Reference only: nothing is sent. */
+export const reportingFunctionMappings: ReportingFunctionMapping[] = [
+  { id: "transaction-details", authnet: "getTransactionDetailsRequest", purpose: "Full details of one transaction", vas: ["GET /tss/v2/transactions/{id}"], fit: "Direct", change: "Look up by the Visa Acceptance request identifier returned when the payment was made. An Authorize.net transId will not be found, so keep old lookups pointed at Authorize.net for history." },
+  { id: "customer-transactions", authnet: "getTransactionListForCustomerRequest", purpose: "Transactions for one saved customer or payment profile", vas: ["POST /tss/v2/searches"], fit: "Close", change: "Search with query paymentInformation.customer.customerId:NEW_CUSTOMER_ID, or buyerInformation.merchantCustomerId for your own customer number. Use the new customer identifier created when saved customers were moved, not customerProfileId." },
+  { id: "transaction-list", authnet: "getTransactionListRequest", purpose: "Transactions inside one settled batch", vas: ["POST /tss/v2/searches", "GET /tss/v2/searches/{searchId}", "GET /reporting/v3/report-downloads"], fit: "Different shape", change: "There is no batch identifier to pass. Search by time, for example submitTimeUtc:[NOW/DAY-1DAY TO NOW/DAY}, or by your order reference, and page with offset and limit (default 20, maximum 2500). For a full day in one file, download a daily transaction report instead." },
+  { id: "unsettled-list", authnet: "getUnsettledTransactionListRequest", purpose: "Recent transactions not yet settled", vas: ["POST /tss/v2/searches"], fit: "Different shape", change: "There is no unsettled-only list. Search a recent time range and read each result's status and applications to see what is still waiting for capture or settlement." },
+  { id: "settled-batches", authnet: "getSettledBatchListRequest", purpose: "Settled batches in a date range", vas: ["GET /reporting/v3/payment-batch-summaries?startTime=…&endTime=…"], fit: "Close", change: "Ask by start and end time and receive summary totals for that range rather than one row per batch identifier. Match to bank deposits by date and amount; check the returned fields in sandbox." },
+  { id: "batch-statistics", authnet: "getBatchStatisticsRequest", purpose: "Totals for one batch by card type", vas: ["GET /reporting/v3/payment-batch-summaries", "GET /reporting/v3/report-downloads"], fit: "Different shape", change: "No lookup by batch identifier. Request the summary for the settlement day, or download the Payment Batch Detail report when you need each transaction behind the total." },
+  { id: "account-updater", authnet: "getAUJobSummaryRequest / getAUJobDetailsRequest", purpose: "Monthly Account Updater card changes", vas: ["GET /accountupdater/v1/batches/{batchId}/status", "GET /accountupdater/v1/batches/{batchId}/report"], fit: "Different shape", change: "Updates are read per batch rather than per month, and only for saved cards held on Visa Acceptance. Confirm with Visa Acceptance whether Account Updater applies to your account before rewriting this job." },
+  { id: "merchant-details", authnet: "getMerchantDetailsRequest", purpose: "Account setup: processors, currencies, payment methods", vas: ["Visa Acceptance for SMB Portal settings"], fit: "No direct equivalent", change: "No single reporting call returns account setup. Read it in the portal and keep it in your own configuration; partners can read organization details with GET /oms/v1/organizations." },
+];
+/** Reporting options with no Authorize.net call behind them: new choices, not translations. */
+export const reportingAdditions = [
+  { operation: "PUT /reporting/v3/report-subscriptions", use: "Schedule a standard or custom report to be produced daily, weekly or monthly." },
+  { operation: "GET /reporting/v3/reports", use: "List the reports that are ready for a time range." },
+  { operation: "GET /reporting/v3/report-downloads?reportDate=…&reportName=…", use: "Download one day's report file by name." },
+  { operation: "POST /reporting/v3/reports", use: "Request a one-time report for a chosen time range and field list." },
+  { operation: "GET /reporting/v3/purchase-refund-details", use: "Purchases and refunds as settled, for matching against deposits." },
+  { operation: "GET /reporting/v3/net-fundings", use: "Funding totals for a time range." },
+  { operation: "GET /reporting/v3/chargeback-details · GET /reporting/v3/retrieval-details", use: "Disputes and retrieval requests for a time range." },
+];
+export const reportingSources: GuideLink[] = [
+  { label: "Authorize.net: Transaction Reporting reference", url: apiReferenceLinks.authnetReporting },
+  { label: "Cybersource Developer Center: Reporting reference", url: apiReferenceLinks.reporting },
+  { label: "Cybersource Developer Center: Transaction Search reference", url: apiReferenceLinks.transactionSearch },
+  { label: "Visa Acceptance for SMB: Transaction Search query fields", url: "https://docs.visaacceptance.com/smb/experience/merchant/reporting-txn-details/transaction-search/api/transaction-search-txn-search/" },
+];
+crosswalkSources.push(...reportingSources.slice(0, 3));

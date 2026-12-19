@@ -1,4 +1,5 @@
 import { smbHelp } from "./smb-help";
+import { apiReferenceLinks, reportingSources } from "./api-crosswalk";
 // Step-by-step walkthroughs, drafted from public information. Portal menu paths
 // and screen names still need confirmation by Visa Acceptance.
 import type { Audience, GuideKind, HowToGuide, HowToStep } from "./types";
@@ -104,6 +105,7 @@ const coreGuides: HowToGuide[] = [
     sources: [
       { label: "Visa Acceptance for SMB: Create, share and deactivate Pay by Link", url: smbHelp.payByLink },
       { label: "Visa Acceptance: Pay by Link API endpoints", url: "https://docs.visaacceptance.com/smb/experience/merchant/checkout/pay-by-link/api/endpoints-paybylink/" },
+      { label: "Cybersource Developer Center: Pay by Link API reference", url: apiReferenceLinks.payByLink },
     ],
   },
   {
@@ -144,6 +146,7 @@ const coreGuides: HowToGuide[] = [
     sources: [
       { label: "Visa Acceptance for SMB: Create, send and cancel invoices", url: smbHelp.invoices },
       { label: "Visa Acceptance: Invoicing API endpoints", url: "https://docs.visaacceptance.com/smb/experience/merchant/billing-subscriptions/invoicing/endpoints-invoicing/" },
+      { label: "Cybersource Developer Center: Invoicing API reference", url: apiReferenceLinks.invoicing },
     ],
   },
   {
@@ -1001,7 +1004,7 @@ const coreGuides: HowToGuide[] = [
     prerequisites: ["Sandbox keys", "A list of every job that reads Authorize.net transactions"],
     steps: [
       { id: "s1", title: "List your reporting jobs", body: "Note each job, the Authorize.net call it makes, how often it runs and which fields it uses.", authnetNote: "Common calls: getSettledBatchList, getTransactionList, getTransactionDetails, getUnsettledTransactionList." },
-      { id: "s2", title: "Pick the matching source", body: "Settlement batches → Payment Batch Detail report; one transaction → transaction details by request ID; lists by date or order → Transaction Search." },
+      { id: "s2", title: "Pick the matching replacement", body: "One transaction (getTransactionDetails) → GET /tss/v2/transactions/{id} with the new request identifier. Lists by batch, unsettled lists and customer lists → Transaction Search by time range, order reference or customer. Batch lists and batch totals → GET /reporting/v3/payment-batch-summaries for a time range, or the Payment Batch Detail report for every transaction behind a total. Account setup (getMerchantDetails) has no reporting call; read it in the portal.", action: { label: "Open the reporting and search reference", url: apiReferenceLinks.reporting } },
       { id: "s3", title: "Search transactions", body: "Query by order number or date range.", snippet: `POST https://apitest.cybersource.com/tss/v2/searches\n{\n  "query": "clientReferenceInformation.code:YOUR-ORDER-ID",\n  "sort": "id:asc,submitTimeUtc:asc",\n  "limit": 100\n}` },
       { id: "s4", title: "Download a daily report", body: "Subscribe to a report in the portal, then download it on a schedule.", snippet: `GET https://apitest.cybersource.com/reporting/v3/report-downloads?reportDate=2027-01-15&reportName=YOUR-REPORT-NAME&organizationId=YOUR_MERCHANT_ID` },
       { id: "s5", title: "Map the fields", body: "Transaction ID → request ID; batch ID → batch in the batch report; responseCode → status." },
@@ -1009,6 +1012,7 @@ const coreGuides: HowToGuide[] = [
     ],
     verify: ["Daily totals match bank deposits", "Old and new jobs agree for one full cycle"],
     related: ["reports-recon", "rest-payment"],
+    sources: reportingSources,
   },
 ];
 

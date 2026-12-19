@@ -1,4 +1,5 @@
 import { smbHelp } from "./smb-help";
+import { apiReferenceLinks } from "./api-crosswalk";
 import type { Cart, AreaGuide, Audience, CompareAreaId, Mapping, Resource } from "./types";
 import { expandAreaGuides, expandCarts, expandMappings, expandResources } from "./terminology";
 
@@ -63,7 +64,7 @@ export const mappings: Mapping[] = expandMappings([
   { id: "arb-api", guideId: "arb-api", area: "api", compareArea: "api", audience: "merchant", authnet: "Automated Recurring Billing API: create, update and cancel subscriptions with XML, JSON or SOAP (ARBCreateSubscriptionRequest, ARBUpdateSubscriptionRequest, ARBCancelSubscriptionRequest)", vas: "Recurring Billing API (POST /rbs/v1/plans, /rbs/v1/subscriptions)", notes: "On by default in every new account; the work is moving saved customer profiles and subscriptions. High risk: rewrite create, update, cancel and status calls; ARB had no plans, so your code must create or pick a plan first. Trials, total occurrences and intervals map differently.", effort: "High" },
   { id: "cim", guideId: "cim-tokens", area: "api", compareArea: "api", audience: "merchant", authnet: "Customer Information Manager API: create, update and delete customer and payment profiles with XML, JSON or SOAP", vas: "Token Management Service (TMS): customers, payment instruments", notes: "On by default in every new account; the work is moving saved customer profiles and subscriptions. Rewrite profile-management calls as Token Management Service REST requests. Card data moves through a secure provider-to-provider export and import; old Authorize.net profile identifiers cannot be reused.", effort: "High" },
   { id: "webhooks", guideId: "webhooks", area: "api", compareArea: "api", audience: "merchant", authnet: "Webhooks / Silent Post", vas: "Webhooks (Notification subscriptions)", notes: "Re-subscribe events and verify the new signature scheme.", effort: "Medium" },
-  { id: "reporting-api", guideId: "reporting-api", area: "api", compareArea: "api", audience: "merchant", authnet: "Transaction Reporting API (getTransactionList)", vas: "Reporting & Transaction Search APIs", notes: "Switch reconciliation jobs to the new query model.", effort: "Medium" },
+  { id: "reporting-api", guideId: "reporting-api", area: "api", compareArea: "api", audience: "merchant", authnet: "Transaction Reporting API: getTransactionDetails, getTransactionList, getUnsettledTransactionList, getTransactionListForCustomer, getSettledBatchList and getBatchStatistics", vas: "Transaction Search API (POST /tss/v2/searches, GET /tss/v2/transactions/{id}) and Reporting API (GET /reporting/v3/payment-batch-summaries, report downloads and subscriptions)", notes: "Only the single-transaction lookup replaces directly. Lists move from batch identifiers to searches by time range, order reference or customer, and batch totals come from summaries or downloaded reports. Old history stays in Authorize.net.", effort: "Medium" },
 ]);
 
 export const guides: Record<string, AreaGuide> = expandAreaGuides({
@@ -269,6 +270,10 @@ export const resources: Resource[] = expandResources([
   { title: "Invoicing", url: smbHelp.invoices, desc: "Create, send and cancel invoices.", audience: "merchant" },
   { title: "Saved customers (replaces Customer Information Manager)", url: smbHelp.customers, desc: "Customer profiles and saved payment methods.", audience: "merchant" },
   { title: "Account billing", url: smbHelp.accountBilling, desc: "Your Visa Acceptance account billing and statements.", audience: "merchant" },
+  { title: "Invoicing API reference", url: apiReferenceLinks.invoicing, desc: "Create, send, update and cancel invoices from your own software.", audience: "merchant" },
+  { title: "Pay by Link API reference", url: apiReferenceLinks.payByLink, desc: "Create, list and update payment links from your own software.", audience: "merchant" },
+  { title: "Reporting API reference", url: apiReferenceLinks.reporting, desc: "Report subscriptions, downloads and settlement summaries.", audience: "merchant" },
+  { title: "Transaction Search API reference", url: apiReferenceLinks.transactionSearch, desc: "Search transactions and look up one transaction.", audience: "merchant" },
   { title: "User and administrator management", url: smbHelp.userManagement, desc: "Add users, assign roles and manage administrators.", audience: "merchant" },
   // Partner / Portfolio
   { title: "Visa Acceptance for SMB Portal (partner access)", desc: "To be determined — partner portal enrolment and role setup not yet confirmed.", audience: "acquirer" },
