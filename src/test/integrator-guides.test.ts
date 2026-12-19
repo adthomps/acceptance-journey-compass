@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { buildHtmlGuide, buildPrompt } from "@/lib/export";
 import { guideById, guidesFor } from "@/lib/migration/howto";
+import { apiReferenceLinks } from "@/lib/migration/api-crosswalk";
 
 const expectedGuideIds = [
   "int-credentials",
@@ -25,7 +26,7 @@ describe("technology integrator walkthroughs", () => {
       expect(guide!.steps.length, id).toBeGreaterThanOrEqual(7);
       expect(guide!.verify.length, id).toBeGreaterThanOrEqual(3);
       expect(guide!.sources?.length, id).toBeGreaterThanOrEqual(3);
-      expect(guide!.sources!.every((source) => source.url.startsWith("https://docs.visaacceptance.com/")), id).toBe(true);
+      expect(guide!.sources!.every((source) => source.url.startsWith("https://docs.visaacceptance.com/") || source.url === apiReferenceLinks.unifiedCheckout), id).toBe(true);
     }
   });
 

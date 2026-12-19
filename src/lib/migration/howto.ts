@@ -246,6 +246,7 @@ const coreGuides: HowToGuide[] = [
     verify: ["No page loads Accept.js or sends opaqueData", "Card numbers never reach your server or its logs", "A sandbox payment with a transient token succeeds and can be voided", "You confirmed your PCI self-assessment form with your acquirer"],
     related: ["accept-ui", "unified-checkout", "dpm-replace", "rest-payment"],
     sources: [
+      { label: "Cybersource Developer Center: Flex Microform API reference", url: apiReferenceLinks.flexMicroform },
       { label: "Authorize.net: Accept.js", url: "https://developer.authorize.net/api/reference/features/acceptjs.html" },
       { label: "Visa Acceptance for SMB: Unified Checkout sessions", url: "https://docs.visaacceptance.com/smb/experience/merchant/checkout/unified-checkout/integration-guide/session/session/" },
     ],
@@ -266,6 +267,7 @@ const coreGuides: HowToGuide[] = [
     verify: ["No page loads the AcceptUI script", "The card form opens from your button and returns a transient token", "A sandbox payment succeeds and can be voided", "The form shows on a phone as well as a computer"],
     related: ["unified-checkout", "accept-js", "rest-payment"],
     sources: [
+      { label: "Cybersource Developer Center: Unified Checkout API reference", url: apiReferenceLinks.unifiedCheckout },
       { label: "Authorize.net: Accept.js with the hosted payment information form (Accept UI)", url: "https://developer.authorize.net/api/reference/features/acceptjs.html" },
       { label: "Visa Acceptance for SMB: Unified Checkout sessions", url: "https://docs.visaacceptance.com/smb/experience/merchant/checkout/unified-checkout/integration-guide/session/session/" },
     ],
@@ -289,6 +291,7 @@ const coreGuides: HowToGuide[] = [
     verify: ["No page requests a hosted profile token", "A customer can add, pay with and remove a saved card", "Each customer sees only their own cards", "Full card numbers never appear on your pages or reach your server"],
     related: ["stored-data-plan", "cim-tokens", "unified-checkout", "accept-ui"],
     sources: [
+      { label: "Cybersource Developer Center: Unified Checkout API reference", url: apiReferenceLinks.unifiedCheckout },
       { label: "Authorize.net: Customer Profiles and the Accept Customer hosted form", url: "https://developer.authorize.net/api/reference/features/customer-profiles.html" },
       { label: "Visa Acceptance for SMB: Unified Checkout, pay with token", url: "https://docs.visaacceptance.com/smb/experience/merchant/checkout/unified-checkout/configuration/payment-methods/pay-with-token/" },
       { label: "Visa Acceptance for SMB: Customers overview", url: smbHelp.customers },
@@ -582,6 +585,7 @@ const coreGuides: HowToGuide[] = [
     verify: ["Each merchant has its own enabled products, session and transaction results", "The SDK URL and integrity value come from the session rather than a hardcoded path", "Browser and verified webhook results reconcile to one merchant order", "A controlled production authorization and its follow-on action succeed before rollout"],
     related: ["int-credentials", "int-payments", "int-webhooks"],
     sources: [
+      { label: "Cybersource Developer Center: Unified Checkout API reference", url: apiReferenceLinks.unifiedCheckout },
       { label: "Partner Unified Checkout implementation models", url: "https://docs.visaacceptance.com/smb/experience/acquirer/configure-services/unified-checkout/implementation-uc-acq/" },
       { label: "Unified Checkout get started", url: "https://docs.visaacceptance.com/smb/experience/merchant/checkout/unified-checkout/get-started/" },
       { label: "Unified Checkout Sessions API", url: "https://docs.visaacceptance.com/smb/experience/merchant/checkout/unified-checkout/integration-guide/session/session/" },
@@ -727,6 +731,10 @@ const coreGuides: HowToGuide[] = [
     ],
     verify: ["A sandbox card and a wallet payment both complete", "No card data reaches your servers or logs", "Receipts show the new request ID"],
     related: ["sandbox-keys", "rest-payment", "legacy-replace", "webhooks"],
+    sources: [
+      { label: "Cybersource Developer Center: Unified Checkout API reference", url: apiReferenceLinks.unifiedCheckout },
+      { label: "Visa Acceptance for SMB: Unified Checkout integration", url: "https://docs.visaacceptance.com/smb/experience/merchant/checkout/unified-checkout/get-started/" },
+    ],
   },
   {
     id: "cutover", track: "merchant", kind: "portal", area: "portal", minutes: 180,

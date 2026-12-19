@@ -138,6 +138,8 @@ export function mleFieldTrace(task: ApiCrosswalkTask): MleFieldTrace[] {
 
 /** Official Cybersource Developer Center reference sections; Visa Acceptance uses the same REST operations. */
 export const apiReferenceLinks = {
+  flexMicroform: "https://developer.cybersource.com/api-reference-assets/index.html#flex-microform",
+  unifiedCheckout: "https://developer.cybersource.com/api-reference-assets/index.html#unified-checkout",
   invoicing: "https://developer.cybersource.com/api-reference-assets/index.html#invoicing",
   payByLink: "https://developer.cybersource.com/api-reference-assets/index.html#pay-by-link",
   reporting: "https://developer.cybersource.com/api-reference-assets/index.html#reporting",

@@ -263,6 +263,8 @@ export const resources: Resource[] = expandResources([
   { title: "Sandbox sign-up", desc: "To be determined — test account and key process not yet confirmed.", audience: "both" },
   { title: "GitHub & SDKs", desc: "To be determined — official SDK and repository locations not yet confirmed.", audience: "both" },
   // Merchant
+  { title: "Flex Microform API reference", url: apiReferenceLinks.flexMicroform, desc: "Capture context and token reference for secure card fields in your own checkout.", audience: "both" },
+  { title: "Unified Checkout API reference", url: apiReferenceLinks.unifiedCheckout, desc: "Official request and response reference for hosted checkout integration.", audience: "both" },
   { title: "Visa Acceptance for SMB Portal guide (virtual terminal, search, reports, users)", url: DOCS_HUB, desc: "Day-to-day operation guides for the merchant portal.", audience: "merchant" },
   { title: "Hosted payment setup (Unified Checkout, Pay by Link, Invoicing)", url: DOCS_HUB, desc: "Start in the documentation hub: payment guides sit under payments.", audience: "merchant" },
   { title: "Pay by Link", url: smbHelp.payByLink, desc: "Create, share and deactivate payment links.", audience: "merchant" },
