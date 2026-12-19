@@ -24,19 +24,16 @@ const definitions: Record<RunbookId, RunbookDefinition> = {
     label: "Cutover day runbook",
     conditionalStepIds: [],
     phases: [
-      { id: "learn-rehearse", title: "Learn and rehearse", description: "Practice in sandbox, decide who will check the move (you or someone helping you), and prepare historical access.", stepIds: ["s1", "s2", "s3"] },
+      { id: "learn-rehearse", title: "Learn and rehearse", description: "Practice in Sandbox, decide who will check the move (you or someone helping you), and prepare historical access.", stepIds: ["s1", "s2", "s3"] },
       { id: "live-cleanup", title: "Move live and clean up", description: "Submit a small live charge and cancel or void it, check your payments and deposits, download historical records, and close out.", stepIds: ["s4", "s5", "s6", "s7", "s8", "s9", "s10", "s11", "s12"] },
     ],
   },
   "stored-data-plan": {
     guideId: "stored-data-plan",
     label: "Stored data move playbook",
-    conditionalStepIds: ["s11"],
+    conditionalStepIds: [],
     phases: [
-      { id: "prepare", title: "Discover and prepare", description: "Clean the records, arrange the secure transfer, agree the identifier mapping, and set the freeze.", stepIds: ["s1", "s2", "s3", "s4", "s5"] },
-      { id: "import", title: "Import and reconnect", description: "Check the imported records, connect each system to the new tokens, and rebuild subscriptions safely.", stepIds: ["s6", "s7", "s8"] },
-      { id: "verify-billing", title: "Verify billing and resolve exceptions", description: "Compare every billing cycle and resolve data or charging issues with the providers before continuing.", stepIds: ["s9", "s10"] },
-      { id: "close", title: "Follow up and close out", description: "Help only customers who must act, then confirm that every subscription is active on one system.", stepIds: ["s11", "s12"] },
+      { id: "acknowledge", title: "Acknowledge the manual move", description: "Note what is stored and acknowledge that existing CIM profiles and ARB subscriptions need a manual move, per merchant. This guide does not invent those steps.", stepIds: ["s1", "s2", "s3"] },
     ],
   },
 };

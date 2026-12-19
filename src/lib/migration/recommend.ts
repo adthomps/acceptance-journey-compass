@@ -8,7 +8,13 @@ export type Team = "none" | "light" | "full";
 export type Boarding = "manual" | "api" | "both";
 export type IntegrationType = "api" | "hosted" | "plugin";
 export type CredentialModel = "per-merchant" | "partner";
-export type Usage = "portal" | "boarding" | "hosted" | "invoicing" | "arb" | "api" | "cim" | "webhooks" | "legacy";
+export type Usage =
+  | "portal" | "boarding" | "hosted" | "invoicing" | "payment-links" | "arb" | "api" | "cim" | "webhooks" | "silent-post" | "legacy"
+  | "accept-hosted" | "accept-ui" | "accept-customer" | "acceptjs" | "sim" | "dpm" | "aim" | "xml-json" | "soap"
+  | "simple-checkout" | "relay" | "reporting" | "echeck" | "wallets" | "paypal" | "payer-auth";
+
+const hostedUsages: Usage[] = ["hosted", "invoicing", "payment-links", "accept-hosted", "accept-ui", "accept-customer", "acceptjs", "sim", "dpm", "simple-checkout", "relay"];
+const apiUsages: Usage[] = ["api", "xml-json", "aim", "soap", "cim", "webhooks", "silent-post", "reporting", "echeck", "legacy"];
 
 export interface Answers {
   role: Role;
@@ -21,6 +27,8 @@ export interface Answers {
   credentials?: CredentialModel;
   /** Merchant only: the shopping cart or platform payments run through. */
   cart?: CartId;
+  arbHow?: "portal" | "api" | "both";
+  cimHow?: "portal" | "api" | "both";
 }
 
 export interface Recommendation {
@@ -48,44 +56,38 @@ export function recommend(a: Answers): Recommendation {
   }
   if (u.has("portal") || areas.length === 0) areas.push({ id: "portal", effort: u.has("portal") && (u.has("arb") || u.has("cim")) ? "High" : "Low" });
 
-  const apiUse = u.has("legacy") || u.has("api") || u.has("cim") || u.has("webhooks");
-  const hostedUse = u.has("hosted") || u.has("invoicing") || u.has("arb");
-  // A team without developers should land on hosted products, even if it uses the API today.
-  if (apiUse && a.team === "none") {
-    areas.push({ id: "hosted", effort: "Medium" });
-  } else {
-    if (hostedUse) areas.push({ id: "hosted", effort: u.has("arb") ? "High" : "Low" });
-    if (apiUse) {
-      let effort: Effort = "Medium";
-      if (u.has("cim") || a.storedCards) effort = bump(effort);
-      areas.push({ id: "api", effort: a.team === "light" ? bump(effort) : effort });
-    }
+  const apiUse = apiUsages.some((id) => u.has(id));
+  const hostedUse = hostedUsages.some((id) => u.has(id)) || u.has("arb");
+  if (hostedUse) areas.push({ id: "hosted", effort: u.has("arb") ? "High" : "Low" });
+  if (apiUse) {
+    let effort: Effort = "Medium";
+    if (u.has("cim") || a.storedCards) effort = bump(effort);
+    areas.push({ id: "api", effort: a.team === "light" ? bump(effort) : effort });
   }
 
   const risks: string[] = [];
-  if (u.has("legacy")) risks.push("Older Authorize.net integrations (SIM, AIM, DPM, SOAP) need a full rewrite to Visa Acceptance APIs or hosted checkout, not a port.");
+  if (u.has("legacy") || u.has("sim") || u.has("dpm") || u.has("aim") || u.has("soap")) risks.push("Older Authorize.net integrations (SIM, AIM, DPM, SOAP) need a full rewrite. SIM and DPM move to Unified Checkout. AIM and SOAP move to the matching REST path.");
   const storedData = a.storedCards || u.has("cim") || u.has("arb");
-  if (storedData) risks.push("High risk: saved cards (CIM) and subscriptions (ARB) cannot be copied. Cards move only through a secure provider-to-provider export and import with weeks of lead time; subscriptions are then rebuilt on the new tokens.");
-  if (u.has("arb")) risks.push("High risk: ARB subscriptions have no plans, so each must be grouped into a Visa Acceptance plan; without a freeze window customers can be charged twice or not at all.");
+  const storedLabel = [u.has("cim") || (a.storedCards && !u.has("arb")) ? "CIM profiles" : "", u.has("arb") || (a.storedCards && !u.has("cim")) ? "ARB subscriptions" : ""].filter(Boolean).join(" and ") || "saved cards and subscriptions";
+  if (storedData) risks.push(`High risk: existing ${storedLabel} need a manual move, per merchant, before they can continue.`);
   if (a.role === "partner") risks.push("Merchant re-boarding needs underwriting lead time; migrate in waves.");
   if (apiUse) risks.push("Response codes and webhook payloads differ; retest error handling.");
   risks.push("Reconcile reports for at least one full settlement cycle after cutover.");
 
   const cart = a.role === "merchant" && a.cart ? cartById(a.cart) : undefined;
   if (cart && !areas.some((x) => x.id === "hosted")) areas.push({ id: "hosted", effort: "Low" });
-  if (cart) risks.push(`Saved cards and subscriptions inside ${cart.name} stay with Authorize.net until moved: plan the export before switching the cart.`);
+  if (cart) risks.push(`Saved cards and subscriptions inside ${cart.name} stay with Authorize.net until a manual move, per merchant.`);
   const ids = areas.map((x) => x.id);
   const path = ids.map((i) => label[i]).join(" + ");
 
   const phases = [
     "Discover: inventory features, users, reports and stored data",
-    "Set up: sandbox accounts, keys, users and roles",
+    "Set up: Sandbox accounts, keys, users and roles",
     ...(ids.includes("portfolio") ? ["Pilot: board and migrate a small merchant group"] : []),
-    ...(storedData ? ["Stored data move: request the card export early, import it, map old profile IDs to new tokens, then rebuild subscriptions"] : []),
+    ...(storedData ? [`Stored data: acknowledge that existing ${storedLabel} need a manual move, per merchant, before they can continue`] : []),
     ...(cart ? [`Cart: switch ${cart.name} to its Visa Acceptance payment option (see the ${cart.name} guide)`] : []),
-    "Build & test: configure products and run sandbox tests",
-    "Parallel run: process live traffic on both for a limited window",
-    "Cut over: switch traffic, migrate tokens and schedules, monitor",
+    "Build & test: configure products and run Sandbox tests",
+    "Cut over: switch traffic, then monitor. There is no dual run",
     "Close out: reconcile, retire Authorize.net access",
   ];
 

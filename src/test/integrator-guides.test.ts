@@ -46,6 +46,7 @@ describe("technology integrator walkthroughs", () => {
     expect(checkout.steps.some((step) => step.snippet?.includes("VAS.UnifiedCheckout(sessionJWT)"))).toBe(true);
     expect(webhooks.steps.some((step) => step.snippet?.includes('"productId": "unifiedCheckout"'))).toBe(true);
     expect(webhooks.steps.some((step) => step.snippet?.includes('"eventTypes": ["uc.orders.transactionresults"]'))).toBe(true);
+    expect(storedData.steps.some((step) => /manual move/.test(step.body))).toBe(true);
     expect(storedData.steps.some((step) => step.snippet?.includes("POST /rbs/v1/plans"))).toBe(true);
     expect(storedData.steps.some((step) => step.snippet?.includes("POST /rbs/v1/subscriptions"))).toBe(true);
   });

@@ -26,13 +26,21 @@ describe("acquirer rollout plan", () => {
 });
 
 describe("assessment answers prefill the AI move plan", () => {
-  it("carries ARB, CIM, hosted, API, legacy and cart answers across", () => {
-    const s = setupFromAnswers("merchant", { usage: "arb,cim,api,hosted,legacy", cart: "shopify" });
-    expect(s.arb).toBe("both");
-    expect(s.cim).toBe("both");
-    expect(s.hosted).toEqual(expect.arrayContaining(["accept-hosted", "sim"]));
-    expect(s.api).toEqual(expect.arrayContaining(["xml-json", "aim"]));
+  it("carries only the products the assessment named", () => {
+    const s = setupFromAnswers("merchant", { usage: "arb,cim,accept-hosted,sim,xml-json,aim,acceptjs", cart: "shopify", arbHow: "portal", cimHow: "api" });
+    expect(s.arb).toBe("portal");
+    expect(s.cim).toBe("api");
+    expect(s.hosted).toEqual(["accept-hosted", "sim"]);
+    expect(s.api).toEqual(["xml-json", "aim", "acceptjs"]);
     expect(s.cart).toBe("shopify");
+  });
+  it("does not invent products from older bundled answers", () => {
+    const s = setupFromAnswers("merchant", { usage: "hosted,api,legacy", cards: true });
+    expect(s.hosted).toEqual([]);
+    expect(s.api).toEqual([]);
+    expect(s.cim).toBe("none");
+    expect(s.notes).toMatch(/hosted product/);
+    expect(s.notes).toMatch(/Accept\.js/);
   });
   it("maps partner answers to partner tasks and ignores a cart for partners", () => {
     expect(setupFromAnswers("acquirer", { boarding: "both", merchants: 40 }).partner).toEqual(["acq-boarding-manual", "acq-boarding-api"]);

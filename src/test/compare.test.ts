@@ -68,9 +68,10 @@ describe("interaction-based comparison", () => {
   it("recommends current hosted solutions instead of Secure Acceptance", () => {
     const destinations = mappings.map((row) => `${row.vas} ${row.notes}`).join(" ");
     expect(destinations).not.toContain("Secure Acceptance");
-    expect(merchantRow("sim")?.vas).toContain("Unified Checkout");
-    expect(merchantRow("sim")?.vas).toContain("Flex Microform");
-    expect(merchantRow("dpm")?.vas).toContain("Flex Microform");
+    expect(merchantRow("sim")?.vas).toBe("Unified Checkout");
+    expect(merchantRow("dpm")?.vas).toBe("Unified Checkout");
+    expect(merchantRow("acceptjs")?.vas).toBe("Unified Checkout");
+    expect(merchantRow("simple-checkout")?.vas).toBe("Pay by Link");
   });
 
   it("gives shopping carts and platform plugins their own ISV group", () => {

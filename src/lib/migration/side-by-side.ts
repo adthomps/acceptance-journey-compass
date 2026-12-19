@@ -136,7 +136,7 @@ export const sideBySideTasks: SideBySideTask[] = [
       steps: ["Sign in to the Visa Acceptance for SMB Portal.", "Click Customers in the left navigation.", "Click Add customer and enter the required fields, card and billing address.", "Choose the shipping address option.", "Click Save customer."],
       source: { label: "Visa Acceptance for SMB: Customers overview", url: smbHelp.customers },
     },
-    watch: "This is for new customers only. Existing saved cards cannot be retyped; they move through a secure provider-to-provider transfer (see the stored data guide).",
+    watch: "This is for new customers only. Existing CIM profiles need a manual move, per merchant. The stored data guide does not invent those steps.",
   },
   {
     id: "subscription",

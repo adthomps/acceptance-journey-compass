@@ -43,7 +43,7 @@ const hostedOptions: { v: Setup["hosted"][number]; label: string }[] = [
 ];
 const apiOptions: { v: Setup["api"][number]; label: string }[] = [
   { v: "xml-json", label: "Authorize.net XML/JSON API" }, { v: "aim", label: "Advanced Integration Method (AIM)" }, { v: "soap", label: "SOAP API" },
-  { v: "acceptjs", label: "Accept.js (your own payment form)" }, { v: "webhooks", label: "Webhooks / Silent Post" }, { v: "reporting", label: "Transaction Reporting API" },
+  { v: "acceptjs", label: "Accept.js (your own payment form)" }, { v: "webhooks", label: "Webhooks / Silent Post" }, { v: "reporting", label: "Transaction Reporting API" }, { v: "relay", label: "Relay Response" },
 ];
 
 const partnerOptions: Record<"acquirer" | "integrator", { v: Setup["partner"][number]; label: string }[]> = {

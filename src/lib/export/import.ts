@@ -7,6 +7,7 @@ const answersSchema = z.object({
   team: z.string().optional(), usage: z.array(z.string()).optional(), storedCards: z.boolean().optional(),
   merchants: z.number().optional(), boarding: z.string().optional(), integration: z.string().optional(),
   credentials: z.string().optional(), cart: z.string().optional(),
+  arbHow: z.string().optional(), cimHow: z.string().optional(),
 }).nullable().optional();
 
 const blueprintSchema = z.object({
@@ -51,6 +52,8 @@ export function parseBlueprint(text: string): ImportResult {
     if (a.integration) s["integration"] = a.integration;
     if (a.credentials) s["credentials"] = a.credentials;
     if (a.cart) s["cart"] = a.cart;
+    if (a.arbHow) s["arbHow"] = a.arbHow;
+    if (a.cimHow) s["cimHow"] = a.cimHow;
     out.planSearch = s;
   }
   if (d.howto) out.guide = { id: d.howto.id, title: d.howto.title };

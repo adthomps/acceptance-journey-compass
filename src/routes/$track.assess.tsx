@@ -28,14 +28,35 @@ export const Route = createFileRoute("/$track/assess")({
 const usageOptions: { id: Usage; label: string }[] = [
   { id: "portal", label: "Merchant Interface (virtual terminal, search, reports, users)" },
   { id: "boarding", label: "Reseller tools / boarding merchants" },
-  { id: "hosted", label: "Accept Hosted or hosted payment forms" },
-  { id: "invoicing", label: "Invoicing or payment links" },
-  { id: "arb", label: "Automated Recurring Billing (ARB) subscriptions, in the portal or by API" },
-  { id: "api", label: "Payment API / Accept.js" },
-  { id: "cim", label: "Customer Information Manager (CIM) saved customers and cards, in the portal or by API" },
-  { id: "webhooks", label: "Webhooks or Silent Post" },
-  { id: "legacy", label: "Older Authorize.net options: SIM, AIM, DPM or SOAP API" },
+  { id: "accept-hosted", label: "Accept Hosted" },
+  { id: "accept-ui", label: "Accept UI" },
+  { id: "accept-customer", label: "Accept Customer" },
+  { id: "acceptjs", label: "Accept.js" },
+  { id: "sim", label: "SIM hosted form" },
+  { id: "dpm", label: "Direct Post Method (DPM)" },
+  { id: "simple-checkout", label: "Payment Button / Simple Checkout" },
+  { id: "payment-links", label: "Payment links" },
+  { id: "invoicing", label: "Invoicing" },
+  { id: "xml-json", label: "Authorize.net XML/JSON API" },
+  { id: "aim", label: "Advanced Integration Method (AIM)" },
+  { id: "soap", label: "SOAP API" },
+  { id: "arb", label: "Automated Recurring Billing (ARB) subscriptions" },
+  { id: "cim", label: "Customer Information Manager (CIM) saved customers and cards" },
+  { id: "webhooks", label: "Webhooks" },
+  { id: "silent-post", label: "Silent Post" },
+  { id: "relay", label: "Relay Response" },
+  { id: "reporting", label: "Transaction Reporting API" },
+  { id: "echeck", label: "ACH / eCheck" },
+  { id: "wallets", label: "Apple Pay or Google Pay" },
+  { id: "paypal", label: "PayPal" },
+  { id: "payer-auth", label: "3-D Secure" },
 ];
+
+const howOptions = [
+  { id: "portal", label: "In the portal" },
+  { id: "api", label: "By API" },
+  { id: "both", label: "Both" },
+] as const;
 
 function Assess() {
   const navigate = useNavigate();
@@ -52,10 +73,18 @@ function Assess() {
   const [merchants, setMerchants] = useState("");
   const [cards, setCards] = useState(false);
   const [cart, setCart] = useState<CartId | "none">("none");
+  const [arbHow, setArbHow] = useState<"" | "portal" | "api" | "both">("");
+  const [cimHow, setCimHow] = useState<"" | "portal" | "api" | "both">("");
+  const [needHow, setNeedHow] = useState(false);
 
   const toggle = (u: Usage, on: boolean) => setUsage((x) => (on ? [...x, u] : x.filter((y) => y !== u)));
 
   const submit = () => {
+    if ((usage.includes("arb") && !arbHow) || (usage.includes("cim") && !cimHow)) {
+      setNeedHow(true);
+      return;
+    }
+    setNeedHow(false);
     const n = Number(merchants);
     navigate({
       to: "/$track/plan",
@@ -68,6 +97,8 @@ function Assess() {
         ...(acquirer ? { boarding } : {}),
         ...(integrator ? { integration, credentials } : {}),
         ...(!partner && cart !== "none" ? { cart } : {}),
+        ...(usage.includes("arb") && arbHow ? { arbHow } : {}),
+        ...(usage.includes("cim") && cimHow ? { cimHow } : {}),
       },
     });
   };
@@ -119,6 +150,22 @@ function Assess() {
             <Label htmlFor={`u-${o.id}`} className="font-normal">{expandAbbreviations(o.label)}</Label>
           </div>
         ))}
+        {usage.includes("arb") && (
+          <div className="space-y-2 pt-2">
+            <p className="text-sm font-medium">Where do you manage ARB subscriptions?</p>
+            <RadioGroup value={arbHow} onValueChange={(v) => setArbHow(v as "portal" | "api" | "both")}>
+              {howOptions.map((o) => <div key={o.id} className="flex items-center gap-2"><RadioGroupItem value={o.id} id={`arb-${o.id}`} /><Label htmlFor={`arb-${o.id}`}>{o.label}</Label></div>)}
+            </RadioGroup>
+          </div>
+        )}
+        {usage.includes("cim") && (
+          <div className="space-y-2 pt-2">
+            <p className="text-sm font-medium">Where do you manage CIM saved customers and cards?</p>
+            <RadioGroup value={cimHow} onValueChange={(v) => setCimHow(v as "portal" | "api" | "both")}>
+              {howOptions.map((o) => <div key={o.id} className="flex items-center gap-2"><RadioGroupItem value={o.id} id={`cim-${o.id}`} /><Label htmlFor={`cim-${o.id}`}>{o.label}</Label></div>)}
+            </RadioGroup>
+          </div>
+        )}
       </section>
 
       {!partner && (
@@ -150,6 +197,7 @@ function Assess() {
         </div>
       </section>
 
+      {needHow && <p className="text-sm text-destructive" role="alert">Say whether ARB or CIM is managed in the portal, by API, or both.</p>}
       <Button size="lg" onClick={submit}>See my move plan</Button>
     </main>
   );
