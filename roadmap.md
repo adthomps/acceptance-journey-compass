@@ -1,5 +1,5 @@
 # Roadmap
 
-- [x] Align checkout and direct payment mappings across comparison, guides and plans.
-- [x] Replace authentication examples with JWT-only guidance and remove stored-data export instructions.
-- [x] Verify policy tests and the preview.
+- [x] Add sourced profile-to-token field guidance and a mapping-only JSON template.
+- [x] Link downloads from the existing merchant and partner guides without collecting merchant data.
+- [x] Verify template contents, guide exports and browser downloads.

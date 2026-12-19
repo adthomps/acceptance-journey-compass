@@ -1,4 +1,5 @@
 // Pure export builders: AI prompt (Markdown), blueprint (JSON) and standalone HTML guide.
+import { buildCustomerMappingTemplate, hasCustomerMapping } from "@/lib/migration/customer-mapping";
 import { guides, mappings } from "@/lib/migration/content";
 import type { AreaId, HowToGuide } from "@/lib/migration/types";
 import type { Track } from "@/lib/migration/track";
@@ -71,6 +72,7 @@ export function buildBlueprint(input: ExportInput) {
   return {
     schemaVersion: 4,
     howto: input.howto ?? null,
+    ...(input.howto && hasCustomerMapping(input.howto.id) ? { customerMapping: buildCustomerMappingTemplate() } : {}),
     aiPlan: input.aiPlan ?? null,
     track: input.track,
     generatedAt: new Date().toISOString(),

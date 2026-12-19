@@ -1,4 +1,6 @@
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
+import { CustomerMappingReference } from "@/components/migration/CustomerMappingReference";
+import { hasCustomerMapping } from "@/lib/migration/customer-mapping";
 import { ExportMenu } from "@/components/migration/ExportMenu";
 import { HowToSteps } from "@/components/migration/HowToSteps";
 import { OperationalRunbook } from "@/components/migration/OperationalRunbook";
@@ -87,6 +89,7 @@ function GuidePage() {
           </section>
         </>
       )}
+      {hasCustomerMapping(g.id) && <CustomerMappingReference />}
       {g.sources?.length ? (
         <section>
           <h2 className="text-xl font-semibold">Official Visa Acceptance documentation</h2>

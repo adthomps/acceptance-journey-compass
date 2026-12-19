@@ -1,3 +1,4 @@
+import { customerMappingSources, buildCustomerMappingTemplate } from "./customer-mapping";
 import { smbHelp } from "./smb-help";
 import { isvReplacementById } from "./content";
 import { apiReferenceLinks, reportingSources } from "./api-crosswalk";
@@ -301,15 +302,15 @@ const coreGuides: HowToGuide[] = [
   },
   {
     id: "cim-tokens", track: "merchant", kind: "api", area: "api", minutes: 480,
-    title: "Move Customer Information Manager (CIM) saved customers and cards to Token Management Service",
-    summary: "Confirm the manual per-merchant move of existing customer profiles, then update direct REST saved-card calls to use new Token Management Service identifiers.",
+    title: "Map Customer Information Manager (CIM) profiles to Token Management Service",
+    summary: "Build a non-sensitive profile-to-token mapping worksheet using official identifier fields and a downloadable JSON blueprint. Confirm the manual per-merchant move separately; no card-data export steps are included.",
     risk: "High risk: existing Customer Information Manager (CIM) profiles and Automated Recurring Billing (ARB) subscriptions require a manual per-merchant move. They do not transfer automatically. Confirm the supported move with the merchant and providers; this guide does not provide export steps. Never handle raw card numbers in files, email or logs.",
     prerequisites: ["Approval from both providers for a secure card data move", "A list of every system that stores a CIM profile or payment profile ID (site, CRM, billing jobs)", "Confirmation from the merchant and providers that the manual move is supported"],
     steps: [
       { id: "s1", title: "Inventory profiles", body: "Count customer profiles, payment profiles per customer and shipping addresses; note which are used by ARB subscriptions.", authnetNote: "CIM stores a customer profile ID with one or more payment profile IDs and shipping address IDs." },
       { id: "s2", title: "Confirm the manual move", body: "Ask the merchant and providers to confirm the supported per-merchant move and readiness. Existing profiles do not transfer automatically; this guide does not include export steps." },
       { id: "s3", title: "Confirm the new identifiers", body: "Confirm which new customer and payment instrument identifiers belong to each old profile under this merchant. If a value is not shown, ask; do not infer it from an old identifier." },
-      { id: "s4", title: "Load the mapping", body: "Store the new IDs next to each customer in your systems; keep the old IDs until cutover is done." },
+      { id: "s4", title: "Complete the mapping worksheet", body: "Download the profile mapping template below and keep one file per merchant and environment (Production or Sandbox). Add one row per customerPaymentProfileId under its customerProfileId. Record only confirmed customerTokenId and customerPaymentInstrumentId values from the new account. Leave unknown values null and ask the merchant or provider. These are worksheet keys, not a TMS API payload; never match instruments by list position.", snippet: JSON.stringify(buildCustomerMappingTemplate(), null, 2) },
       { id: "s5", title: "Switch charge calls", body: "Charge saved customers with the new customer or payment instrument ID instead of the CIM profile.", snippet: `POST /pts/v2/payments\n{\n  "paymentInformation": { "customer": { "id": "NEW_TMS_CUSTOMER_ID" } },\n  "orderInformation": { "amountDetails": { "totalAmount": "49.00", "currency": "USD" } }\n}` },
       { id: "s6", title: "Check changes during the move", body: "Ask the merchant and providers how new or changed profiles are handled during this merchant’s move. Confirm the final record set before switching charges." },
       { id: "s7", title: "Move portal users too", body: "Staff who managed saved customers in the Merchant Interface now use Customers in the Visa Acceptance for SMB Portal; train them on finding and charging a saved customer." },
@@ -317,6 +318,7 @@ const coreGuides: HowToGuide[] = [
     verify: ["Every active profile has a new token in the mapping", "A test charge on moved tokens succeeds", "No system still sends CIM profile IDs"],
     related: ["stored-data-plan", "recurring-move", "rest-payment"],
     sources: [
+      ...customerMappingSources,
       { label: "Visa Acceptance for SMB: Add customers and payment methods", url: smbHelp.customers },
     ],
   },
