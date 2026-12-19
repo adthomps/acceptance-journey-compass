@@ -1,6 +1,7 @@
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { EffortBadge } from "@/components/migration/EffortBadge";
-import { carts, mappings } from "@/lib/migration/content";
+import { carts, mappings, isvReplacements } from "@/lib/migration/content";
+import { IsvReplacementTable } from "@/components/migration/IsvReplacementTable";
 import { guideById } from "@/lib/migration/howto";
 
 export const Route = createFileRoute("/$track/carts")({
@@ -30,8 +31,9 @@ function Carts() {
       <div>
         <p className="text-sm text-accent-foreground">Merchant</p>
         <h1 className="text-3xl font-semibold">Shopping carts and platforms</h1>
-        <p className="mt-2 max-w-2xl text-muted-foreground">Pick your platform for a step-by-step move guide. The five named guides use official Visa Acceptance product names, menu paths and documentation; availability and steps for Other vary by platform.</p>
+        <p className="mt-2 max-w-2xl text-muted-foreground">Check the current SMB replacement listings below, then use a move guide where available. Earlier package walkthroughs are marked where their installation steps need checking against the new SMB version.</p>
       </div>
+      <IsvReplacementTable items={isvReplacements} />
       <div className="grid gap-px overflow-hidden rounded-lg border border-border bg-border md:grid-cols-2">
         {carts.map((c) => {
           const g = guideById("merchant", c.guideId);

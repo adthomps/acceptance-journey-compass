@@ -5,7 +5,8 @@ import { Input } from "@/components/ui/input";
 import { MappingGuideLink } from "@/components/migration/MappingGuideLink";
 import { SideBySideLink } from "@/components/migration/SideBySideLink";
 import { EffortBadge } from "@/components/migration/EffortBadge";
-import { compareAreaIds, compareAreaNames, mappingsFor } from "@/lib/migration/content";
+import { IsvReplacementTable } from "@/components/migration/IsvReplacementTable";
+import { compareAreaIds, compareAreaNames, mappingsFor, isvReplacements, isvReplacementById } from "@/lib/migration/content";
 import { isTrack, trackLabel } from "@/lib/migration/track";
 
 export const Route = createFileRoute("/$track/compare")({
@@ -74,7 +75,7 @@ function Compare() {
                 <tr key={m.id} className="align-top">
                   <td className="p-3 text-muted-foreground">{compareAreaNames[m.compareArea]}{track !== "merchant" && m.audience === "merchant" && <span className="mt-1 block text-xs text-accent-foreground">For your merchants</span>}</td>
                   <td className="p-3">{m.authnet}</td>
-                  <td className="p-3 font-medium">{m.vas}</td>
+                  <td className="p-3 font-medium">{m.vas}{isvReplacementById(m.id.replace(/^cart-/, ""))?.url && <a href={isvReplacementById(m.id.replace(/^cart-/, ""))?.url} target="_blank" rel="noreferrer" className="mt-2 block text-primary hover:underline">Open replacement listing<span className="sr-only"> (opens in a new tab)</span></a>}</td>
                   <td className="p-3 text-muted-foreground">{m.notes}<MappingGuideLink mapping={m} track={track} /><SideBySideLink mappingId={m.id} track={track} /><ApiCrosswalkLink mappingId={m.id} track={track} /></td>
                   <td className="p-3"><EffortBadge effort={m.effort} /></td>
                 </tr>
@@ -83,6 +84,7 @@ function Compare() {
           </table>
         </div>
       )}
+      {(!selectedArea || selectedArea === "isv") && <IsvReplacementTable items={isvReplacements.filter((item) => !term || `${item.platform} ${item.product} ${item.notes} ${item.status}`.toLowerCase().includes(term))} />}
     </main>
   );
 }

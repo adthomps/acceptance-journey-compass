@@ -1,4 +1,5 @@
 import { smbHelp } from "./smb-help";
+import { isvReplacementById } from "./content";
 import { apiReferenceLinks, reportingSources } from "./api-crosswalk";
 // Step-by-step walkthroughs, drafted from public information. Portal menu paths
 // and screen names still need confirmation by Visa Acceptance.
@@ -1069,21 +1070,22 @@ const cartGuides: HowToGuide[] = [
   cartGuide({
     id: "shopify", name: "Shopify", minutes: 60, kind: "lowcode", oldName: "third-party payment provider",
     find: "In Shopify admin, open Settings > Payments and note how Authorize.net is connected.",
-    summary: "Install Visa Acceptance's documented Cybersource payment app for Shopify, using the CAS app for testing and the production app after go-live.",
+    summary: "Install the Visa Acceptance for SMB payment app from the current Shopify listing. Confirm its environment and order-management instructions instead of assuming the earlier Cybersource app behaves the same way.",
     staging: "A test store or a controlled test-order plan for each Shopify store",
     prerequisites: ["A Cybersource transacting merchant ID and portal sign-in", "Payer Authentication enabled if you plan to enroll in 3-D Secure"],
     setup: [
-      { id: "s2", title: "Choose the documented Shopify app", body: "For a test account, use the Cybersource CAS app at https://apps.shopify.com/cybersource-cas. After production go-live, use the Cybersource app at https://apps.shopify.com/cybersource. These are separate app listings; do not point the CAS app at production.", action: { label: "Open the official Shopify installation guide", url: "https://docs.visaacceptance.com/smb/experience/tech-partner/plugins/shopify/install-shopify/" } },
-      { id: "s3", title: "Install and connect each store", body: "Click Install and approve the Shopify payment-app permissions. When the Visa Acceptance sign-in appears, connect the transacting merchant ID for that store. Review the agreement, choose whether to enroll in 3-D Secure, and submit. Repeat the installation for every Shopify store.", action: { label: "Open the Cybersource CAS test app", url: "https://apps.shopify.com/cybersource-cas" } },
+      { id: "s2", title: "Choose the documented Shopify app", body: "Use the Visa Acceptance for SMB app at https://apps.shopify.com/visa-acceptance-solutions-smb. Confirm the test-account connection instructions for this app before installing; do not substitute the earlier Cybersource or CAS app.", action: { label: "Open the official Shopify installation guide", url: "https://docs.visaacceptance.com/smb/experience/tech-partner/plugins/shopify/install-shopify/" } },
+      { id: "s3", title: "Install and connect each store", body: "Click Install on the SMB app listing and review the permissions Shopify requests. Follow the app’s current account-connection instructions for the intended environment and store. Repeat for each store; do not assume earlier Cybersource app enrollment screens apply.", action: { label: "Open the Shopify SMB replacement app", url: isvReplacementById("shopify")!.url! } },
       { id: "s4", title: "Configure Shopify payments", body: "In Shopify admin, go to Settings > Payments > Manage. Select the card brands and payment methods you want to accept, then click Save. If you enrolled in 3-D Secure, confirm Payer Authentication is enabled and configured for the same merchant ID.", action: { label: "Open the official Shopify configuration guide", url: "https://docs.visaacceptance.com/smb/experience/tech-partner/plugins/shopify/configure-shopify/" } },
-      { id: "s5", title: "Check the supported order operations", body: "The documented Shopify plugin supports full capture, full refund and void/cancel authorization. It does not support partial capture or partial refund. Update your operations procedure before testing if you currently use partial amounts in Authorize.net.", action: { label: "Open the Shopify order-management reference", url: "https://docs.visaacceptance.com/smb/experience/tech-partner/plugins/shopify/reference-shopify/" } },
+      { id: "s5", title: "Check the supported order operations", body: "Confirm the current SMB app supports the authorization, capture, refund and cancellation actions you use. Earlier Cybersource app limitations are not confirmed for this SMB listing. Check partial amounts and subscription-app compatibility before testing.", action: { label: "Open the Shopify order-management reference", url: "https://docs.visaacceptance.com/smb/experience/tech-partner/plugins/shopify/reference-shopify/" } },
     ],
     stored: "Visa Acceptance lists Shopify subscriptions as supported, but existing Authorize.net-backed cards and subscription-app schedules still need a separate move plan. Ask your subscription app and both providers how the saved credentials can move before changing the payment app.",
-    test: "Using the CAS app and test merchant ID, place a test order and verify the expected authorization or sale. Exercise full capture, full refund and void/cancel authorization as applicable, and confirm the Shopify order and Visa Acceptance transaction agree. Do not use a partial capture or refund as your acceptance test because the plugin does not support them.",
-    live: "After production go-live, install the production Cybersource app from https://apps.shopify.com/cybersource, connect the production transacting merchant ID, and repeat Settings > Payments > Manage for each store. Run one approved live order and verify its full refund or void in both systems.",
+    test: "Using the SMB app and its documented test-account setup, place a test order and verify the expected authorization or sale. Exercise only the capture, refund and cancellation actions confirmed for this app, and check the Shopify order and Visa Acceptance transaction agree.",
+    live: "Follow the current SMB app’s production connection instructions, connect the production account and review Settings > Payments for each store. Submit a small approved live charge, then cancel or void it where supported; if settled, refund it. Confirm the order in both systems.",
     remove: "In Shopify admin, open Settings > Payments and deactivate Authorize.net only after the production app, order status and refund/void checks pass. Keep access needed for older Authorize.net transactions.",
-    verify: ["Each store is connected to the correct transacting merchant ID and app environment", "Full capture, full refund and void behave as documented", "A production order and its agreed refund or void appear in both Shopify and Visa Acceptance"],
+    verify: ["Each store is connected to the correct transacting merchant ID and app environment", "The order actions you use are confirmed for the current SMB app and tested", "A production order and its agreed refund or void appear in both Shopify and Visa Acceptance"],
     sources: [
+      { label: "Current Shopify SMB replacement listing", url: isvReplacementById("shopify")!.url! },
       { label: "Shopify installation", url: "https://docs.visaacceptance.com/smb/experience/tech-partner/plugins/shopify/install-shopify/" },
       { label: "Shopify configuration", url: "https://docs.visaacceptance.com/smb/experience/tech-partner/plugins/shopify/configure-shopify/" },
       { label: "Shopify overview and supported features", url: "https://docs.visaacceptance.com/smb/experience/tech-partner/plugins/shopify/overview-shopify/" },
@@ -1093,13 +1095,13 @@ const cartGuides: HowToGuide[] = [
   cartGuide({
     id: "woocommerce", name: "WooCommerce", minutes: 90, kind: "lowcode", oldName: "gateway plugin",
     find: "In WordPress, open WooCommerce > Settings > Payments and the Authorize.net plugin settings.",
-    summary: "Replace the Authorize.net gateway with the official Visa Acceptance Solutions extension for WooCommerce, configured through Unified Checkout.",
+    summary: "Replace the Authorize.net gateway with the official Visa Acceptance Solutions (SMB) WordPress plugin for WooCommerce. Check version-specific requirements against the linked listing. The advanced option names and order actions below are earlier-version references; verify them against the installed SMB plugin.",
     staging: "A staging copy of the WordPress site and a test merchant ID",
     prerequisites: ["WooCommerce 10.3.7 or later, WordPress 7.0 or later and PHP 8.2 or later", "Unified Checkout enabled for the transacting merchant ID", "A REST Shared Secret Key and Response MLE certificate"],
     setup: [
       { id: "s2", title: "Check the extension requirements", body: "Confirm the WooCommerce, WordPress and PHP versions. Enable and configure Unified Checkout for the transacting merchant ID, then prepare the REST key ID, shared secret and Response MLE certificate. Keep the certificate and private credentials on a secured server path, not in a public web directory.", action: { label: "Open the WooCommerce requirements", url: "https://docs.visaacceptance.com/smb/experience/tech-partner/plugins/woocommerce/overview-woocommerce/" } },
-      { id: "s3", title: "Install Visa Acceptance Solutions", body: "Download the Visa Acceptance Solutions extension from the official WordPress or WooCommerce listing. In the store admin, go to Extensions > Add New > Upload, click Install Now, then Activate and Configure. On WooCommerce.com, Add to store and My Subscriptions are also documented installation routes.", action: { label: "Open the official WooCommerce installation guide", url: "https://docs.visaacceptance.com/smb/experience/tech-partner/plugins/woocommerce/install-woocommerce/" } },
-      { id: "s4", title: "Enter the test connection settings", body: "Go to Extensions > Installed Extensions, find Visa Acceptance Solutions and click Manage. Set Enable/Disable to Enable, Environment to Test, and complete Test Merchant ID, Test API Key Detail, Test API Shared Secret Key, Key File Path and Key Password. Add the customer-facing Title and Description, then click Save Changes.", action: { label: "Open the WooCommerce configuration guide", url: "https://docs.visaacceptance.com/smb/experience/tech-partner/plugins/woocommerce/configure-woocommerce/" } },
+      { id: "s3", title: "Install Visa Acceptance Solutions", body: "Download Visa Acceptance Solutions (SMB) from the official WordPress listing. Upload the visa-acceptance-solutions-smb folder to /wp-content/plugins/, activate it through WordPress Plugins, then configure WooCommerce > Settings > Payments > Visa Acceptance Solutions (SMB).", action: { label: "Open the official WooCommerce installation guide", url: "https://docs.visaacceptance.com/smb/experience/tech-partner/plugins/woocommerce/install-woocommerce/" } },
+      { id: "s4", title: "Enter the test connection settings", body: "Go to WooCommerce > Settings > Payments > Visa Acceptance Solutions (SMB). Select the Test environment and enter the test Merchant ID, API Key ID, Shared Secret Key and Response MLE certificate required by the listing. Follow the current plugin’s field labels and certificate instructions, then save. Never put private credentials in a public web directory.", action: { label: "Open the WooCommerce configuration guide", url: "https://docs.visaacceptance.com/smb/experience/tech-partner/plugins/woocommerce/configure-woocommerce/" } },
       { id: "s5", title: "Choose checkout, capture and tokenization behavior", body: "Choose Embedded or Sidebar for Checkout Display Mode. Review Charge Virtual-Only Orders and Capture Paid Order against your current capture process. As of extension version 3.0.0, manage payment methods, 3-D Secure, Tokenization and Fraud Screening in Payment Configuration > Unified Checkout in the Visa Acceptance portal; leave Checkout Version blank to use the latest release unless you must pin one.", action: { label: "Open Unified Checkout configuration", url: "https://docs.visaacceptance.com/smb/experience/merchant/checkout/unified-checkout/configuration/configuration/" } },
       { id: "s6", title: "Verify the WooCommerce order actions", body: "Under Prefer Authorization, successful orders are On Hold; under Sale, they are Processing. Capture from WooCommerce > Orders by opening the order and using Capture Charge or changing its status to Processing. Refund from the order with Refund and Refund via Visa Acceptance Solutions. Fraud-review and webhook updates can also change the order status.", action: { label: "Open WooCommerce order management", url: "https://docs.visaacceptance.com/smb/experience/tech-partner/plugins/woocommerce/manage-orders-woocommerce/" } },
     ],
@@ -1109,6 +1111,7 @@ const cartGuides: HowToGuide[] = [
     remove: "Disable the Authorize.net gateway after the production order, refund and first applicable renewal succeed. Remove its plugin only after you no longer need its settings or access for older transactions; do not delete historical WooCommerce orders.",
     verify: ["Test and production use separate merchant IDs, REST keys and certificates", "Authorization, capture, sale, refund and fraud-review statuses match WooCommerce's documented behavior", "A production order and refund appear in both WooCommerce and Visa Acceptance"],
     sources: [
+      { label: "Current WooCommerce SMB replacement listing", url: isvReplacementById("woocommerce")!.url! },
       { label: "WooCommerce overview and requirements", url: "https://docs.visaacceptance.com/smb/experience/tech-partner/plugins/woocommerce/overview-woocommerce/" },
       { label: "WooCommerce installation", url: "https://docs.visaacceptance.com/smb/experience/tech-partner/plugins/woocommerce/install-woocommerce/" },
       { label: "WooCommerce configuration and testing", url: "https://docs.visaacceptance.com/smb/experience/tech-partner/plugins/woocommerce/configure-woocommerce/" },
@@ -1118,7 +1121,7 @@ const cartGuides: HowToGuide[] = [
   cartGuide({
     id: "opencart", name: "OpenCart", minutes: 90, kind: "lowcode", oldName: "payment extension",
     find: "In OpenCart admin, open Extensions > Extensions > Payments and note the Authorize.net extension (often AIM or SIM) and its settings.",
-    summary: "Install the documented Cybersource Configuration and Cybersource Unified Checkout modules for OpenCart, with optional Cybersource Tax.",
+    summary: "A current Visa Acceptance for SMB replacement is listed in the sources below. The detailed steps here describe the earlier package; confirm them against the SMB package before using them. Install the documented Cybersource Configuration and Cybersource Unified Checkout modules for OpenCart, with optional Cybersource Tax.",
     staging: "A staging copy of the OpenCart store and a test merchant ID",
     prerequisites: ["OpenCart 3.0.3.9 to 3.0.5.1 and PHP 8.2 or later", "Unified Checkout enabled for the transacting merchant ID", "A REST Shared Secret Key pair and Response MLE certificate"],
     setup: [
@@ -1135,6 +1138,7 @@ const cartGuides: HowToGuide[] = [
     remove: "Disable and uninstall the Authorize.net extension only after the production order lifecycle passes. Remove leftover AIM or SIM module files through your normal OpenCart deployment process, without deleting historical orders or records needed for older refunds.",
     verify: ["Cybersource Configuration and Cybersource Unified Checkout are both installed and enabled", "Sandbox Mode is Disabled only after production credentials are entered", "Capture, refund, cancel and void produce the documented OpenCart statuses", "A production order and its agreed follow-on action appear in both systems"],
     sources: [
+      { label: "Current OpenCart SMB replacement listing", url: isvReplacementById("opencart")!.url! },
       { label: "OpenCart overview and requirements", url: "https://docs.visaacceptance.com/smb/experience/tech-partner/plugins/opencart/overview-opencart/" },
       { label: "OpenCart installation", url: "https://docs.visaacceptance.com/smb/experience/tech-partner/plugins/opencart/install-opencart/" },
       { label: "OpenCart configuration", url: "https://docs.visaacceptance.com/smb/experience/tech-partner/plugins/opencart/configure-opencart/" },
@@ -1144,7 +1148,7 @@ const cartGuides: HowToGuide[] = [
   cartGuide({
     id: "adobe-commerce", name: "Adobe Commerce (Magento)", minutes: 240, kind: "api", oldName: "payment module",
     find: "In the admin, open Stores > Configuration > Sales > Payment Methods and note the Authorize.net module settings.",
-    summary: "Install the newer Visa Acceptance Solutions Payment module for Adobe Commerce and Magento Open Source, using REST credentials and Unified Checkout rather than the earlier SOAP-based module.",
+    summary: "A current Visa Acceptance for SMB replacement is listed in the sources below. The detailed steps here describe the earlier package; confirm them against the SMB package before using them. Install the newer Visa Acceptance Solutions Payment module for Adobe Commerce and Magento Open Source, using REST credentials and Unified Checkout rather than the earlier SOAP-based module.",
     staging: "An Adobe Commerce staging environment and a developer who can deploy with Composer",
     prerequisites: ["Adobe Commerce 2.4.6 or later and PHP 8.2 or later", "Unified Checkout configured for the transacting merchant ID", "A REST Shared Secret Key and API Response MLE certificate", "Adobe Commerce Marketplace authentication keys"],
     setup: [
@@ -1161,6 +1165,7 @@ const cartGuides: HowToGuide[] = [
     remove: "Set the Authorize.net payment method to disabled only after production capture, refund and saved-card checks pass. Remove its Composer package in a later maintenance release if it is no longer needed, while preserving historical orders and a supported path for older refunds.",
     verify: ["The installed package is visaacceptancesolutions/module-payment and the enabled module is VisaAcceptanceSolutions_Payment", "Stores > Configuration > Sales > Payment Methods > Visa Acceptance contains the correct environment and credentials", "Capture Online and Credit Memo refunds reconcile with Visa Acceptance", "A production order and refund appear in both Adobe Commerce and Visa Acceptance"],
     sources: [
+      { label: "Current Adobe Commerce SMB replacement listing", url: isvReplacementById("adobe-commerce")!.url! },
       { label: "Adobe Commerce overview and requirements", url: "https://docs.visaacceptance.com/smb/experience/tech-partner/plugins/adobe-commerce/overview-adobe-commerce/" },
       { label: "Adobe Commerce installation", url: "https://docs.visaacceptance.com/smb/experience/tech-partner/plugins/adobe-commerce/install-adobe-commerce/" },
       { label: "Adobe Commerce configuration", url: "https://docs.visaacceptance.com/smb/experience/tech-partner/plugins/adobe-commerce/configure-adobe-commerce/" },

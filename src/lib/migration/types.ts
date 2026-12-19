@@ -7,6 +7,15 @@ export type Audience = "merchant" | "acquirer" | "integrator";
 export type CartId = "shopify" | "woocommerce" | "opencart" | "adobe-commerce" | "salesforce" | "other";
 export interface Cart { id: CartId; name: string; desc: string; guideId: string }
 
+export interface IsvReplacement {
+  id: string;
+  platform: string;
+  product: string;
+  status: "Marketplace listing" | "Documented integration" | "To be determined";
+  url?: string;
+  notes: string;
+}
+
 export interface Mapping {
   id: string;
   area: AreaId;
