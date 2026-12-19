@@ -40,10 +40,10 @@ export const mappings: Mapping[] = expandMappings([
   // Accept Suite: the four Authorize.net options, each with its own row.
   { id: "accept-hosted", guideId: "unified-checkout", area: "hosted", compareArea: "hosted", audience: "merchant", authnet: "Accept Hosted: full payment form hosted by Authorize.net, shown by redirect, iframe or lightbox (getHostedPaymentPageRequest form token)", vas: "Unified Checkout (POST /uc/v1/sessions, then the checkout shown on your page)", notes: "The session (capture context) replaces the form token. Rebuild return and receipt pages around the result your server verifies; wallets such as Apple Pay and Google Pay come with it.", effort: "Medium" },
   { id: "accept-ui", guideId: "accept-ui", area: "hosted", compareArea: "hosted", audience: "merchant", authnet: "Accept UI: Authorize.net's pop-up card form on your page (AcceptUI button), returning a one-time payment nonce (opaqueData)", vas: "Unified Checkout card entry on your page, returning a transient token", notes: "Closest like-for-like swap: a hosted card form opened from a button. Replace the AcceptUI button and response handler, then pay with the transient token from your server.", effort: "Medium" },
-  { id: "acceptjs", guideId: "accept-js", area: "hosted", compareArea: "hosted", audience: "merchant", authnet: "Accept.js: your own payment form, with the card sent from the browser to Authorize.net for a one-time payment nonce (opaqueData)", vas: "Microform Integration (secure card fields inside your own form), or Unified Checkout for less code", notes: "Your own card inputs are replaced by hosted fields, so card numbers no longer pass through your page code. The payment nonce becomes a transient token; both are single-use. Confirm your PCI self-assessment form with your acquirer.", effort: "Medium" },
+  { id: "acceptjs", guideId: "accept-js", area: "hosted", compareArea: "hosted", audience: "merchant", authnet: "Accept.js: your own payment form, with the card sent from the browser to Authorize.net for a one-time payment nonce (opaqueData)", vas: "Flex Microform Integration (secure card fields inside your own form), or Unified Checkout for less code", notes: "Your own card inputs are replaced by hosted fields, so card numbers no longer pass through your page code. The payment nonce becomes a transient token; both are single-use. Confirm your PCI self-assessment form with your acquirer.", effort: "Medium" },
   { id: "accept-customer", guideId: "accept-customer", area: "hosted", compareArea: "hosted", audience: "merchant", authnet: "Accept Customer: hosted forms where customers add, edit and manage saved cards and shipping addresses in Customer Information Manager (getHostedProfilePageRequest)", vas: "Unified Checkout with saved cards (Token Management Service tokens), plus your own \"manage my cards\" page", notes: "Saved customers are on by default in every new account; the work is moving the saved profiles and replacing each hosted profile page. There is no drop-in profile-management page: use Unified Checkout to add or pay with a saved card and the Token Management Service API to list or remove cards.", effort: "High" },
-  { id: "sim", guideId: "sim-replace", area: "hosted", compareArea: "hosted", audience: "merchant", authnet: "SIM / Hosted Payment Form (legacy)", vas: "Unified Checkout or Secure Acceptance Hosted Checkout", notes: "Older hosted form posting fingerprinted fields: replace it with a hosted checkout.", effort: "Medium" },
-  { id: "dpm", guideId: "dpm-replace", area: "hosted", compareArea: "hosted", audience: "merchant", authnet: "DPM / Direct Post Method (legacy)", vas: "Unified Checkout or Microform", notes: "Card fields must move to a hosted or tokenized field.", effort: "Medium" },
+  { id: "sim", guideId: "sim-replace", area: "hosted", compareArea: "hosted", audience: "merchant", authnet: "SIM / Hosted Payment Form (legacy)", vas: "Unified Checkout, or Flex Microform when keeping your own checkout layout", notes: "Start with Unified Checkout for a full hosted payment page. Use Flex Microform when you only need hosted card fields; Pay by Link covers simple no-code payments.", effort: "Medium" },
+  { id: "dpm", guideId: "dpm-replace", area: "hosted", compareArea: "hosted", audience: "merchant", authnet: "DPM / Direct Post Method (legacy)", vas: "Unified Checkout or Flex Microform", notes: "Card fields must move to a hosted or tokenized field.", effort: "Medium" },
   { id: "invoicing", guideId: "invoicing-setup", area: "hosted", compareArea: "portal", audience: "merchant", authnet: "Create, send and manage invoices in the Merchant Interface", vas: "Create, send and manage invoices in the Visa Acceptance for SMB Portal", notes: "On by default in every new account; the work is moving open invoices. Recreate templates, branding and reminder schedule.", effort: "Low" },
   { id: "paylink", guideId: "pay-by-link", area: "hosted", compareArea: "portal", audience: "merchant", authnet: "Create and share payment links from invoices or hosted forms", vas: "Create and share Pay by Link links, buttons and QR codes in the portal", notes: "On by default in every new account; the work is replacing live links, buttons and QR codes. No code needed: create fixed or variable amount links in the Visa Acceptance for SMB Portal, then share them as a URL (site, email, text or chat), a QR code (counter, flyer, invoice) or a button on your site.", effort: "Low" },
   { id: "simple-checkout", guideId: "replace-button", area: "hosted", compareArea: "hosted", audience: "merchant", authnet: "Authorize.net Payment Button / Simple Checkout", vas: "Pay by Link button, or Unified Checkout for a full checkout", notes: "Pick by effort: paste HTML button code onto your site, use a link or QR code with no code at all, or move to Unified Checkout when you need a cart and wallets (needs a small server call).", effort: "Low" },
@@ -136,7 +136,7 @@ export const guides: Record<string, AreaGuide> = expandAreaGuides({
       { id: "i2", label: "Register a test Solution and choose OAuth 2.0 or a partner solution key with your partnership contact" },
       { id: "i3", label: "Create separate test and production credentials; store them server-side" },
       { id: "i4", label: "Rebuild payment, refund and void calls with the Solution ID and correct transacting MID" },
-      { id: "i5", label: "Replace Accept.js with Unified Checkout v1 sessions and browser SDK, or Microform" },
+      { id: "i5", label: "Replace Accept.js with Unified Checkout v1 sessions and browser SDK, or Flex Microform" },
       { id: "i6", label: "Release a new plugin or module version that supports both providers during rollout" },
       { id: "i7", label: "Pilot with a few merchants before general release" },
     ],
@@ -169,7 +169,7 @@ export const guides: Record<string, AreaGuide> = expandAreaGuides({
   hosted: {
     id: "hosted",
     title: "Hosted solutions",
-    summary: "Replace the Accept Suite (Accept Hosted, Accept UI, Accept.js and Accept Customer), older forms and invoicing with Unified Checkout, Microform, Pay by Link and Invoicing.",
+    summary: "Replace the Accept Suite (Accept Hosted, Accept UI, Accept.js and Accept Customer), older forms and invoicing with Unified Checkout, Flex Microform, Pay by Link and Invoicing.",
     audience: "Merchants with little or no development team",
     checklist: [
       { id: "h0", label: "List which Accept Suite options you use: Accept Hosted, Accept UI, Accept.js and Accept Customer" },
@@ -204,7 +204,7 @@ export const guides: Record<string, AreaGuide> = expandAreaGuides({
       { id: "a0", label: "List every Authorize.net method still in code, including Advanced Integration Method (AIM) and SOAP" },
       { id: "a1", label: "Create sandbox REST keys (HTTP Signature or JWT)" },
       { id: "a2", label: "Adopt an official SDK for request signing" },
-      { id: "a3", label: "Replace Accept.js and Accept UI with Microform or Unified Checkout (see the Accept Suite rows under Hosted solutions)" },
+      { id: "a3", label: "Replace Accept.js and Accept UI with Flex Microform or Unified Checkout (see the Accept Suite rows under Hosted solutions)" },
       { id: "a4", label: "Map createTransactionRequest types to Payments API calls" },
       { id: "a5", label: "Move CIM profiles to Token Management Service" },
       { id: "a6", label: "Subscribe to webhooks and verify signatures server-side" },
@@ -275,7 +275,7 @@ export const resources: Resource[] = expandResources([
   { title: "Partner integration support", desc: "To be determined — partner contact and escalation path not yet confirmed.", audience: "acquirer" },
   // Tech integrator
   { title: "Partner sandbox and REST credentials", desc: "To be determined — integrator sandbox and credential process not yet confirmed.", audience: "integrator" },
-  { title: "REST API and Microform integration docs", url: DOCS_HUB, desc: "Payments, tokens and webhooks reference in the documentation hub.", audience: "integrator" },
+  { title: "REST API and Flex Microform integration docs", url: DOCS_HUB, desc: "Payments, tokens and webhooks reference in the documentation hub.", audience: "integrator" },
   { title: "Plugin and platform partner program", desc: "To be determined — technology partner program details not yet confirmed.", audience: "integrator" },
 ]);
 

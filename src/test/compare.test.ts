@@ -49,6 +49,14 @@ describe("interaction-based comparison", () => {
     expect(sideBySideForMapping("invoicing")?.id).toBe("invoice");
   });
 
+  it("recommends current hosted solutions instead of Secure Acceptance", () => {
+    const destinations = mappings.map((row) => `${row.vas} ${row.notes}`).join(" ");
+    expect(destinations).not.toContain("Secure Acceptance");
+    expect(merchantRow("sim")?.vas).toContain("Unified Checkout");
+    expect(merchantRow("sim")?.vas).toContain("Flex Microform");
+    expect(merchantRow("dpm")?.vas).toContain("Flex Microform");
+  });
+
   it("gives shopping carts and platform plugins their own ISV group", () => {
     const cartRows = mappings.filter((row) => row.id.startsWith("cart-"));
     expect(cartRows).toHaveLength(5);

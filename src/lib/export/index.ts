@@ -10,7 +10,7 @@ export type Audience = "developer" | "operations" | "partner" | "integrator";
 export interface ExportInput { track: Track; answers?: Answers; rec?: Recommendation; areas: AreaId[]; howto?: HowToGuide; aiPlan?: { setup: Setup; plan: AiPlan } }
 
 const focus: Record<Audience, string> = {
-  developer: "Focus on Representational State Transfer (REST) Application Programming Interface (API) calls, request signing with official Software Development Kits (SDKs), Microform/Unified Checkout tokens, Token Management Service (TMS) and webhook signature verification. Produce code in my stack.",
+  developer: "Focus on Representational State Transfer (REST) Application Programming Interface (API) calls, request signing with official Software Development Kits (SDKs), Flex Microform/Unified Checkout tokens, Token Management Service (TMS) and webhook signature verification. Produce code in my stack.",
   operations: "Focus on Visa Acceptance for SMB Portal setup: users and roles, Virtual Terminal, search, reports, fraud rules and staff training.",
   integrator: "Focus on rebuilding my platform's payment calls for many merchants: credential model, per-merchant routing, plugin release, in-product onboarding, webhooks per merchant and rollout waves.",
   partner: "Focus on the partner hierarchy, Merchant Boarding Application Programming Interface (API) automation, delegated roles, portfolio keys and cutover waves.",
