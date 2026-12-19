@@ -59,6 +59,12 @@ export function mockPlan(s: Setup): AiPlan {
       ? { guideId: guideFor(s.track, "legacy-replace"), title: `Replace hosted forms (${oldForms.join(", ").toUpperCase()}) with Unified Checkout`, why: "Older hosted forms need replacing with a hosted checkout, not a port.", area: "hosted", effort: "Medium" }
       : { guideId: guideFor(s.track, "unified-checkout"), title: "Move hosted checkout to Unified Checkout", why: "Accept Hosted maps to Unified Checkout, which needs only a small server call.", area: "hosted", effort: "Medium" });
   }
+  if (s.hosted.includes("accept-ui")) steps.push({ guideId: guideFor(s.track, "accept-ui", undefined, "int-checkout"), title: "Replace the Accept UI pop-up card form with Unified Checkout", why: "The payment nonce (opaqueData) becomes a transient token, so the button and its response handler change.", area: "hosted", effort: "Medium" });
+  if (s.api.includes("acceptjs")) steps.push({ guideId: guideFor(s.track, "accept-js", undefined, "int-checkout"), title: "Replace Accept.js with Microform secure card fields", why: "Your own card inputs move to hosted fields and the payment nonce becomes a transient token.", area: "hosted", effort: "Medium" });
+  if (s.hosted.includes("accept-customer")) {
+    steps.push({ guideId: guideFor(s.track, "accept-customer", "acq-stored-data", "int-stored-data"), title: "Replace Accept Customer saved-card pages", why: "There is no drop-in profile page: customers add or pick saved cards in Unified Checkout and you list or remove them yourself.", area: "stored-data", effort: "High" });
+    risks.push({ level: "High", risk: "Customers cannot see or update their saved cards after the move.", mitigation: "Move saved profiles first, then switch each Accept Customer page and test adding, picking and removing a card." });
+  }
   if (s.hosted.includes("payment-button") || s.hosted.includes("payment-links")) {
     steps.push({ guideId: guideFor(s.track, "replace-button"), title: "Recreate payment buttons and links with Pay by Link", why: "No code needed: share links, QR codes or HTML button code.", area: "hosted", effort: "Low" });
     risks.push({ level: "Medium", risk: "Old buttons, links and printed QR codes keep pointing to Authorize.net.", mitigation: "List every place they appear and replace them before closing Authorize.net." });

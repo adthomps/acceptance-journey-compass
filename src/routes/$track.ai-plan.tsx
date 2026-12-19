@@ -38,12 +38,12 @@ const portalOptions: { v: Setup["portal"][number]; label: string }[] = [
   { v: "users", label: "Users and roles" }, { v: "fraud", label: "Advanced Fraud Detection Suite (AFDS) filters" }, { v: "invoicing", label: "Invoicing" },
 ];
 const hostedOptions: { v: Setup["hosted"][number]; label: string }[] = [
-  { v: "accept-hosted", label: "Accept Hosted (hosted payment page)" }, { v: "sim", label: "SIM hosted form" }, { v: "dpm", label: "Direct Post Method (DPM)" },
+  { v: "accept-hosted", label: "Accept Hosted (hosted payment page)" }, { v: "accept-ui", label: "Accept UI (pop-up card form)" }, { v: "accept-customer", label: "Accept Customer (hosted saved-card pages)" }, { v: "sim", label: "SIM hosted form" }, { v: "dpm", label: "Direct Post Method (DPM)" },
   { v: "payment-button", label: "Payment Button / Simple Checkout" }, { v: "payment-links", label: "Payment links or invoice links" },
 ];
 const apiOptions: { v: Setup["api"][number]; label: string }[] = [
   { v: "xml-json", label: "Authorize.net XML/JSON API" }, { v: "aim", label: "Advanced Integration Method (AIM)" }, { v: "soap", label: "SOAP API" },
-  { v: "acceptjs", label: "Accept.js / Accept UI" }, { v: "webhooks", label: "Webhooks / Silent Post" }, { v: "reporting", label: "Transaction Reporting API" },
+  { v: "acceptjs", label: "Accept.js (your own payment form)" }, { v: "webhooks", label: "Webhooks / Silent Post" }, { v: "reporting", label: "Transaction Reporting API" },
 ];
 
 const partnerOptions: Record<"acquirer" | "integrator", { v: Setup["partner"][number]; label: string }[]> = {

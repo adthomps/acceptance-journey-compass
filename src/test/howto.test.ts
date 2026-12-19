@@ -73,6 +73,14 @@ describe("comparison rows link to guides", () => {
   it("every row's guide exists in the row's own track", () => {
     for (const m of mappings) if (m.guideId) expect(guideById(m.audience, m.guideId), `${m.id} → ${m.guideId}`).toBeDefined();
   });
+  it("covers the whole Accept Suite as hosted rows, each with its own merchant guide", () => {
+    for (const [id, guideId] of [["accept-hosted", "unified-checkout"], ["accept-ui", "accept-ui"], ["acceptjs", "accept-js"], ["accept-customer", "accept-customer"]] as const) {
+      const row = mappings.find((m) => m.id === id);
+      expect(row?.area, id).toBe("hosted");
+      expect(row?.guideId, id).toBe(guideId);
+      expect(guideById("merchant", guideId), guideId).toBeDefined();
+    }
+  });
   it("SIM, DPM, Accept Hosted and portal rows have guides", () => {
     for (const id of ["sim", "dpm", "accept-hosted", "vt", "search", "reports", "users", "fraud"]) expect(mappings.find((m) => m.id === id)?.guideId, id).toBeTruthy();
   });
